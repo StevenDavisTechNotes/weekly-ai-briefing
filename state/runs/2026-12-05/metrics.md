@@ -7,11 +7,11 @@ Edition: 2026-12-05.
 - Verdicts: confirmed 83, corrected 13, unconfirmed 4.
 - Change types: new trend 31, acceleration 3, reversal 3, level only 63.
 - Source types: primary 59, wire or trade 19, analyst 7, secondhand 10, other 5.
-- Spoken words in the edition: 9,453.
+- Spoken words in the edition: 9,959.
 
 | Phase | Minutes | Tokens | Requests | Model |
 |---|---|---|---|---|
 | A | 25 |  |  | anthropic/claude-haiku-5-5:high, anthropic/claude-haiku-5-5:medium, anthropic/claude-haiku-5-5:low |
 | B | 8 |  |  | anthropic/claude-haiku-5-5:medium |
 | C | 18 |  |  | anthropic/claude-sonnet-5-5:high |
-| D | 49 |  |  | anthropic/claude-haiku-5-5:medium |
+| D | 18 |  |  | anthropic/claude-sonnet-5-5:high |

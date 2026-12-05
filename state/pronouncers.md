@@ -19,6 +19,7 @@ entry, edit its IPA here; later editions follow it.
 | Coweta | koʊˈiːtə | 2026-11-28 |
 | Dragos | dɹˈɑːɡoʊs | 2026-11-21 |
 | Euler | ˈɔɪlɚ | 2026-11-28 |
+| Floquet | flˈoʊkeɪ | 2026-12-05 |
 | Huang | hwˈɑːŋ | 2026-12-05 |
 | Jakub Pachocki | jˈɑːkʊb pɑːhˈɔtski | 2026-11-28 |
 | John Moolenaar | dʒˈɑːn mˈuːlənɑːɹ | 2026-11-28 |
@@ -48,6 +49,8 @@ entry, edit its IPA here; later editions follow it.
 | Shirudo | ʃɪɹˈuːdoʊ | 2026-11-28 |
 | Symbotic | sɪmbˈɑːtɪk | 2026-11-28 |
 | TeraWulf | tˈɛɹəwʌlf | 2026-12-05 |
+| TÜV Rheinland | tˈuːf ɹˈaɪnlænd | 2026-12-05 |
+| Unitree | jˈuːnɪtɹiː | 2026-12-05 |
 | Vercel | vɚsˈɛl | 2026-11-28 |
 | Warsh | wˈɔːɹʃ | 2026-12-05 |
 | Yarin Gal | jˈɑːɹɪn ɡˈæl | 2026-11-28 |
