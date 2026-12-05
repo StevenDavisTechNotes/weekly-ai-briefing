@@ -42,7 +42,7 @@ audio. One-time setup: install the [GitHub CLI](https://cli.github.com/) (`winge
 `gh auth login`. Each week, after the briefing text is generated:
 
 ```powershell
-.\scripts\publish_text.ps1
+uv run python scripts/publish_text.py
 ```
 
 The script waits for the edition page to return HTTP 200 before sending the email (up to 10 minutes). If that

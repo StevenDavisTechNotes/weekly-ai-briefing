@@ -35,7 +35,7 @@ lists the files to read and write. Two ready-made ways:
   After phase D it checks the edition against the writing rules a script can check (parts, signals, footnotes,
   URLs, metadata keys, length, figures written in digits) and prints anything to fix by hand.
 
-When the edition is written, commit `state/` and the new edition, then publish as before (`scripts/publish_text.ps1`). Publishing
+When the edition is written, commit `state/` and the new edition, then publish as before (`scripts/publish_text.py`). Publishing
 first runs the test suite and the edition rule check (`edition_checks --latest`) and stops if either fails; it
 ends by deleting all but the two newest date folders in `source_document_cache/`.
 
