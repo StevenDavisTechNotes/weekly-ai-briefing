@@ -184,3 +184,16 @@ def test_phase_c_saves_its_starting_point_and_reruns_from_it(repo: Path, monkeyp
     assert "=== BEGIN state/current_model.md ===\n# Model before\n" in requests[1]
     assert (run / "current_model_before.md").read_text(encoding="utf-8") == "# Model before\n"
     assert table.read_text(encoding="utf-8") == "# Revised state/state_table.md\n"
+
+
+def test_phase_b_request_carries_the_whole_sheet_counts(repo: Path, monkeypatch: pytest.MonkeyPatch):
+    (repo / "state" / "README.md").write_text("# readme\n", encoding="utf-8")
+    (repo / "state" / "runs" / DATE / "fact_sheet.md").write_text(
+        "### F-01 [Quantum] One\n\n- Source type: primary\n\n### F-02 [Quantum] Two\n\n- Source type: wire\n",
+        encoding="utf-8")
+    name = f"state/runs/{DATE}/verification.md"
+    requests: list[str] = []
+    monkeypatch.setattr(g, "send", lambda client, system, messages, tools, **_: requests.append(messages[0]["content"])
+                        or f"=== BEGIN {name} ===\n# Verification\n=== END {name} ===\n")
+    g.run_phase(client=None, letter="B", date=DATE)  # ty: ignore[invalid-argument-type]
+    assert "- Source types: primary 1, wire or trade 1." in requests[0]

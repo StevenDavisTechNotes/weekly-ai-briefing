@@ -79,10 +79,13 @@ that a chip's collateral value assumed (Enterprise AI Adoption). After the facts
 facts from different dimensions that share one mechanism, actor or asset, and record each in the fact sheet's
 "Linked chains" section. Then search once more for the link a chain is missing, and add what you find as a fact.
 
-If other models' briefings for this week exist, use them only as a coverage check. List each development they
-report that your search missed, then find the primary source for it and record it as a fact, or leave it out if no
-source confirms it. Treat their figures, dates and characterizations as unverified leads, since they may be wrong.
-Never cite those briefings, and do not adopt their analysis.
+If other models' briefings for this week exist, use them only as a coverage check. Go through each briefing story by
+story and write one line in the fact sheet's "Coverage check" section for every development it reports, ending in
+exactly one status: "found F-xx" (a fact already covers the same event), "added F-xx" (your search missed it; you
+found its primary source and recorded a new fact), or "unconfirmed, searched <what you tried>" (no source confirms
+it). No development is left without a line. If no other briefings exist this week, the section holds the single line
+"- No other briefings this week." Treat their figures, dates and characterizations as unverified leads, since they
+may be wrong. Never cite those briefings, and do not adopt their analysis.
 
 For every fact, classify the change it shows:
 
@@ -101,6 +104,14 @@ relabel it level only unless one of these holds:
 - reversal: the direction has changed. Example: a price the state table shows rising that now falls.
 
 A fact that merely adds another instance, a higher level or a larger amount on the same course is level only.
+Default to level only for a single event: one bill, one filing, one ruling, one incident, one preprint, one
+survey, one company release or one week's data point. A single event is not a trend, even when surprising; record
+its surprise in "Expected vs. happened" and let phase C decide on the watching list.
+Every fact labelled new trend, acceleration, deceleration or reversal must end its "Change type" line with a
+colon clause naming the test it meets: for new trend, the claim, row and watching item nearest to it and why none
+describes it; for acceleration or deceleration, the row's or claim's previous reading and the rate then and now; for
+reversal, the previous direction and the new one. A label without that clause is level only.
+Worker drafts follow the same rule, and the lead strikes any label whose clause is missing or does not hold.
 Likewise, do not call a refutation test "met" or "live" unless the fact meets that test's stated threshold.
 
 ## Sources
@@ -118,16 +129,26 @@ Likewise, do not call a refutation test "met" or "live" unless the fact meets th
 - Record a number only with its exact value, unit, date and the source that states it. Never compute a number
   and present it as reported; if you derive one, mark it "derived" and show the arithmetic.
 - Note when a source could not be read, when a claim rests on one source only, and when sources disagree.
+- Quote, do not paraphrase, in "Source text". If a figure or claim cannot be quoted from a document you read, say so
+  in Read and mark the fact excerpt only.
+- "Full document" means you read the source from its first line to its last, and the cache file holds all of it.
+  If you stopped early, read through search excerpts or a reader's summary, or saved only the passages you relied
+  on, write "passages only" (you read the document but cached part) or "excerpt only" (you did not read the
+  document), never "full document".
 - If you can run local commands and a PDF, Word or other document will not read in full through web fetch,
   download it into `source_document_cache/<date>/` and convert it locally, with `uv run markitdown <file>` or
   with pypdf (both are in this repository's environment). Keep any script you write in a separate folder.
 - For an arXiv paper, read the full text, not the abstract page: the HTML version at `arxiv.org/html/<id>` when
   it exists, otherwise the PDF. Mark the fact "excerpt only" if you could read only the abstract.
 - If you can write local files, keep a copy of every source a fact rests on, as you read it, in
-  `source_document_cache/<date>/`: one markdown file per source, named from the site and a few words of the title,
-  that starts with the URL and the time you fetched it, followed by the text you read. Verification uses the copy
-  to tell a page that changed after you read it from a misreading. The folder is not committed and is deleted
-  after the edition is published, so it is never a source to cite.
+  `source_document_cache/<date>/`. One file for each source, named from the site, a few words of the title and the
+  date, such as `metr.org-takeaways-incident-investigation-2026-12-01.md`. Its first two lines are exactly
+  `URL: <url>` and `Fetched: <time>`, then a blank line, then the full text you read, not only the passages relied
+  on. Create the file before you write the fact. Facts that rest on the same source name the same file; never save a
+  second file for a URL you have already saved. Verification uses the copy to tell a page that changed after you
+  read it from a misreading. The folder is not committed and is deleted after the edition is published, so it is
+  never a source to cite. Before you finish, if you can run commands, run
+  `uv run python -m weekly_ai_briefing.source_cache --check <date>` and fix every problem it prints.
 
 ## Fact sheet format
 
@@ -142,12 +163,14 @@ Edition: YYYY-MM-DD. Window: YYYY-MM-DD to YYYY-MM-DD.
 
 - Fact: one or two sentences stating what happened, with its date.
 - Figures: each number with unit and date, or "none".
+- Source text: the exact sentence or table row, in quotation marks, that states each figure and the key claim; up to three, each with where it appears. For a figure the source does not state (derived), write "derived" and the arithmetic.
 - Source: outlet or author, title, date, and URL.
-- Source type: primary, wire or trade, analyst, or secondhand.
-- Read: full document, or excerpt only, with the reason the full document could not be read; the time fetched;
-  and the cached copy's file name, when there is one.
+- Source type: exactly one of primary, wire or trade, analyst, secondhand, with nothing after it; put any caveat in Read.
+- Read: begins with exactly one of "full document", "passages only", "excerpt only" or "not read"; then "; fetched
+  <time>"; then "; cache <file name>" (several names separated by ", "; "cache automatic" if you cannot write local
+  files; omitted for "not read"); then any caveat, such as the reason the full document could not be read.
 - Bears on: model claim ids, state-table rows, watching items, or "new".
-- Change type: new trend, acceleration, deceleration, reversal, or level only.
+- Change type: new trend, acceleration, deceleration, reversal, or level only; any label but level only is followed by ": " and its test clause (see the change-type rules).
 - Expected vs. happened: one sentence on what the model would have predicted and how this differs.
 - Consequence: one sentence on what it would change for the reader if it holds.
 - Inference: for a market signal read as evidence about an undisclosed market, one sentence on what it suggests
@@ -159,8 +182,12 @@ One line per claim and per row: the fact ids for and against, or "no material ev
 
 ## Linked chains
 
-- F-xx, F-yy, F-zz: the shared mechanism, actor or asset in one sentence, and the missing link that would confirm
-  the chain, or "none found".
+- F-xx, F-yy, F-zz: the shared mechanism, actor or asset in one sentence; missing link: what would confirm the chain;
+  search: "link found F-nn" or "link not found, searched <what>".
+
+## Coverage check
+
+- Development from another model's briefing, in a few words: found F-xx, added F-xx, or unconfirmed, searched <what>.
 
 ## Research limits
 
@@ -188,10 +215,18 @@ of the seven dimensions, all running at once, and you as the lead.
 - A worker returns, in its reply, its facts in the fact sheet format, numbered D<n>-01, D<n>-02 and so on, where
   `<n>` is its dimension's number; a model-check line for each item it tested; and its research limits. It writes no
   file.
-- The lead then merges the drafts into the one fact sheet: removes duplicate facts, keeping the one with the
-  better source; renumbers them F-01, F-02 and so on; combines the model-check lines so that every claim, row and
-  watching item has one line; and combines the research limits. The lead runs the coverage check against other
-  models' briefings itself, on the merged facts, and runs the change-type check on every merged fact. The lead
-  also looks for linked chains across the workers' dimensions, since no single worker can see them.
+- The lead then works in this order, and when it can write files it writes the merged fact sheet to
+  `state/runs/<date>/fact_sheet.md` after step 1, so that the file exists before the searches in steps 2 and 3, and
+  rewrites it after each later step.
+  1. Merge: remove duplicate facts, keeping the one with the better source; renumber them F-01, F-02 and so on;
+     combine the model-check lines so that every claim, row and watching item has one line; combine the research
+     limits. Do no searching in this step.
+  2. Coverage check: write the "Coverage check" section as described above, one line for every development in
+     the other models' briefings, searching for each one the merged facts do not cover.
+  3. Linked chains: group the merged facts by shared mechanism, actor or asset across dimensions, since no single
+     worker can see them. Write a line for every group of three or more facts from at least two dimensions, and
+     search once for each chain's missing link; add a link you find as a fact.
+  4. Change types: run the change-type check on every merged fact, striking any label whose clause is missing or
+     does not hold.
 
 If you cannot hand work to parallel workers, do the research yourself, one dimension after another.

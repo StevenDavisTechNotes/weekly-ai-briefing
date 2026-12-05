@@ -37,7 +37,8 @@ lists the files to read and write. Two ready-made ways:
 
 When the edition is written, commit `state/` and the new edition, then publish as before (`scripts/publish_text.py`). Publishing
 first runs the test suite and the edition rule check (`edition_checks --latest`) and stops if either fails; it
-ends by deleting all but the two newest date folders in `source_document_cache/`.
+ends by deleting all but the two newest date folders in `source_document_cache/`. For runs in an agent harness, follow
+"Running the phases in an agent harness" in `state/README.md`.
 
 ## Other prompts
 

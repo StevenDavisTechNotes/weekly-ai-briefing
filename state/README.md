@@ -13,7 +13,7 @@ it reads and writes. Git history of this folder is the history of the model.
 | `runs/<date>/verification.md` | phase B | A verdict on every fact, from re-reading its source |
 | `runs/<date>/change_log.md` | phase C | What changed in the model and table this week, and why |
 | `runs/<date>/current_model_before.md`, `runs/<date>/state_table_before.md` | phase C, on its first run | The model and table as they stood before this week's update; a rerun of phase C starts from them |
-| `runs/<date>/metrics.md`, `runs/<date>/phase_usage.json` | `weekly_ai_briefing.run_metrics`, after each phase | Counts of facts, verdicts and source types, and minutes, tokens and model ID with effort suffix per phase |
+| `runs/<date>/metrics.md`, `runs/<date>/phase_usage.json` | `weekly_ai_briefing.run_metrics`, after each phase | Counts of facts, verdicts, change types, source types, read types, site concentration and coverage lines, and minutes, tokens and model ID with effort suffix per phase |
 | `background.md` | background seeding once, then phase C each week | The earlier stories the model rests on, so a new fact can be read as the next step of one |
 | `pronouncers.md` | `weekly_ai_briefing.pronouncer_lexicon`, after phase D | One IPA per name; phase D reads it so names sound the same every week |
 
@@ -149,3 +149,13 @@ Every fact carries one of these source types:
 
 Digests and newsletters are for finding stories. Cite the original article they point to, or mark the fact
 secondhand.
+
+## Running the phases in an agent harness
+
+- After each phase run `uv run python -m weekly_ai_briefing.run_metrics <date> --phase <letter> --minutes <m> --model <model-id:effort>` using the harness-reported ID with effort suffix; pass `--tokens` only when the harness reports a count (zero or missing is stored as null).
+- Time a phase from its first subagent start to its output file being written; a restart after a rate limit or failure is not part of the phase time: subtract the wait.
+- Subagent outputs read through `agent://` may begin with a byte-order mark: strip it (open with encoding `utf-8-sig`) before matching lines that start with "- F-".
+- If a subagent fails with a rate-limit error (429), write to the same agent to restart it after the retry-after period rather than respawning, and say so in the run's notes.
+- Set `modelRoles.task` to `anthropic/claude-sonnet-5-5:high`; Haiku produced weaker phase C and D results in the 2026-12-05 run (see `state/runs/2026-12-05/phaseC_haiku` and `state/runs/2026-12-05/phaseD_run1_C_haiku_D_haiku`).
+- After phase A, run `uv run python -m weekly_ai_briefing.source_cache --check <date>`; it lists Read fields without a valid status, named cache files that are missing, and two cache files for one URL.
+- For phase B with parallel verifiers, give each a slice of about 20 consecutive facts for verdicts only; the lead runs the whole-sheet pass after merging (see the prompt).

@@ -27,6 +27,9 @@ For every fact in the fact sheet:
    If it does not, and the fact's "Read" field names a cached copy in `source_document_cache/<date>/`, read that
    copy too, and say in the verdict whether the page changed after research read it or research misread it.
    Always judge from the live source first; the copy only explains a difference.
+   Start from the fact's "Source text" quotations: find each in the live source and compare wording, figure, unit
+   and date. A quotation that is not in the source, or that the source words differently, makes the fact corrected
+   or unconfirmed. Then check what the quotations do not cover.
 3. Check that the source type is right. A fact known only through a digest, a re-report or social media is
    secondhand, whatever outlet it names.
 4. Where a figure matters to the model, look for a second, independent source or the primary document.
@@ -39,12 +42,28 @@ For every fact in the fact sheet:
      mentioned only with that caveat and its figures may not be used.
    - dropped: the source contradicts the fact, or the fact is noise under the research rules.
 
-Then check the fact sheet as a whole:
+Then check the fact sheet as a whole. This is a separate pass over the whole sheet, after every verdict is written,
+and never a conclusion drawn from one slice of it:
 
-- Source mix: count facts by source type, and name any single source that supplies more than about a tenth of
-  them.
-- Change types: flag any fact labelled as a new trend, acceleration or reversal that is really level only.
+- Counts: take them from the script, not from your own tally. Run
+  `uv run python -m weekly_ai_briefing.run_metrics <date>` and read the Change types, Source types, Read, Sources
+  over a tenth of the facts and Coverage check lines of `state/runs/<date>/metrics.md`. If the request already
+  includes whole-sheet counts computed by script (the API route cannot run commands), use those.
+- Source mix: copy the Source types and Sources over a tenth lines. For each site listed over a tenth, say which
+  facts it supplies and whether they rest on independent documents.
+- Read types: if "passages only" or "excerpt only" facts are many, say which dimensions they cluster in.
+- Change types: go through every fact whose label is not level only and write "keep" or "relabel to level only"
+  with one reason, judged against its colon clause; flag any fact whose clause is missing.
 - Model check: flag any claim or row in the current model that the research did not check.
+- Coverage check: flag any "unconfirmed" development that a source you can find does confirm.
+
+## Splitting the work
+
+If you can hand work to parallel workers, give each a slice of about 20 consecutive facts. A worker follows "What to
+do" for its own facts only and returns their verdict lines in the Verdicts format, with a one-line flag for any
+fact whose change type or source type looks wrong. It makes no count and no statement about the sheet as a whole.
+The lead puts the verdict lines in fact order into `state/runs/<date>/verification.md`, and only then does the
+whole-sheet pass above itself.
 
 ## Verification file format
 
@@ -62,7 +81,7 @@ Edition: YYYY-MM-DD.
 
 ## Source mix
 
-Counts by source type, and any source above about a tenth of facts.
+Counts by source type and any site above about a tenth of the facts, copied from the script's lines.
 
 ## Flags
 

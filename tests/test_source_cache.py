@@ -72,3 +72,37 @@ def test_prune_keeps_the_newest_dates_and_other_files(cache: Path):
 
 def test_prune_without_a_cache_does_nothing(cache: Path):
     assert c.prune() == []
+
+
+def write_cache_file(cache: Path, name: str, url: str | None) -> None:
+    folder = cache / DATE
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / name).write_text((f"URL: {url}\nFetched: t\n\n" if url else "") + "text", encoding="utf-8")
+
+
+def test_check_reports_invalid_read_missing_files_and_duplicate_urls(cache: Path, tmp_path: Path):
+    write_cache_file(cache, "a.md", "https://x.com/p")
+    write_cache_file(cache, "b.md", "https://X.com/p/")
+    write_cache_file(cache, "c.md", None)
+    sheet = tmp_path / "fact_sheet.md"
+    sheet.write_text(
+        "### F-01 [Quantum] ok\n\n- Read: full document; fetched t; cache a.md\n- Change type: level only\n\n"
+        "### F-02 [Quantum] no file\n\n- Read: full document; fetched t\n\n"
+        "### F-03 [Quantum] missing\n\n- Read: passages only; fetched t; cache missing.md\n\n"
+        "### F-04 [Quantum] bad status\n\n- Read: read it all\n\n"
+        "### F-05 [Quantum] automatic\n\n- Read: full document; fetched t; cache automatic\n",
+        encoding="utf-8")
+    assert c.check(DATE, sheet) == [
+        "F-02: Read names no cache file",
+        "F-03: cache file missing.md not found",
+        "F-04: Read must begin with full document, passages only, excerpt only or not read",
+        'c.md: first line must be "URL: <url>"',
+        "a.md, b.md: same URL; keep one file per source",
+    ]
+
+
+def test_check_is_clean_for_one_file_per_source(cache: Path, tmp_path: Path):
+    write_cache_file(cache, "a.md", "https://x.com/p")
+    sheet = tmp_path / "fact_sheet.md"
+    sheet.write_text("### F-01 [Quantum] ok\n\n- Read: full document; fetched t; cache a.md\n", encoding="utf-8")
+    assert c.check(DATE, sheet) == []

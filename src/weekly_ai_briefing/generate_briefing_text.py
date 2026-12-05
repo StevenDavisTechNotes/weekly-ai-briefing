@@ -48,7 +48,7 @@ from weekly_ai_briefing.config import (
 )
 from weekly_ai_briefing.edition_checks import DIMENSIONS, check_edition, parts
 from weekly_ai_briefing.pronouncer_lexicon import mismatches, read_lexicon, update_lexicon
-from weekly_ai_briefing.run_metrics import record_usage, write_metrics
+from weekly_ai_briefing.run_metrics import record_usage, sheet_counts, write_metrics
 from weekly_ai_briefing.source_cache import save_fetch_results
 
 SHARED_PROMPT = PROMPT_FOLDER / "shared" / "reader_and_dimensions.md"
@@ -253,8 +253,10 @@ def build_worker_request(date: str, number: int) -> str:
 
 LEAD_PREFACE = (
     'You are the lead, as the prompt\'s section "Splitting the work by dimension" describes. The seven workers\' '
-    "drafts are included below with the input files, each labelled with its dimension. Merge them into the fact "
-    "sheet, run the coverage check and the change-type check, and search further only to fill a gap they leave.\n\n"
+    "drafts are included below with the input files, each labelled with its dimension. Work through the lead's four "
+    "steps in order: merge, coverage check (a line for every development in the other models' briefings), linked "
+    "chains (one search for each chain's missing link), change types. Return the complete fact sheet, with its "
+    "Coverage check section, and search further only to fill a gap the drafts leave.\n\n"
 )
 
 
@@ -441,7 +443,9 @@ def run_phase(
         check_inputs(phase, date)
         request = build_request(phase, date, research_drafts(client, date), LEAD_PREFACE)
     else:
-        request = build_request(phase, date)
+        extra = [("whole-sheet counts, computed by script from the fact sheet", sheet_counts(date))] \
+            if letter == "B" else []
+        request = build_request(phase, date, extra)
     reply = send(
         client,
         phase.prompt.read_text(encoding="utf-8"),

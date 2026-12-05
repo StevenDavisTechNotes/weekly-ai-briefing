@@ -1,7 +1,8 @@
 """Run metrics: one small file per edition, so research quality and cost can be followed week to week.
 
-Counts come from the run's own files: facts per dimension, change types, source types and full-document reads from
-the fact sheet; verdicts from the verification; spoken words from the edition. Minutes and tokens per phase come from
+Counts come from the run's own files: facts per dimension, change types, source types, read types, sites and the
+coverage check from the fact sheet; verdicts from the verification; spoken words from the edition. Minutes and
+tokens per phase come from
 state/runs/<date>/phase_usage.json, which the API script writes, or which `--phase` adds to by hand for a run in an
 agent harness.
 
@@ -34,6 +35,18 @@ DIMENSION_TAGS = (
 VERDICTS = ("confirmed", "corrected", "unconfirmed", "dropped")
 CHANGE_TYPES = ("new trend", "acceleration", "deceleration", "reversal", "level only")
 SOURCE_TYPES = ("primary", "wire or trade", "analyst", "secondhand")
+SOURCE_TYPE_PREFIXES = (
+    ("primary", "primary"),
+    ("wire or trade", "wire or trade"),
+    ("wire", "wire or trade"),
+    ("trade", "wire or trade"),
+    ("analyst", "analyst"),
+    ("secondhand", "secondhand"),
+)
+READ_TYPES = ("full document", "passages only", "excerpt only", "not read")
+COVERAGE_STATUSES = ("found", "added", "unconfirmed")
+SOURCE_URL = re.compile(r"https?://(?:www\.)?([^/\s)>\],;]+)")
+COVERAGE_LINE = re.compile(r"^- .*: (found|added|unconfirmed)\b", re.MULTILINE)
 
 FACT = re.compile(r"^### F-\d+(?: \[(?P<tag>[^\]]+)\])?", re.MULTILINE)
 VERDICT = re.compile(rf"^- F-\d+: (?P<verdict>{'|'.join(VERDICTS)})\b", re.MULTILINE)
@@ -85,6 +98,23 @@ def first_match(value: str, options: Sequence[str]) -> str:
     return next((option for option in options if value.startswith(option)), "other")
 
 
+def source_type_of(value: str) -> str:
+    """The source type a field value starts with; "wire" and "trade" alone count as "wire or trade"."""
+    return next((label for prefix, label in SOURCE_TYPE_PREFIXES if value.startswith(prefix)), "other")
+
+
+def site_counts(fact_sheet: str) -> Counter[str]:
+    """Facts per site, by the host of the first URL in each fact's Source field."""
+    hosts = (SOURCE_URL.search(value) for value in field_values(fact_sheet, "Source"))
+    return Counter(match[1] for match in hosts if match)
+
+
+def coverage_counts(fact_sheet: str) -> Counter[str]:
+    """Lines of the "Coverage check" section by their status: found, added or unconfirmed."""
+    section = re.search(r"^## Coverage check\n(.*?)(?=^## |\Z)", fact_sheet, re.MULTILINE | re.DOTALL)
+    return Counter(match[1] for match in COVERAGE_LINE.finditer(section[1])) if section else Counter()
+
+
 def dimension_of(tag: str) -> str:
     return next((name for name in DIMENSION_TAGS if tag.lower().startswith(name.lower())), tag)
 
@@ -102,7 +132,10 @@ def metrics(date: str) -> dict[str, Any]:
         "dimensions": Counter(dimension_of(tag) for tag in tags),
         "verdicts": Counter(match["verdict"] for match in VERDICT.finditer(verification)),
         "change_types": Counter(first_match(value, CHANGE_TYPES) for value in field_values(fact_sheet, "Change type")),
-        "source_types": Counter(first_match(value, SOURCE_TYPES) for value in field_values(fact_sheet, "Source type")),
+        "source_types": Counter(source_type_of(value) for value in field_values(fact_sheet, "Source type")),
+        "read_types": Counter(first_match(value, READ_TYPES) for value in reads),
+        "sites": site_counts(fact_sheet),
+        "coverage": coverage_counts(fact_sheet),
         "full_reads": sum(1 for value in reads if value.startswith("full")),
         "spoken_words": spoken_words(edition.read_text(encoding="utf-8")) if edition.is_file() else None,
         "usage": load_usage(date),
@@ -114,6 +147,22 @@ def counts(counter: Counter[str], order: Sequence[str]) -> str:
     return ", ".join(f"{key} {counter[key]}" for key in keys) or "none"
 
 
+def count_lines(m: dict[str, Any]) -> list[str]:
+    """The whole-sheet counts as bullet lines, for metrics.md and for verification."""
+    big_sites = ", ".join(f"{site} {n}" for site, n in m["sites"].most_common() if n * 10 > m["facts"]) or "none"
+    return [
+        f"- Change types: {counts(m['change_types'], CHANGE_TYPES)}.",
+        f"- Source types: {counts(m['source_types'], SOURCE_TYPES)}.",
+        f"- Read: {counts(m['read_types'], READ_TYPES)}.",
+        f"- Sources over a tenth of the facts: {big_sites}.",
+        f"- Coverage check: {counts(m['coverage'], COVERAGE_STATUSES)}.",
+    ]
+
+
+def sheet_counts(date: str) -> str:
+    return "\n".join(count_lines(metrics(date)))
+
+
 def format_metrics(date: str, m: dict[str, Any]) -> str:
     lines = [
         "# Run metrics",
@@ -123,8 +172,7 @@ def format_metrics(date: str, m: dict[str, Any]) -> str:
         f"- Facts: {m['facts']}, of which {m['full_reads']} read in full.",
         f"- By dimension: {counts(m['dimensions'], DIMENSION_TAGS)}.",
         f"- Verdicts: {counts(m['verdicts'], VERDICTS)}.",
-        f"- Change types: {counts(m['change_types'], CHANGE_TYPES)}.",
-        f"- Source types: {counts(m['source_types'], SOURCE_TYPES)}.",
+        *count_lines(m),
         f"- Spoken words in the edition: {m['spoken_words']:,}." if m["spoken_words"] is not None
         else "- Spoken words in the edition: not written yet.",
     ]
