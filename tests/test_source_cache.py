@@ -14,6 +14,8 @@ from anthropic.types import (
 
 from weekly_ai_briefing import source_cache as c
 
+# cspell:ignore bankofengland pdfs
+
 DATE = "2026-11-28"
 
 

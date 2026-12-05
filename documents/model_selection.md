@@ -1,5 +1,7 @@
 # Model selection: why CPU and not the Intel GPU
 
+<!-- cspell:ignore genai magicunicorn misaki -->
+
 Evaluated on a Core Ultra 7 258V (Lunar Lake) with an Arc 140V iGPU and NPU, switching to Intel's OpenVINO GenAI
 `Text2SpeechPipeline` (`OpenVINO/Kokoro-82M-*-ov` models). It did not beat the current `kokoro-onnx` + `onnxruntime`
 CPU path, so we kept it. Same ~1,600-character chunk, voice `af_heart`.

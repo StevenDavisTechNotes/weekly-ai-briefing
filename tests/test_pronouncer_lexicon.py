@@ -2,6 +2,8 @@ from pathlib import Path
 
 from weekly_ai_briefing.pronouncer_lexicon import Entry, mismatches, read_lexicon, update_lexicon, write_lexicon
 
+# cSpell: disable
+
 
 def test_update_adds_new_names_and_never_changes_existing_ones(tmp_path: Path):
     lexicon = tmp_path / "pronouncers.md"

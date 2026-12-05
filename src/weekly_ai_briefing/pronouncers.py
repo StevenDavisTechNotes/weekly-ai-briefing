@@ -5,6 +5,8 @@ guess at every mention of the name in the edition, not only the marked one. Ever
 other rendering shows the bare name.
 """
 
+# cspell:ignore ptkfθ
+
 import re
 from collections.abc import Callable, Container
 
@@ -60,13 +62,14 @@ def to_phonemes(text: str, pronounced: dict[str, str], phonemize: Callable[[str]
         return phonemize(text)
     names = "|".join(re.escape(name) for name in sorted(pronounced, key=len, reverse=True))
     mention = re.compile(rf"(?<!\w)({names})(?!\w)({POSSESSIVE})")
+
     def guess(segment: str) -> str:
         return phonemize(segment) if segment.strip() else ""
 
     pieces: list[str] = []
     start = 0
     for match in mention.finditer(text):
-        pieces.append(guess(text[start : match.start()]))
+        pieces.append(guess(text[start: match.start()]))
         ipa = pronounced[match.group(1)]
         pieces.append(possessive(ipa) if match.group(2) else ipa)
         start = match.end()

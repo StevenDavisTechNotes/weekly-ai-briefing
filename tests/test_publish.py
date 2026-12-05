@@ -1,3 +1,4 @@
+# cspell:ignore ɹɪdʒˈɛti
 import pytest
 
 from weekly_ai_briefing import publish

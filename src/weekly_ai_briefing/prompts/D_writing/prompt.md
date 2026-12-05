@@ -1,5 +1,7 @@
 # Phase D: Writing
 
+<!-- cspell:ignore ɹɪdʒˈɛti Subodh Kulkarni suːbˈoʊd kʊlkˈɑːɹni espeak -->
+
 Start a fresh conversation for this phase.
 
 Read first:
