@@ -7,7 +7,7 @@ agent harness.
 
 usage:
     uv run python -m weekly_ai_briefing.run_metrics 2026-11-28                            # write metrics.md
-    uv run python -m weekly_ai_briefing.run_metrics 2026-11-28 --phase A --minutes 108 --tokens 396139
+    uv run python -m weekly_ai_briefing.run_metrics 2026-11-28 --phase A --minutes 108 --tokens 396139 --model <model-id:effort>
     uv run python -m weekly_ai_briefing.run_metrics --history                             # one line per run
 """
 
@@ -47,19 +47,31 @@ def usage_path(date: str) -> Path:
     return runs_folder() / date / "phase_usage.json"
 
 
-def load_usage(date: str) -> dict[str, dict[str, float]]:
+def load_usage(date: str) -> dict[str, dict[str, float | str]]:
     path = usage_path(date)
     return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
 
 
 def record_usage(date: str, phase: str, minutes: float | None = None, tokens: int | None = None,
-                 requests: int | None = None) -> None:
-    """Adds one phase's minutes, tokens and requests to the run's usage file, adding to any earlier figures."""
+                 requests: int | None = None, model: str | None = None) -> None:
+    """Adds one phase's minutes, tokens and requests to the run's usage file, adding to any earlier figures.
+
+    `model` is the exact model ID with its effort suffix (such as anthropic/claude-haiku-5-5:high) of the model that did
+    the phase's work; a second, different ID is listed after the first.
+    """
     usage = load_usage(date)
     entry = usage.setdefault(phase, {})
+    if not tokens:
+        tokens = None  # no count, or a zero from a harness that does not report one: stored as null
     for key, value in (("minutes", minutes), ("tokens", tokens), ("requests", requests)):
         if value is not None:
-            entry[key] = round(entry.get(key, 0) + value, 1)
+            entry[key] = round((entry.get(key) or 0) + value, 1)
+    entry.setdefault("tokens", None)
+    if model is not None:
+        models = [name for name in entry.get("model", "").split(", ") if name]
+        if model not in models:
+            models.append(model)
+        entry["model"] = ", ".join(models)
     path = usage_path(date)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(usage, indent=2, sort_keys=True) + "\n", encoding="utf-8")
@@ -117,10 +129,10 @@ def format_metrics(date: str, m: dict[str, Any]) -> str:
         else "- Spoken words in the edition: not written yet.",
     ]
     if m["usage"]:
-        lines += ["", "| Phase | Minutes | Tokens | Requests |", "|---|---|---|---|"]
+        lines += ["", "| Phase | Minutes | Tokens | Requests | Model |", "|---|---|---|---|---|"]
         for phase, entry in sorted(m["usage"].items()):
-            cells = [f"{entry[key]:,.0f}" if key in entry else "" for key in ("minutes", "tokens", "requests")]
-            lines.append(f"| {phase} | {' | '.join(cells)} |")
+            cells = [f"{entry[key]:,.0f}" if entry.get(key) is not None else "" for key in ("minutes", "tokens", "requests")]
+            lines.append(f"| {phase} | {' | '.join(cells)} | {entry.get('model', '')} |")
     return "\n".join(lines) + "\n"
 
 
@@ -150,6 +162,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument("--phase", choices=list("ABCD"), help="record usage for this phase instead")
     parser.add_argument("--minutes", type=float)
     parser.add_argument("--tokens", type=int)
+    parser.add_argument("--model", help="exact model ID with effort suffix, as the harness reports it, such as anthropic/claude-haiku-5-5:high")
     parser.add_argument("--history", action="store_true", help="print one line per run")
     args = parser.parse_args(argv)
     if args.history:
@@ -158,7 +171,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     if args.date is None:
         parser.error("give an edition date, or --history")
     if args.phase:
-        record_usage(args.date, args.phase, args.minutes, args.tokens)
+        record_usage(args.date, args.phase, args.minutes, args.tokens, model=args.model)
     print(f"wrote {write_metrics(args.date)}")
 
 

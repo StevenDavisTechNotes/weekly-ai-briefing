@@ -460,7 +460,7 @@ def run_phase(
         raise SystemExit(f"Phase {letter}: {error}. The full reply is saved in {raw}") from error
 
     used = USAGE - before
-    record_usage(date, letter, (time.monotonic() - started) / 60, used["tokens"], used["requests"])
+    record_usage(date, letter, (time.monotonic() - started) / 60, used["tokens"], used["requests"], model=f"{MODEL}:{EFFORT}")
     for name, text in files.items():
         path = expected[name]
         if path == edition_path(date):

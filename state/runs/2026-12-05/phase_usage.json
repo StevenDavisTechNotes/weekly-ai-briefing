@@ -1,18 +1,22 @@
 {
   "A": {
     "minutes": 25.0,
-    "tokens": 0
+    "model": "anthropic/claude-haiku-5-5:high, anthropic/claude-haiku-5-5:medium, anthropic/claude-haiku-5-5:low",
+    "tokens": null
   },
   "B": {
     "minutes": 8.0,
-    "tokens": 0
+    "model": "anthropic/claude-haiku-5-5:medium",
+    "tokens": null
   },
   "C": {
     "minutes": 11.0,
-    "tokens": 0
+    "model": "anthropic/claude-haiku-5-5:high",
+    "tokens": null
   },
   "D": {
     "minutes": 49.0,
-    "tokens": 0
+    "model": "anthropic/claude-haiku-5-5:medium",
+    "tokens": null
   }
 }

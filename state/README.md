@@ -13,7 +13,7 @@ it reads and writes. Git history of this folder is the history of the model.
 | `runs/<date>/verification.md` | phase B | A verdict on every fact, from re-reading its source |
 | `runs/<date>/change_log.md` | phase C | What changed in the model and table this week, and why |
 | `runs/<date>/current_model_before.md`, `runs/<date>/state_table_before.md` | phase C, on its first run | The model and table as they stood before this week's update; a rerun of phase C starts from them |
-| `runs/<date>/metrics.md`, `runs/<date>/phase_usage.json` | `weekly_ai_briefing.run_metrics`, after each phase | Counts of facts, verdicts and source types, and minutes and tokens per phase |
+| `runs/<date>/metrics.md`, `runs/<date>/phase_usage.json` | `weekly_ai_briefing.run_metrics`, after each phase | Counts of facts, verdicts and source types, and minutes, tokens and model ID with effort suffix per phase |
 | `background.md` | background seeding once, then phase C each week | The earlier stories the model rests on, so a new fact can be read as the next step of one |
 | `pronouncers.md` | `weekly_ai_briefing.pronouncer_lexicon`, after phase D | One IPA per name; phase D reads it so names sound the same every week |
 

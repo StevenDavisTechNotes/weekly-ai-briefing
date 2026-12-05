@@ -62,8 +62,24 @@ def test_usage_adds_up_and_lands_in_the_metrics_file(run: Path):
     text = r.write_metrics(DATE).read_text(encoding="utf-8")
     assert "- Verdicts: confirmed 1, corrected 1, " not in text
     assert "- Verdicts: confirmed 1, corrected 1." in text
-    assert "| A | 12 | 1,500 | 8 |" in text
+    assert "| A | 12 | 1,500 | 8 |  |" in text
+
+
+def test_usage_records_each_model_once(run: Path):
+    r.record_usage(DATE, "B", minutes=1, model="m-one")
+    r.record_usage(DATE, "B", minutes=1, model="m-one")
+    r.record_usage(DATE, "B", minutes=1, model="m-two")
+    assert r.load_usage(DATE)["B"] == {"minutes": 3, "model": "m-one, m-two", "tokens": None}
+    assert "| B | 3 |  |  | m-one, m-two |" in r.write_metrics(DATE).read_text(encoding="utf-8")
 
 
 def test_history_has_a_line_per_run(run: Path):
     assert f"| {DATE} | 2 | 1 | 1 | 0 | 0 |  | 0 |" in r.history()
+
+
+def test_missing_or_zero_tokens_are_null_and_blank(run: Path):
+    r.record_usage(DATE, "C", minutes=1, tokens=0)
+    assert r.load_usage(DATE)["C"]["tokens"] is None
+    r.record_usage(DATE, "C", minutes=1, tokens=300)
+    assert r.load_usage(DATE)["C"]["tokens"] == 300
+    assert "| C | 2 | 300 |  |  |" in r.write_metrics(DATE).read_text(encoding="utf-8")

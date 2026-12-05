@@ -9,9 +9,9 @@ Edition: 2026-12-05.
 - Source types: primary 59, wire or trade 19, analyst 7, secondhand 10, other 5.
 - Spoken words in the edition: 9,453.
 
-| Phase | Minutes | Tokens | Requests |
-|---|---|---|---|
-| A | 25 | 0 |  |
-| B | 8 | 0 |  |
-| C | 11 | 0 |  |
-| D | 49 | 0 |  |
+| Phase | Minutes | Tokens | Requests | Model |
+|---|---|---|---|---|
+| A | 25 |  |  | anthropic/claude-haiku-5-5:high, anthropic/claude-haiku-5-5:medium, anthropic/claude-haiku-5-5:low |
+| B | 8 |  |  | anthropic/claude-haiku-5-5:medium |
+| C | 11 |  |  | anthropic/claude-haiku-5-5:high |
+| D | 49 |  |  | anthropic/claude-haiku-5-5:medium |
