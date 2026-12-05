@@ -45,7 +45,7 @@ As of: YYYY-MM-DD
 
 ## Watching
 
-- W-01 Name. First seen YYYY-MM-DD. What surprised us, and what evidence would promote it to a claim or drop it.
+- W-01 Name. Lane: fast or slow. Rank: n. First seen YYYY-MM-DD. Last evidence YYYY-MM-DD. What surprised us, and what evidence would promote it to a claim or drop it.
 
 ## Test calendar
 
@@ -64,6 +64,26 @@ soonest first, with the due date taken from the item's own text. A claim or item
 
 Keep at most 12 claims and at most 8 watching items. Claim ids are never reused. Clear "Retired this quarter" at
 each quarterly review.
+
+### Watching list discipline
+
+The watching list is ranked and split into two lanes, so that it stays small without going stale.
+
+- Rank: every item has a rank, 1 for the item most likely to change how the reader reasons, by surprise times
+  consequence, as for claims. Rank runs across both lanes. Re-rank at every phase C run and list the items in rank order.
+- Lanes: a fast-lane item has a dated test or a scheduled release that settles it within eight weeks of the current
+  edition. A slow-lane item is structural: its test is more than eight weeks away or has no scheduled release.
+  Research tests every fast-lane item each week and every slow-lane item in the first edition of each month, and any
+  week a fact bears on one. At most five items may be in the fast lane.
+- Staleness: "Last evidence" is the date of the latest verified fact that bore on the item. A fast-lane item with no
+  evidence for four weeks is dropped, merged or moved to the slow lane. A slow-lane item with no evidence for twelve
+  weeks is dropped or merged. An item whose test date passes is promoted or dropped, as for the calendar.
+- Merge before discard: a new potential item is first tried against the existing items. When it shares an item's
+  mechanism, actor or asset, widen that item instead, revise its test so that it still meets the specification
+  standard, set its "Last evidence" to this week and re-rank it. Record the merge in the change log.
+- Full list: a new item that cannot be merged enters only if it outranks the lowest-ranked item in its lane, which
+  is then dropped or merged into another item. Otherwise record it in the change log as considered and not added,
+  with its fact ids, so that the next run can reconsider it first.
 
 ## `state_table.md` format
 

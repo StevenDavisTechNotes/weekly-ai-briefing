@@ -142,7 +142,7 @@ Write this part from the change log, in this order:
   old version no longer fits. If nothing changed, say so in one or two sentences; that is a valid week.
 - `### What continued`: the claims that held or strengthened, briefly. This subsection and the reminders in it may
   take at most half of this part.
-- `### Watching`: newly added or promoted watching items, one sentence each.
+- `### Watching`: newly added, promoted or merged watching items, one sentence each, naming the lane.
 - `### The state table`: a spoken walk-through of the rows that moved this week, saying for each what moved, in
   which direction, and whether its regime changed, followed by the full state table copied from
   `state/state_table.md` (the summary table only, not the row definitions). Rows that did not move are not

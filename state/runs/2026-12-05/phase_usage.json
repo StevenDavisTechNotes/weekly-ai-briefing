@@ -10,8 +10,8 @@
     "tokens": null
   },
   "C": {
-    "minutes": 11.0,
-    "model": "anthropic/claude-haiku-5-5:high",
+    "minutes": 18.0,
+    "model": "anthropic/claude-sonnet-5-5:high",
     "tokens": null
   },
   "D": {

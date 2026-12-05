@@ -38,7 +38,9 @@ Research has two jobs, and both matter.
    loud. Corporate deal noise, routine partnerships, generic fundraising rounds and consensus rehash are not
    surprises.
 
-Also check each item on the watching list, since a second week of evidence can promote it.
+Also check the watching list, since a second week of evidence can promote an item: every fast-lane item each week,
+and every slow-lane item in the first edition of each month and whenever a fact bears on it (lanes are defined in
+`state/README.md`). Record the date of the latest evidence for each item in the model check.
 
 Read each story in `state/background.md` as a lead: when a development this week is the next step of one, say so
 in the fact's "Bears on" field with the story's id, such as B-01. When a fact connects to an earlier story that

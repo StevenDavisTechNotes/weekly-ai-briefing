@@ -13,5 +13,5 @@ Edition: 2026-12-05.
 |---|---|---|---|---|
 | A | 25 |  |  | anthropic/claude-haiku-5-5:high, anthropic/claude-haiku-5-5:medium, anthropic/claude-haiku-5-5:low |
 | B | 8 |  |  | anthropic/claude-haiku-5-5:medium |
-| C | 11 |  |  | anthropic/claude-haiku-5-5:high |
+| C | 18 |  |  | anthropic/claude-sonnet-5-5:high |
 | D | 49 |  |  | anthropic/claude-haiku-5-5:medium |

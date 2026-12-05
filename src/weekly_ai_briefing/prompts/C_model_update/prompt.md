@@ -64,8 +64,12 @@ change log readable on its own, since the reader may read it afterwards.
    No entry may stay on the calendar past its date.
 1. For each claim, decide: holds, strengthened, weakened, revised, or retired. Retire a claim that was refuted, that
    another claim absorbed, or that turned out to be churn.
-2. For each watching item, decide: promote, keep, or drop. Drop items that saw no evidence for four weeks.
-3. Add new watching items for this week's qualifying surprises.
+2. For each watching item, decide: promote, keep, merge or drop, and set its lane, rank and "Last evidence" date by
+   the watching list discipline in `state/README.md`. Drop or merge items that saw no evidence for the stale
+   period of their lane (four weeks fast, twelve weeks slow).
+3. For each new surprise, first try to merge it into an existing watching item that shares its mechanism, actor or
+   asset, widening that item and revising its test rather than discarding the surprise. Add a new item only if it
+   cannot be merged and it outranks the lowest-ranked item in its lane; otherwise list it as considered and not added.
 4. For each table row, update latest shift, major trend, direction, regime and last reading from verified facts.
    Change a regime only when the row's written criteria for the new level are met. Add or remove rows only for
    the reasons in `state/README.md`.
@@ -100,7 +104,8 @@ Edition: YYYY-MM-DD.
 
 ## Watching list changes
 
-- Promoted, kept, dropped or added, with the reason.
+- Promoted, kept, merged, dropped or added, with the reason. Give each item's lane and rank, and list new surprises
+  as merged into an item, added, or considered and not added, with fact ids.
 
 ## State table changes
 
