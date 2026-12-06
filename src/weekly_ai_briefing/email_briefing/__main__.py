@@ -1,5 +1,5 @@
 #! python3
-# usage: uv run python -m weekly_ai_briefing.email_briefing [--voice [--section N [N ...]]] [--email]
+# usage: uv run --group stt python -m weekly_ai_briefing.email_briefing [--voice [--section N [N ...]] [--no-check]] [--email]
 #
 # Weekly order: --voice writes the mp3 files; weekly_ai_briefing.publish uploads them and builds the
 # pages; push; then --email mails the link to the latest briefing's page (it refuses until the page is live).
@@ -8,13 +8,15 @@
 import argparse
 import urllib.error
 import urllib.request
+from pathlib import Path
 
 from weekly_ai_briefing.config import MARKDOWN_FOLDER, MP3_FOLDER
 from weekly_ai_briefing.bottom_matter import split_bottom_matter
 from weekly_ai_briefing.html_rendering import render_template
 from weekly_ai_briefing.pronouncers import pronunciations
+from weekly_ai_briefing.speech_check import SpeechChecker
 
-from .audio import generate_mp3
+from .audio import SpokenFlag, generate_mp3, make_checker
 from .briefing import (
     Section,
     edition_name,
@@ -25,6 +27,8 @@ from .briefing import (
     split_sections,
 )
 from .mailer import send_email
+
+SPEECH_CHECK_REPORT = "speech_check.md"
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -41,7 +45,14 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--email", action="store_true",
         help="email the link to the latest briefing's published page",
     )
+    parser.add_argument(
+        "--no-check", action="store_true",
+        help="with --voice: skip the speech check (transcribing each sentence and voicing flagged ones again), "
+             "which needs `uv run --group stt`",
+    )
     args = parser.parse_args(argv)
+    if args.no_check and not args.voice:
+        parser.error("--no-check only applies with --voice")
     if not (args.voice or args.email):
         parser.error("nothing to do; pass --voice and/or --email")
     if args.section is not None and not args.voice:
@@ -91,10 +102,23 @@ def page_is_live(url: str) -> bool:
         return False
 
 
-def voice_sections(briefing_stem: str, date: str, sections: list[Section], selected: set[int]) -> None:
+def write_speech_check_report(path: Path, flags: dict[int, list[SpokenFlag]]) -> None:
+    """Lists the words that still sounded different from the text after the retakes; none are acted on."""
+    lines = ["# Speech check", "",
+             "Words that still sounded different from the text on the best take of their sentence. Most of these "
+             "are the transcriber's spelling, not the voice: in a listening test, 4 of 29 such flags were real.", ""]
+    for number, found in sorted(flags.items()):
+        lines += [f"- Section {number}: {flag.expected} -> {flag.heard} ({flag.sound:.2f}): {flag.sentence}" for flag in found]
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def voice_sections(
+    briefing_stem: str, date: str, sections: list[Section], selected: set[int], checker: SpeechChecker | None = None
+) -> None:
     edition_folder = MP3_FOLDER / edition_name(date)
     edition_folder.mkdir(parents=True, exist_ok=True)
     pronounced = pronunciations("\n".join(section.markdown for section in sections))
+    flags: dict[int, list[SpokenFlag]] = {}
     for number, section in enumerate(sections, start=1):
         if number not in selected:
             continue
@@ -102,7 +126,11 @@ def voice_sections(briefing_stem: str, date: str, sections: list[Section], selec
         if is_text_only(section):
             print("  Text-only section; nothing to generate")
             continue
-        generate_mp3(section.markdown, edition_folder / mp3_filename(briefing_stem, number), pronounced)
+        flags[number] = generate_mp3(section.markdown, edition_folder / mp3_filename(briefing_stem, number), pronounced, checker)
+    if checker is not None:
+        report = edition_folder / SPEECH_CHECK_REPORT
+        write_speech_check_report(report, flags)
+        print(f"Speech check: {sum(len(found) for found in flags.values())} words still flagged; see {report}")
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -113,7 +141,8 @@ def main(argv: list[str] | None = None) -> None:
         sections = split_sections(body)
         print(f"Using {briefing_path}: {len(sections)} sections")
         if args.voice:
-            voice_sections(briefing_path.stem, date, sections, select_sections(args.section, len(sections)))
+            checker = None if args.no_check else make_checker()
+            voice_sections(briefing_path.stem, date, sections, select_sections(args.section, len(sections)), checker)
         if args.email:
             page_url = edition_page_url(briefing_path.stem)
             if not page_is_live(page_url):

@@ -60,6 +60,10 @@ def to_phonemes(text: str, pronounced: dict[str, str], phonemize: Callable[[str]
     """Phonemizes text, saying each name in pronounced by its IPA instead of phonemize's guess."""
     if not pronounced:
         return phonemize(text)
+    pronounced = {
+        **{name[0].upper() + name[1:]: ipa for name, ipa in pronounced.items() if name[0].islower()},
+        **pronounced,
+    }  # a lowercase name is also said when it starts a sentence; an entry written out in full wins
     names = "|".join(re.escape(name) for name in sorted(pronounced, key=len, reverse=True))
     mention = re.compile(rf"(?<!\w)({names})(?!\w)({POSSESSIVE})")
 

@@ -70,7 +70,7 @@ SENT_COPY_DELAY_SECONDS = 2
 MODEL_PATH = Path("models/kokoro-v1.0.fp16.onnx")
 VOICES_PATH = Path("models/voices-v1.0.bin")
 VOICE = "af_heart"
-TTS_CHUNK_CHARS = 3000
-CHUNK_PAUSE_SECONDS = 0.4
+SENTENCE_PAUSE_SECONDS = 0.25  # each sentence is voiced on its own, so a failed one can be voiced again
+PARAGRAPH_PAUSE_SECONDS = 0.4
 
 MP3_BITRATE_KBPS = 48  # mono speech

@@ -35,37 +35,30 @@ def markdown_to_speech_text(markdown: str) -> str:
     return re.sub(r"\n{3,}", "\n\n", text).strip()
 
 
-def split_chunks(text: str, max_chars: int) -> list[str]:  # noqa: C901
-    """Splits on paragraph (then sentence) boundaries into pieces <= max_chars."""
-    pieces: list[str] = []
-    for paragraph in re.split(r"\n\s*\n", text):
-        paragraph = paragraph.strip()
-        if not paragraph:
-            continue
-        if len(paragraph) <= max_chars:
-            pieces.append(paragraph)
-            continue
-        current = ""
-        for sentence in re.split(r"(?<=[.!?])\s+", paragraph):
-            while len(sentence) > max_chars:  # pathological: no punctuation
-                if current:
-                    pieces.append(current)
-                    current = ""
-                pieces.append(sentence[:max_chars])
-                sentence = sentence[max_chars:]
-            if current and len(current) + 1 + len(sentence) > max_chars:
-                pieces.append(current)
-                current = sentence
-            else:
-                current = f"{current} {sentence}".strip()
-        if current:
-            pieces.append(current)
+MIN_SENTENCE_CHARS = 25  # a shorter piece ("U.S.", "Dr.") is voiced together with a neighbouring sentence
 
-    # Merge small neighbors so we don't make hundreds of tiny requests.
-    chunks: list[str] = []
-    for piece in pieces:
-        if chunks and len(chunks[-1]) + 2 + len(piece) <= max_chars:
-            chunks[-1] += "\n\n" + piece
-        else:
-            chunks.append(piece)
-    return chunks
+
+def split_sentences(text: str) -> list[tuple[str, bool]]:
+    """Splits speech text into (sentence, ends its paragraph) pairs, in order.
+
+    A piece shorter than MIN_SENTENCE_CHARS is joined to the sentence after it, or to the one before if it ends
+    the paragraph.
+    """
+    units: list[tuple[str, bool]] = []
+    for paragraph in re.split(r"\n\s*\n", text):
+        sentences: list[str] = []
+        pending = ""
+        for sentence in re.split(r"(?<=[.!?])\s+", paragraph.strip()):
+            pending = f"{pending} {sentence}".strip()
+            if len(pending) >= MIN_SENTENCE_CHARS:
+                sentences.append(pending)
+                pending = ""
+        if pending:
+            if sentences:
+                sentences[-1] = f"{sentences[-1]} {pending}"
+            else:
+                sentences.append(pending)
+        units += [(sentence, False) for sentence in sentences]
+        if sentences:
+            units[-1] = (units[-1][0], True)
+    return units

@@ -62,3 +62,11 @@ def test_usable_pronunciations_fixes_g_and_skips_unknown_symbols(capsys):
     vocabulary = set("ɡæʃ")
     assert usable_pronunciations({"Gash": "gæʃ", "Bad": "bæd"}, vocabulary) == {"Gash": "ɡæʃ"}
     assert "'Bad' has unknown symbols 'bd'" in capsys.readouterr().out
+
+
+def test_to_phonemes_also_says_a_lowercase_name_capitalized_but_not_in_capitals():
+    pronounced = {"cited": "sˈaɪtɪd", "metr": "mˈiːtɚ", "RIKEN": "ɹˈiːkɛn", "Trapped-ion": "X"}
+    assert to_phonemes("Cited it; cited, CITED, riken, RIKEN.", pronounced, fake_phonemize) == (
+        "sˈaɪtɪd IT; sˈaɪtɪd, CITED, RIKEN, ɹˈiːkɛn."
+    )
+    assert to_phonemes("Trapped-ion", {"trapped-ion": "Y", "Trapped-ion": "X"}, fake_phonemize) == "X"

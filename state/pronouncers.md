@@ -9,6 +9,7 @@ entry, edit its IPA here; later editions follow it.
 |---|---|---|
 | Alpöge | ɑːlpˈɜːɡeɪ | 2026-11-28 |
 | Alsobrooks | ˈɔːlsoʊbɹʊks | 2026-11-21 |
+| Anthropic | ænθɹˈɑːpɪk | 2026-12-06 |
 | Aolani | aʊlˈɑːni | 2026-11-28 |
 | Apptronik | æptɹˈɑːnɪk | 2026-11-28 |
 | Banque de France | bˈɑːŋk də fɹˈɑːns | 2026-11-21 |
@@ -16,6 +17,8 @@ entry, edit its IPA here; later editions follow it.
 | Bonta | bˈɑːntə | 2026-11-21 |
 | Cenotian | sɛnˈoʊʃən | 2026-12-05 |
 | Cerebras | sˌɛɹəbɹˈæs | 2026-11-21 |
+| cited | sˈaɪtɪd | 2026-12-06 |
+| citing | sˈaɪtɪŋ | 2026-12-06 |
 | Coweta | koʊˈiːtə | 2026-11-28 |
 | Dragos | dɹˈɑːɡoʊs | 2026-11-21 |
 | Euler | ˈɔɪlɚ | 2026-11-28 |
@@ -33,12 +36,15 @@ entry, edit its IPA here; later editions follow it.
 | Maksym Radziwill | mˈæksɪm ɹˈædʒɪwɪl | 2026-11-28 |
 | Mathlib | mˈæθlɪb | 2026-11-28 |
 | Mellum | mˈɛləm | 2026-11-28 |
+| METR | mˈiːɾɚ | 2026-12-06 |
 | Mythos | mˈɪθoʊs | 2026-12-05 |
 | Navier-Stokes | nævjˈeɪ stˈoʊks | 2026-11-28 |
 | Oratomic | ɔːɹətˈɑːmɪk | 2026-11-28 |
 | Ornn | ˈɔːɹn | 2026-12-05 |
 | Pachocki | pɑːhˈɔtski | 2026-11-28 |
 | Premji | pɹˈɛmdʒi | 2026-11-21 |
+| preprint | pɹˈiːpɹɪnt | 2026-12-06 |
+| preprints | pɹˈiːpɹɪnts | 2026-12-06 |
 | PYMNTS | pˈeɪmənts | 2026-11-21 |
 | Qedma | kˈɛdmə | 2026-12-05 |
 | Quantinuum | kwˈɑːntɪnuːəm | 2026-12-05 |
@@ -49,8 +55,10 @@ entry, edit its IPA here; later editions follow it.
 | Shirudo | ʃɪɹˈuːdoʊ | 2026-11-28 |
 | Symbotic | sɪmbˈɑːtɪk | 2026-11-28 |
 | TeraWulf | tˈɛɹəwʌlf | 2026-12-05 |
+| trapped ion | tɹˈæpt ˈaɪən | 2026-12-06 |
+| trapped-ion | tɹˈæpt ˈaɪən | 2026-12-06 |
 | TÜV Rheinland | tˈuːf ɹˈaɪnlænd | 2026-12-05 |
 | Unitree | jˈuːnɪtɹiː | 2026-12-05 |
 | Vercel | vɚsˈɛl | 2026-11-28 |
-| Warsh | wˈɔːɹʃ | 2026-12-05 |
+| Warsh | wˈɑːɹʃ | 2026-12-05 |
 | Yarin Gal | jˈɑːɹɪn ɡˈæl | 2026-11-28 |

@@ -26,6 +26,12 @@ curl -L -o models/voices-v1.0.bin https://github.com/thewh1teagle/kokoro-onnx/re
 
 The voice is set by `VOICE` in `src/weekly_ai_briefing/config.py`; any voice in `voices-v1.0.bin` works.
 
+Each sentence is voiced on its own and, unless you pass `--no-check`, transcribed back with faster-whisper
+(`large-v3` from the local Hugging Face cache, installed by `uv run --group stt`). A word that sounds different from
+the text (phoneme similarity under 0.85) gets its sentence voiced again, up to three times, keeping the best take.
+Words still flagged are listed in `speech_check.md` beside the mp3 files; most are the transcriber's spelling, not the
+voice, and none is changed automatically. Run voicing as `uv run --group stt python -m weekly_ai_briefing.email_briefing --voice`.
+
 Names the engine would mispronounce are written in the briefing as `{Name|IPA}`. The web page and Blogger post show
 the bare name, and the audio speaks the IPA at every mention of that name in the edition. A pronouncer whose
 IPA holds a symbol the model doesn't know is skipped with a warning.

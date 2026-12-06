@@ -1,4 +1,4 @@
-from weekly_ai_briefing.email_briefing.speech import markdown_to_speech_text, split_chunks
+from weekly_ai_briefing.email_briefing.speech import markdown_to_speech_text, split_sentences
 
 
 def test_headings_become_sentences():
@@ -32,23 +32,21 @@ def test_images_are_removed():
     assert markdown_to_speech_text("Hi ![alt](pic.png) there") == "Hi there"
 
 
-def test_split_chunks_keeps_short_text_whole():
-    assert split_chunks("One.\n\nTwo.", 100) == ["One.\n\nTwo."]
+def test_split_sentences_marks_the_end_of_each_paragraph():
+    text = "The first sentence is long enough. The second one follows it.\n\nA new paragraph begins right here."
+    assert split_sentences(text) == [
+        ("The first sentence is long enough.", False),
+        ("The second one follows it.", True),
+        ("A new paragraph begins right here.", True),
+    ]
 
 
-def test_split_chunks_splits_long_paragraph_on_sentences():
-    assert split_chunks("Aaaa. Bbbb. Cccc.", 10) == ["Aaaa.", "Bbbb.", "Cccc."]
+def test_split_sentences_joins_short_pieces_to_a_neighbour():
+    assert split_sentences("Dr. Smith spoke at length about it today.") == [
+        ("Dr. Smith spoke at length about it today.", True)
+    ]
+    assert split_sentences("The committee met again on Tuesday. Ok.") == [("The committee met again on Tuesday. Ok.", True)]
 
 
-def test_split_chunks_respects_limit_without_punctuation():
-    assert split_chunks("x" * 25, 10) == ["x" * 10, "x" * 10, "x" * 5]
-
-
-def test_split_chunks_merges_small_paragraphs_up_to_limit():
-    # cSpell: disable
-    assert split_chunks("aaaa\n\nbbbb\n\ncccc", 10) == ["aaaa\n\nbbbb", "cccc"]
-    # cSpell: enable
-
-
-def test_split_chunks_empty_text():
-    assert split_chunks("  \n\n ", 10) == []
+def test_split_sentences_empty_text():
+    assert split_sentences("  \n\n ") == []
