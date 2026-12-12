@@ -6,14 +6,12 @@ tokens per phase come from
 state/runs/<date>/phase_usage.json, which the API script writes, or which `--phase` adds to by hand for a run in an
 agent harness.
 
-usage:
-    uv run python -m weekly_ai_briefing.run_metrics 2026-11-28                            # write metrics.md
-    uv run python -m weekly_ai_briefing.run_metrics 2026-11-28 \
-        --phase A --minutes 108 --tokens 396139 --model <model-id:effort>
-    uv run python -m weekly_ai_briefing.run_metrics --history                             # one line per run
+Run it as `uv run weekly-ai-briefing metrics`:
+    metrics 2026-11-28                                                          # write metrics.md
+    metrics 2026-11-28 --phase A --minutes 108 --tokens 396139 --model <model-id:effort>
+    metrics --history                                                           # one line per run
 """
 
-import argparse
 import json
 import re
 from collections import Counter
@@ -22,7 +20,7 @@ from pathlib import Path
 from typing import Any, TypedDict
 
 from weekly_ai_briefing.config import MARKDOWN_FOLDER, STATE_FOLDER
-from weekly_ai_briefing.edition_checks import spoken_words
+from weekly_ai_briefing.edition.checks import spoken_words
 
 DIMENSION_TAGS = (
     "AI Technology",
@@ -223,29 +221,3 @@ def history() -> str:
         verdicts = " | ".join(str(m["verdicts"][verdict]) for verdict in VERDICTS)
         rows.append(f"| {run.name} | {m['facts']} | {verdicts} | {words} | {minutes:,.0f} |")
     return "\n".join(rows) + "\n"
-
-
-def main(argv: Sequence[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(description="Write or show briefing run metrics.")
-    parser.add_argument("date", nargs="?", help="edition date, YYYY-MM-DD")
-    parser.add_argument("--phase", choices=list("ABCD"), help="record usage for this phase instead")
-    parser.add_argument("--minutes", type=float)
-    parser.add_argument("--tokens", type=int)
-    parser.add_argument(
-        "--model",
-        help="exact model ID with effort suffix, as the harness reports it, such as anthropic/claude-haiku-5-5:high",
-    )
-    parser.add_argument("--history", action="store_true", help="print one line per run")
-    args = parser.parse_args(argv)
-    if args.history:
-        print(history(), end="")
-        return
-    if args.date is None:
-        parser.error("give an edition date, or --history")
-    if args.phase:
-        record_usage(args.date, args.phase, args.minutes, args.tokens, model=args.model)
-    print(f"wrote {write_metrics(args.date)}")
-
-
-if __name__ == "__main__":
-    main()

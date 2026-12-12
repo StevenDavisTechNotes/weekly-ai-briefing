@@ -1,9 +1,10 @@
 import pytest
 
-from weekly_ai_briefing.email_briefing.briefing import Section, find_latest_briefing, list_briefings, split_sections
+from weekly_ai_briefing.edition.files import latest_briefing, list_briefings
+from weekly_ai_briefing.edition.sections import Section, split_sections
 
 
-def test_find_latest_briefing_picks_newest_matching_file(tmp_path):
+def test_latest_briefing_picks_newest_matching_file(tmp_path):
     for name in (
         "2026-10-10-ai-outlook-briefing.md",
         "2026-10-17-ai-outlook-briefing.md",
@@ -11,13 +12,13 @@ def test_find_latest_briefing_picks_newest_matching_file(tmp_path):
         "2026-10-18-other.md",
     ):
         (tmp_path / name).write_text("x")
-    path, date = find_latest_briefing(tmp_path)
+    path, date = latest_briefing(tmp_path)
     assert (path.name, date) == ("2026-10-17-ai-outlook-briefing.md", "2026-10-17")
 
 
-def test_find_latest_briefing_without_candidates_raises(tmp_path):
+def test_latest_briefing_without_candidates_raises(tmp_path):
     with pytest.raises(FileNotFoundError):
-        find_latest_briefing(tmp_path)
+        latest_briefing(tmp_path)
 
 
 def test_list_briefings_is_newest_first_and_skips_other_files(tmp_path):

@@ -4,22 +4,17 @@ These cover the rules a script can check exactly: the `##` parts, the five signa
 block and the length budget. The figures-per-sentence rule is checked only for figures written in digits, as a
 heuristic, so its findings are worth a look rather than proof.
 
-usage:
-    uv run python -m weekly_ai_briefing.edition_checks editions/markdown_format/<date>-ai-outlook-briefing.md
+Run it as `uv run weekly-ai-briefing check editions/markdown_format/<date>-ai-outlook-briefing.md` or `check --latest`.
 """
 
-import argparse
 import re
-import sys
-from collections.abc import Sequence
 from pathlib import Path
 
 import yaml
 
-from weekly_ai_briefing.bottom_matter import DELIMITER, REQUIRED_KEYS
-from weekly_ai_briefing.config import BRIEFING_PATTERN, MARKDOWN_FOLDER
-from weekly_ai_briefing.pronouncer_lexicon import mismatches, read_lexicon
-from weekly_ai_briefing.pronouncers import drop_pronouncers
+from weekly_ai_briefing.edition.bottom_matter import DELIMITER, REQUIRED_KEYS
+from weekly_ai_briefing.pronunciation.lexicon import mismatches, read_lexicon
+from weekly_ai_briefing.pronunciation.markup import drop_pronouncers
 
 DIMENSIONS = (
     "AI Technology",
@@ -194,39 +189,12 @@ def check_edition(markdown: str) -> list[str]:
     return problems
 
 
-def latest_edition() -> Path:
-    editions = sorted(path for path in MARKDOWN_FOLDER.glob("*.md") if re.fullmatch(BRIEFING_PATTERN, path.name))
-    if not editions:
-        raise SystemExit(f"No editions in {MARKDOWN_FOLDER}")
-    return editions[-1]
-
-
-def main(argv: Sequence[str] | None = None) -> int:
-    """Checks each edition file named on the command line; exits 1 when any rule check fails."""
-    parser = argparse.ArgumentParser(description="Check edition markdown against the phase D writing rules.")
-    parser.add_argument("paths", nargs="*", type=Path, help="edition markdown files")
-    parser.add_argument("--latest", action="store_true", help="check the newest edition in editions/markdown_format")
-    args = parser.parse_args(argv)
-    paths = list(args.paths)
-    if args.latest:
-        paths.append(latest_edition())
-    if not paths:
-        parser.error("name edition files, or pass --latest")
-    failed = False
-    for path in paths:
-        markdown = path.read_text(encoding="utf-8")
-        problems = check_edition(markdown)
-        problems += [
-            f"{name} is written {used!r} but the pronouncer lexicon has {listed!r}"
-            for name, used, listed in mismatches(markdown, read_lexicon())
-        ]
-        words = spoken_words(markdown)
-        print(f"{path}: {'passed' if not problems else f'{len(problems)} problem(s)'}, about {words:,} spoken words")
-        for problem in problems:
-            print(f"  - {problem}")
-        failed = failed or bool(problems)
-    return 1 if failed else 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())
+def check_path(path: Path) -> tuple[list[str], int]:
+    """Returns the rule problems of the edition file (lexicon mismatches included) and its spoken word count."""
+    markdown = path.read_text(encoding="utf-8")
+    problems = check_edition(markdown)
+    problems += [
+        f"{name} is written {used!r} but the pronouncer lexicon has {listed!r}"
+        for name, used, listed in mismatches(markdown, read_lexicon())
+    ]
+    return problems, spoken_words(markdown)

@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from weekly_ai_briefing import run_metrics as r
+from weekly_ai_briefing.generation import run_metrics as r
 
 DATE = "2026-11-28"
 FACT_SHEET = """# Fact sheet

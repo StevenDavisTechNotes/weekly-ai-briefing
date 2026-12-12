@@ -13,6 +13,7 @@ from email.utils import make_msgid, parseaddr
 
 from weekly_ai_briefing.config import (
     IMAP_HOST,
+    MARKDOWN_FOLDER,
     RECIPIENTS,
     SENDER_EMAIL,
     SENT_COPY_ATTEMPTS,
@@ -20,6 +21,42 @@ from weekly_ai_briefing.config import (
     SMTP_HOST,
     SMTP_PORT,
 )
+from weekly_ai_briefing.edition.bottom_matter import split_bottom_matter
+from weekly_ai_briefing.edition.files import edition_page_url, latest_briefing
+from weekly_ai_briefing.edition.sections import Section, split_sections
+from weekly_ai_briefing.publishing.site import page_is_live
+from weekly_ai_briefing.rendering.templates import render_template
+
+
+def email_subject(date: str) -> str:
+    return f"AI Off-Consensus: The Entropy Brief - {date}"
+
+
+def email_body(date: str, page_url: str, sections: list[Section]) -> str:
+    lines = [
+        "Hi Steve,",
+        "",
+        f"This week's AI briefing (dated {date}) is ready to read and listen to:",
+        page_url,
+        "",
+        "Sections:",
+        *(
+            f"{number}. {section.title}: {page_url}#section-{number}"
+            for number, section in enumerate(sections, start=1)
+        ),
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def email_html(date: str, page_url: str, sections: list[Section]) -> str:
+    """The HTML alternative of email_body: the same greeting, page link and section links."""
+    return render_template(
+        "email_base.html.j2",
+        subject=email_subject(date),
+        date=date,
+        page_url=page_url,
+        sections=sections,
+    )
 
 
 def find_special_folder(imap: imaplib.IMAP4_SSL, attribute: str) -> str:
@@ -101,3 +138,20 @@ def send_email(subject: str, body: str, html_body: str) -> None:
     # there is no second copy to delete (deleting it would empty the Inbox too).
     if not sender_is_recipient(sender):
         delete_sent_copy(sender, password, message["Message-ID"])
+
+
+def send_latest_edition() -> None:
+    """Emails the link to the latest briefing's page, which must already be live."""
+    briefing_path, date = latest_briefing(MARKDOWN_FOLDER)
+    _, body = split_bottom_matter(briefing_path.read_text(encoding="utf-8"))
+    sections = split_sections(body)
+    page_url = edition_page_url(briefing_path.stem)
+    if not page_is_live(page_url):
+        raise RuntimeError(
+            f"{page_url} is not live; run 'weekly-ai-briefing site', push, wait for GitHub Pages to build, then retry",
+        )
+    send_email(
+        subject=email_subject(date),
+        body=email_body(date, page_url, sections),
+        html_body=email_html(date, page_url, sections),
+    )

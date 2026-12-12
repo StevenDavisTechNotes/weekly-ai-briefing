@@ -1,4 +1,4 @@
-from weekly_ai_briefing.email_briefing.speech import markdown_to_speech_text, split_sentences
+from weekly_ai_briefing.audio.speech_text import markdown_to_speech_text, split_sentences
 
 
 def test_headings_become_sentences():
@@ -43,10 +43,10 @@ def test_split_sentences_marks_the_end_of_each_paragraph():
 
 def test_split_sentences_joins_short_pieces_to_a_neighbour():
     assert split_sentences("Dr. Smith spoke at length about it today.") == [
-        ("Dr. Smith spoke at length about it today.", True)
+        ("Dr. Smith spoke at length about it today.", True),
     ]
     assert split_sentences("The committee met again on Tuesday. Ok.") == [
-        ("The committee met again on Tuesday. Ok.", True)
+        ("The committee met again on Tuesday. Ok.", True),
     ]
 
 

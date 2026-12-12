@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from weekly_ai_briefing import generate_briefing_text as g
+from weekly_ai_briefing.generation import phases as g
 
 DATE = "2026-11-21"
 BOTTOM_MATTER = (
@@ -31,17 +31,6 @@ def test_parse_output_files_rejects_missing_and_unexpected_paths():
     reply = "=== BEGIN state/other.md ===\nx\n=== END state/other.md ===\n"
     with pytest.raises(ValueError, match="missing state/a.md; unexpected state/other.md"):
         g.parse_output_files(reply, ["state/a.md"])
-
-
-def test_parse_args_defaults_to_all_phases_in_order():
-    args = g.parse_args([])
-    assert args.phases == ["A", "B", "C", "D"]
-
-
-def test_parse_args_sorts_phases_and_checks_the_date():
-    assert g.parse_args(["D", "B", "--date", DATE]).phases == ["B", "D"]
-    with pytest.raises(SystemExit):
-        g.parse_args(["--date", "21 November"])
 
 
 @pytest.fixture
@@ -165,7 +154,6 @@ def test_single_research_sends_one_request(repo: Path, monkeypatch: pytest.Monke
     )
     g.run_phase(client=None, letter="A", date=DATE, parallel_research=False)  # ty: ignore[invalid-argument-type]
     assert len(requests) == 1 and "You are the lead" not in requests[0]
-    assert g.parse_args(["A", "--single-research"]).single_research
 
 
 def test_phase_c_saves_its_starting_point_and_reruns_from_it(repo: Path, monkeypatch: pytest.MonkeyPatch):
@@ -181,7 +169,9 @@ def test_phase_c_saves_its_starting_point_and_reruns_from_it(repo: Path, monkeyp
     reply = "".join(f"=== BEGIN {name} ===\n# Revised {name}\n=== END {name} ===\n" for name in outputs)
     requests: list[str] = []
     monkeypatch.setattr(
-        g, "send", lambda client, system, messages, tools, **_: requests.append(messages[0]["content"]) or reply
+        g,
+        "send",
+        lambda client, system, messages, tools, **_: requests.append(messages[0]["content"]) or reply,
     )
 
     g.run_phase(client=None, letter="C", date=DATE)  # ty: ignore[invalid-argument-type]

@@ -1,40 +1,9 @@
-#! python3
-# usage:
-#   uv run python -m weekly_ai_briefing.convert_for_blogger
-#       [editions/markdown_format/YYYY-MM-DD-ai-outlook-briefing.md]
-# (with no argument, the latest briefing in editions/markdown_format is converted)
-#
-# Writes editions/blogger_format/<same stem>.xml: a Blogger import file (an Atom feed holding
-# one post) that Blogger accepts under Settings > Manage blog > Import content.
-# The statement_of_intent.md beside the briefing is converted the same way, so
-# the public statement is always re-exported with each briefing.
+"""Converts the subset of markdown the briefings use into HTML."""
 
-import argparse
 import html
 import re
-import xml.etree.ElementTree as ET
-from datetime import UTC, datetime
-from pathlib import Path
 
-from weekly_ai_briefing.bottom_matter import split_bottom_matter
-from weekly_ai_briefing.config import (
-    AUTHOR,
-    BLOGGER_FOLDER,
-    LABEL,
-    MARKDOWN_FOLDER,
-    POST_TITLE,
-    STATEMENT_OF_INTENT,
-    STATEMENT_TITLE,
-)
-from weekly_ai_briefing.email_briefing.briefing import find_latest_briefing
-from weekly_ai_briefing.pronouncers import drop_pronouncers
-
-BRIEFING_DATE = re.compile(r"(\d{4}-\d{2}-\d{2})")
-
-ATOM_NS = "http://www.w3.org/2005/Atom"
-KIND_SCHEME = "http://schemas.google.com/g/2005#kind"
-KIND_POST = "http://schemas.google.com/blogger/2008/kind#post"
-LABEL_SCHEME = "http://www.blogger.com/atom/ns#"
+from weekly_ai_briefing.pronunciation.markup import drop_pronouncers
 
 HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*#*\s*$")
 RULE = re.compile(r"^\s*(?:-{3,}|\*{3,}|_{3,})\s*$")
@@ -118,7 +87,8 @@ def take_paragraph(lines: list[str], index: int) -> tuple[str, int]:
 def starts_block(lines: list[str], index: int) -> bool:
     line = lines[index]
     return any(p.match(line) for p in (HEADING, RULE, BULLET, NUMBERED, FOOTNOTE_DEFINITION)) or is_table_start(
-        lines, index
+        lines,
+        index,
     )
 
 
@@ -160,80 +130,3 @@ def markdown_to_html(markdown: str) -> str:
 def strip_heading(markdown: str) -> str:
     """Drops a leading '# ' heading; the post title is generated instead."""
     return re.sub(r"\A\s*#\s+.+?\s*#*\s*(?:\n|$)", "", markdown, count=1)
-
-
-def post_moment(source: Path) -> datetime:
-    """Uses the briefing date in the file name, else the file's modified time."""
-    if match := BRIEFING_DATE.search(source.stem):
-        return datetime.fromisoformat(match.group(1)).replace(hour=12, tzinfo=UTC)
-    return datetime.fromtimestamp(source.stat().st_mtime, tz=UTC)
-
-
-def build_feed(title: str, body_html: str, timestamp: str, post_id: str) -> ET.ElementTree[ET.Element]:
-    ET.register_namespace("", ATOM_NS)
-
-    def child(parent: ET.Element, tag: str, text: str | None = None, **attributes: str) -> ET.Element:
-        element = ET.SubElement(parent, f"{{{ATOM_NS}}}{tag}", attributes)
-        element.text = text
-        return element
-
-    feed = ET.Element(f"{{{ATOM_NS}}}feed")
-    child(feed, "id", "tag:blogger.com,1999:blog-0")
-    child(feed, "updated", timestamp)
-    child(feed, "title", LABEL, type="text")
-    child(feed, "generator", "Blogger", uri="http://www.blogger.com", version="7.00")
-
-    entry = child(feed, "entry")
-    child(entry, "id", f"tag:blogger.com,1999:blog-0.post-{post_id}")
-    child(entry, "published", timestamp)
-    child(entry, "updated", timestamp)
-    child(entry, "category", scheme=KIND_SCHEME, term=KIND_POST)
-    child(entry, "category", scheme=LABEL_SCHEME, term=LABEL)
-    child(entry, "title", title, type="text")
-    child(entry, "content", body_html, type="html")
-    author = child(entry, "author")
-    child(author, "name", AUTHOR)
-    ET.indent(feed)
-    return ET.ElementTree(feed)
-
-
-def convert(source: Path, output_dir: Path = BLOGGER_FOLDER) -> Path:
-    """Writes output_dir/<source stem>.xml and returns its path."""
-    markdown = source.read_text(encoding="utf-8")
-    moment = post_moment(source)
-    timestamp = moment.strftime("%Y-%m-%dT%H:%M:%S.000Z")
-    post_id = re.sub(r"\D", "", timestamp)[:14]
-    title = STATEMENT_TITLE if source.name == STATEMENT_OF_INTENT else f"{POST_TITLE} - {moment.date().isoformat()}"
-    _, body = split_bottom_matter(markdown)
-    feed = build_feed(title, markdown_to_html(strip_heading(body)), timestamp, post_id)
-    output_dir.mkdir(parents=True, exist_ok=True)
-    output_path = output_dir / f"{source.stem}.xml"
-    feed.write(output_path, encoding="utf-8", xml_declaration=True)
-    return output_path
-
-
-def main() -> None:
-    try:
-        parser = argparse.ArgumentParser(description="Convert a briefing .md file to a Blogger import .xml file.")
-        parser.add_argument(
-            "source",
-            type=Path,
-            nargs="?",
-            default=None,
-            help="path to a .md file in editions/markdown_format (default: the latest briefing)",
-        )
-        args = parser.parse_args()
-        if args.source is None:
-            args.source, _ = find_latest_briefing(MARKDOWN_FOLDER)
-        sources = [args.source]
-        statement = args.source.parent / STATEMENT_OF_INTENT
-        if statement.is_file() and statement.resolve() != args.source.resolve():
-            sources.append(statement)
-        for source in sources:
-            print(f"Wrote {convert(source)}")
-    except KeyboardInterrupt:
-        print("Interrupted")
-
-
-if __name__ == "__main__":
-    main()

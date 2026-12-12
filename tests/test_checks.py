@@ -1,4 +1,4 @@
-from weekly_ai_briefing.edition_checks import REQUIRED_PARTS, check_edition, figures
+from weekly_ai_briefing.edition.checks import REQUIRED_PARTS, check_edition, figures
 
 METADATA = (
     "---\n"
@@ -77,26 +77,3 @@ def test_too_many_figures_in_a_sentence_or_paragraph_are_reported():
     problems = check_edition(edition(extra=" Units fell 29%, revenue rose 14% and margin 3.8%. Then 1, 2."))
     assert any(problem.startswith("more than 2 figures in sentence: Units fell") for problem in problems)
     assert any(problem.startswith("more than 4 figures in: Nothing moved.") for problem in problems)
-
-
-def test_the_command_line_reports_and_sets_the_exit_code(tmp_path, capsys):
-    from weekly_ai_briefing.edition_checks import main
-
-    good, bad = tmp_path / "good.md", tmp_path / "bad.md"
-    good.write_text(edition(), encoding="utf-8")
-    bad.write_text(edition(metadata=""), encoding="utf-8")
-    assert main([str(good)]) == 0
-    assert "passed" in capsys.readouterr().out
-    assert main([str(good), str(bad)]) == 1
-    assert "the edition does not end with a --- delimited metadata block" in capsys.readouterr().out
-
-
-def test_latest_checks_the_newest_edition(tmp_path, monkeypatch, capsys):
-    from weekly_ai_briefing import edition_checks
-
-    monkeypatch.setattr(edition_checks, "MARKDOWN_FOLDER", tmp_path)
-    (tmp_path / "2026-11-21-ai-outlook-briefing.md").write_text(edition(metadata=""), encoding="utf-8")
-    (tmp_path / "2026-11-28-ai-outlook-briefing.md").write_text(edition(), encoding="utf-8")
-    (tmp_path / "statement_of_intent.md").write_text("# Intent\n", encoding="utf-8")
-    assert edition_checks.main(["--latest"]) == 0
-    assert "2026-11-28-ai-outlook-briefing.md: passed" in capsys.readouterr().out

@@ -6,13 +6,9 @@ repository's files works too. Each phase is a separate request with no shared co
 conversation" rule in the phase prompts. The files a phase reads are sent inline, and the phase returns the files it
 writes between BEGIN and END marker lines, which this script writes to disk.
 
-usage:
-    uv run python -m weekly_ai_briefing.generate_briefing_text                  # all phases, today's date
-    uv run python -m weekly_ai_briefing.generate_briefing_text D --date 2026-11-21
+Run it as `uv run weekly-ai-briefing generate [PHASES] [--date YYYY-MM-DD]`; with no phases it runs all four.
 """
 
-import argparse
-import datetime
 import re
 import shutil
 import threading
@@ -27,7 +23,6 @@ import httpx2
 from anthropic import Anthropic, APIConnectionError, APIStatusError
 from anthropic.types import Message, MessageParam, ThinkingConfigAdaptiveParam, ToolUnionParam
 
-from weekly_ai_briefing.bottom_matter import format_bottom_matter, split_bottom_matter
 from weekly_ai_briefing.config import (
     BRIEFING_PATTERN,
     EDITIONS_FOLDER,
@@ -46,10 +41,11 @@ from weekly_ai_briefing.config import (
     TRANSIENT_ERROR_TYPES,
     VERIFICATION_TOOLS,
 )
-from weekly_ai_briefing.edition_checks import DIMENSIONS, check_edition, parts
-from weekly_ai_briefing.pronouncer_lexicon import mismatches, read_lexicon, update_lexicon
-from weekly_ai_briefing.run_metrics import record_usage, sheet_counts, write_metrics
-from weekly_ai_briefing.source_cache import save_fetch_results
+from weekly_ai_briefing.edition.bottom_matter import format_bottom_matter, split_bottom_matter
+from weekly_ai_briefing.edition.checks import DIMENSIONS, check_edition, parts
+from weekly_ai_briefing.generation.run_metrics import record_usage, sheet_counts, write_metrics
+from weekly_ai_briefing.generation.source_cache import save_fetch_results
+from weekly_ai_briefing.pronunciation.lexicon import mismatches, read_lexicon, update_lexicon
 
 SHARED_PROMPT = PROMPT_FOLDER / "shared" / "reader_and_dimensions.md"
 STATE_README = STATE_FOLDER / "README.md"
@@ -115,7 +111,8 @@ def orientation_and_metadata(markdown: str) -> str:
     """An edition cut down to its Orientation part and its five-key metadata block."""
     bottom_matter, body = split_bottom_matter(markdown)
     orientation = next(
-        (f"## {title}\n{text.strip()}\n" for title, text in parts(body) if title.startswith("Orientation")), ""
+        (f"## {title}\n{text.strip()}\n" for title, text in parts(body) if title.startswith("Orientation")),
+        "",
     )
     if bottom_matter is None:
         return orientation
@@ -420,12 +417,12 @@ def send(
                 {
                     "role": "user",
                     "content": "Continue exactly where you left off. Do not repeat anything already written.",
-                }
+                },
             )
         else:
             raise RuntimeError(
                 f"Unexpected stop_reason {response.stop_reason!r}; "
-                f"partial output: {''.join(text_parts + [text])[-500:]!r}"
+                f"partial output: {''.join(text_parts + [text])[-500:]!r}",
             )
 
     raise RuntimeError(f"Response still incomplete after {MAX_CONTINUATIONS} continuations")
@@ -470,7 +467,12 @@ def run_phase(
 
     used = USAGE - before
     record_usage(
-        date, letter, (time.monotonic() - started) / 60, used["tokens"], used["requests"], model=f"{MODEL}:{EFFORT}"
+        date,
+        letter,
+        (time.monotonic() - started) / 60,
+        used["tokens"],
+        used["requests"],
+        model=f"{MODEL}:{EFFORT}",
     )
     for name, text in files.items():
         path = expected[name]
@@ -486,45 +488,8 @@ def run_phase(
     print(f"  wrote {relative(write_metrics(date))}")
 
 
-def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Run briefing phases through the Claude API.")
-    parser.add_argument(
-        "phases",
-        nargs="*",
-        choices=list(PHASES),
-        default=list(PHASES),
-        help="phases to run, in order (default: A B C D)",
-    )
-    parser.add_argument(
-        "--date",
-        default=datetime.date.today().isoformat(),
-        type=lambda value: datetime.date.fromisoformat(value).isoformat(),
-        help="edition publication date, YYYY-MM-DD (default: today)",
-    )
-    parser.add_argument(
-        "--single-research",
-        action="store_true",
-        help="run phase A as one request instead of seven parallel dimension workers and a merging lead",
-    )
-    args = parser.parse_args(argv)
-    args.phases = sorted(set(args.phases))
-    return args
-
-
-def main(argv: Sequence[str] | None = None) -> None:
-    args = parse_args(argv)
+def run_phases(letters: Sequence[str], date: str, parallel_research: bool) -> None:
+    """Runs the phases in the order given for the edition of date, each as its own request."""
     client = Anthropic()
-    try:
-        for letter in args.phases:
-            run_phase(
-                client=client,
-                letter=letter,
-                date=args.date,
-                parallel_research=not args.single_research,
-            )
-    except KeyboardInterrupt:
-        print("Interrupted")
-
-
-if __name__ == "__main__":
-    main()
+    for letter in letters:
+        run_phase(client=client, letter=letter, date=date, parallel_research=parallel_research)

@@ -4,7 +4,8 @@ from typing import cast
 import pytest
 
 from weekly_ai_briefing.config import RECIPIENTS, SENDER_EMAIL
-from weekly_ai_briefing.email_briefing import mailer
+from weekly_ai_briefing.edition.sections import Section
+from weekly_ai_briefing.publishing import mail as mailer
 
 
 class FakeImap:
@@ -108,3 +109,52 @@ def test_send_email_from_other_account_deletes_sent_copy(deleted_copies, monkeyp
     ((sender, password, message_id),) = deleted_copies
     assert (sender, password) == ("other@example.com", "secret")
     assert message_id == FakeSmtp.sent[0][1]["Message-ID"]
+
+
+def test_email_body_links_the_page_and_each_section():
+    sections = [Section("Quantum Computing", "## Quantum Computing\n"), Section("Outlook", "## Outlook\n")]
+    body = mailer.email_body("2026-10-17", "https://example.org/p.html", sections)
+    assert "dated 2026-10-17" in body
+    assert "1. Quantum Computing: https://example.org/p.html#section-1" in body
+    assert "2. Outlook: https://example.org/p.html#section-2" in body
+
+
+def test_email_html_links_each_section_and_escapes_titles():
+    html = mailer.email_html(
+        "2026-10-17",
+        "https://example.org/p.html",
+        [Section("Q & A", "## Q & A\n"), Section("Outlook", "## Outlook\n")],
+    )
+    assert '<a href="https://example.org/p.html">read and listen to</a>' in html
+    assert '<a href="https://example.org/p.html#section-1">Q &amp; A</a>' in html
+    assert '<a href="https://example.org/p.html#section-2">Outlook</a>' in html
+
+
+@pytest.fixture
+def latest_edition(tmp_path, monkeypatch):
+    history = tmp_path / "history"
+    history.mkdir()
+    (history / "2026-10-17-ai-outlook-briefing.md").write_text(
+        "## Orientation\n\nIntro.\n\n## Source Notes and Attribution\n\nSources.\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(mailer, "MARKDOWN_FOLDER", history)
+    emails = []
+    monkeypatch.setattr(mailer, "send_email", lambda **kw: emails.append(kw))
+    monkeypatch.setattr(mailer, "page_is_live", lambda url: True)
+    return emails
+
+
+def test_send_latest_edition_sends_one_link_message_when_page_is_live(latest_edition):
+    mailer.send_latest_edition()
+    (email,) = latest_edition
+    assert email["subject"] == "AI Off-Consensus: The Entropy Brief - 2026-10-17"
+    assert mailer.edition_page_url("2026-10-17-ai-outlook-briefing") in email["body"]
+    assert set(email) == {"subject", "body", "html_body"}
+
+
+def test_send_latest_edition_refuses_until_page_is_live(latest_edition, monkeypatch):
+    monkeypatch.setattr(mailer, "page_is_live", lambda url: False)
+    with pytest.raises(RuntimeError, match="not live"):
+        mailer.send_latest_edition()
+    assert latest_edition == []

@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from weekly_ai_briefing.pronouncer_lexicon import Entry, mismatches, read_lexicon, update_lexicon, write_lexicon
+from weekly_ai_briefing.pronunciation.lexicon import Entry, mismatches, read_lexicon, update_lexicon, write_lexicon
 
 # cSpell: disable
 

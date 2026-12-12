@@ -16,12 +16,12 @@ STATE_FOLDER = Path("state")  # the mutable briefing state: current model, state
 SOURCE_CACHE_FOLDER = Path("source_document_cache")  # copies of the sources phase A read, one folder per date
 PRONOUNCER_LEXICON = STATE_FOLDER / "pronouncers.md"  # one IPA per name, reused by every edition
 SOURCE_CACHE_KEEP = 2  # publishing deletes all but this many of the newest date folders
-TEMPLATE_FOLDER = Path(__file__).resolve().parent / "html_templates"
+TEMPLATE_FOLDER = Path(__file__).resolve().parent / "rendering" / "html_templates"
 BRIEFING_PATTERN = r"(\d{4}-\d{2}-\d{2})-ai-outlook-briefing\.md"
 STATEMENT_OF_INTENT = "statement_of_intent.md"
 EDITION_PREFIX = "ai-outlook-briefing-"  # an edition's mp3 folder and GitHub release tag: <prefix><date>
 
-# --- Briefing generation (generate_briefing_text.py) ---
+# --- Briefing generation (generation/phases.py) ---
 MODEL = "claude-opus-5-5"
 EFFORT = "medium"
 MAX_TOKENS: int = 128000
@@ -40,13 +40,13 @@ RESEARCH_TOOLS: list[ToolUnionParam] = [
 ]
 VERIFICATION_TOOLS: list[ToolUnionParam] = RESEARCH_TOOLS
 
-# --- Blogger export (convert_for_blogger.py) ---
+# --- Blogger export (publishing/blogger.py) ---
 AUTHOR = "Steven Davis"
 LABEL = "Weekly AI Briefing"
 POST_TITLE = "AI Off-Consensus: The Entropy Brief"
 STATEMENT_TITLE = "Statement of Intent"
 
-# --- GitHub publishing (publish.py) ---
+# --- GitHub publishing (publishing/) ---
 GITHUB_REPO = "StevenDavisTechNotes/weekly-ai-briefing"
 SITE_INDEX = Path("index.html")  # GitHub Pages serves the repository root
 SITE_URL = "https://stevendavistechnotes.github.io/weekly-ai-briefing/"

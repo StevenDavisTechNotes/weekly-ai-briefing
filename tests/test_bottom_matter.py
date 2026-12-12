@@ -3,7 +3,7 @@ from typing import Any
 
 import pytest
 
-from weekly_ai_briefing.bottom_matter import (
+from weekly_ai_briefing.edition.bottom_matter import (
     BottomMatter,
     format_bottom_matter,
     split_bottom_matter,

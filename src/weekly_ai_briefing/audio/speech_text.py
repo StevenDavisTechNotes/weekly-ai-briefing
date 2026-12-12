@@ -1,6 +1,6 @@
 import re
 
-from weekly_ai_briefing.pronouncers import drop_pronouncers
+from weekly_ai_briefing.pronunciation.markup import drop_pronouncers
 
 # A pipe table: header row, delimiter row (|---|:--:|), then any rows with a pipe.
 MARKDOWN_TABLE = re.compile(

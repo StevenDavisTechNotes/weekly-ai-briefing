@@ -12,7 +12,7 @@ from anthropic.types import (
     WebFetchToolResultErrorBlock,
 )
 
-from weekly_ai_briefing import source_cache as c
+from weekly_ai_briefing.generation import source_cache as c
 
 # cspell:ignore bankofengland pdfs
 

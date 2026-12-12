@@ -3,24 +3,22 @@
 Phase D reads the lexicon and uses its IPA for any name in it. After an edition is written, update_lexicon adds the
 names the edition introduced, so the lexicon grows by a deterministic step rather than by a model rewriting it.
 
-usage:
-    uv run python -m weekly_ai_briefing.pronouncer_lexicon editions/markdown_format/<date>-ai-outlook-briefing.md
+Run it as `uv run weekly-ai-briefing lexicon editions/markdown_format/<date>-ai-outlook-briefing.md`.
 """
 
-import argparse
 import re
 from collections.abc import Sequence
 from pathlib import Path
 from typing import NamedTuple
 
 from weekly_ai_briefing.config import BRIEFING_PATTERN, PRONOUNCER_LEXICON
-from weekly_ai_briefing.pronouncers import pronunciations
+from weekly_ai_briefing.pronunciation.markup import pronunciations
 
 HEADER = """# Pronouncer lexicon
 
 The IPA the briefing uses for names a speech engine is likely to get wrong. Phase D uses an entry's IPA exactly for
 any name listed here and writes new IPA only for names that are not. After each edition is written,
-`uv run python -m weekly_ai_briefing.pronouncer_lexicon <edition>` adds the names it introduced. To correct an
+`uv run weekly-ai-briefing lexicon <edition>` adds the names it introduced. To correct an
 entry, edit its IPA here; later editions follow it.
 
 | Name | IPA | First used |
@@ -79,18 +77,12 @@ def update_lexicon(edition: Path, path: Path = PRONOUNCER_LEXICON) -> list[str]:
     return added
 
 
-def main(argv: Sequence[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(description="Add the names an edition introduced to the pronouncer lexicon.")
-    parser.add_argument("editions", nargs="+", type=Path, help="edition markdown files, oldest first")
-    args = parser.parse_args(argv)
+def add_editions(editions: Sequence[Path]) -> None:
+    """Adds the names each edition introduced, oldest first, reporting where an edition departs from the lexicon."""
     lexicon = read_lexicon()
-    for edition in args.editions:
+    for edition in editions:
         for name, used, listed in mismatches(edition.read_text(encoding="utf-8"), lexicon):
             print(f"{edition.name}: {name} is written {used!r} but the lexicon has {listed!r}; the lexicon is kept")
         added = update_lexicon(edition)
         lexicon = read_lexicon()
         print(f"{edition.name}: added {len(added)} name(s)" + (f": {', '.join(added)}" if added else ""))
-
-
-if __name__ == "__main__":
-    main()

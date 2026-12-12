@@ -1,4 +1,5 @@
-from weekly_ai_briefing.convert_for_blogger import convert, markdown_to_html
+from weekly_ai_briefing.publishing.blogger import convert
+from weekly_ai_briefing.rendering.markdown_html import markdown_to_html
 
 
 def test_footnote_references_link_to_their_definitions():
