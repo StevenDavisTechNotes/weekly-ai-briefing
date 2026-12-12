@@ -1,5 +1,5 @@
 #! python3
-# usage: uv run --group stt python -m weekly_ai_briefing.email_briefing [--voice [--section N [N ...]] [--no-check]] [--email]
+# usage: uv run python -m weekly_ai_briefing.email_briefing [--voice [--section N [N ...]] [--no-check]] [--email]
 #
 # Weekly order: --voice writes the mp3 files; weekly_ai_briefing.publish uploads them and builds the
 # pages; push; then --email mails the link to the latest briefing's page (it refuses until the page is live).
@@ -48,7 +48,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--no-check", action="store_true",
         help="with --voice: skip the speech check (transcribing each sentence and voicing flagged ones again), "
-             "which needs `uv run --group stt`",
+             "which needs faster-whisper and the local large-v3 model",
     )
     args = parser.parse_args(argv)
     if args.no_check and not args.voice:

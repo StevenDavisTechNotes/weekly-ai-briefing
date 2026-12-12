@@ -18,7 +18,7 @@ import re
 from collections import Counter
 from collections.abc import Sequence
 from pathlib import Path
-from typing import Any
+from typing import Any, TypedDict
 
 from weekly_ai_briefing.config import MARKDOWN_FOLDER, STATE_FOLDER
 from weekly_ai_briefing.edition_checks import spoken_words
@@ -60,7 +60,14 @@ def usage_path(date: str) -> Path:
     return runs_folder() / date / "phase_usage.json"
 
 
-def load_usage(date: str) -> dict[str, dict[str, float | str]]:
+class PhaseUsage(TypedDict, total=False):
+    minutes: float
+    tokens: float | None
+    requests: float
+    model: str
+
+
+def load_usage(date: str) -> dict[str, PhaseUsage]:
     path = usage_path(date)
     return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
 
@@ -76,9 +83,12 @@ def record_usage(date: str, phase: str, minutes: float | None = None, tokens: in
     entry = usage.setdefault(phase, {})
     if not tokens:
         tokens = None  # no count, or a zero from a harness that does not report one: stored as null
-    for key, value in (("minutes", minutes), ("tokens", tokens), ("requests", requests)):
-        if value is not None:
-            entry[key] = round((entry.get(key) or 0) + value, 1)
+    if minutes is not None:
+        entry["minutes"] = round(entry.get("minutes", 0) + minutes, 1)
+    if tokens is not None:
+        entry["tokens"] = round((entry.get("tokens") or 0) + tokens, 1)
+    if requests is not None:
+        entry["requests"] = round(entry.get("requests", 0) + requests, 1)
     entry.setdefault("tokens", None)
     if model is not None:
         models = [name for name in entry.get("model", "").split(", ") if name]

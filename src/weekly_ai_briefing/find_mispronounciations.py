@@ -15,8 +15,8 @@ The transcripts are cached beside the mp3 files, so a second run only recomputes
 edition, lexicon or state file.
 
 usage:
-    uv run --group stt python -m weekly_ai_briefing.find_mispronounciations                  # newest edition, all sections
-    uv run --group stt python -m weekly_ai_briefing.find_mispronounciations 2026-12-05 --section 1 3
+    uv run python -m weekly_ai_briefing.find_mispronounciations                  # newest edition, all sections
+    uv run python -m weekly_ai_briefing.find_mispronounciations 2026-12-05 --section 1 3
 """
 
 import argparse

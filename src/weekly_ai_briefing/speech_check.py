@@ -7,7 +7,7 @@ SOUND_MATCH is a flag. A flag is only a hint: in a listening test, 4 of 29 flags
 retake loop (best_takes) therefore voices a flagged sentence again, up to RETAKES times, and keeps the take with the
 fewest flags; what still flags is reported, not acted on.
 
-Whisper is the `stt` dependency group, and is imported only when a transcription is made.
+Whisper is imported only when a transcription is made.
 """
 
 import bisect
@@ -31,9 +31,45 @@ MIN_FLAGGED_WORD_LETTERS = 4  # a mismatch of only shorter words ("us", "a", "to
 RETAKES = 3
 CHECK_GAP_SECONDS = 0.4  # silence between sentences in a transcribed batch
 NUMBER_WORDS = frozenset(
-    "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen "
-    "eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety hundred thousand million billion trillion "
-    "percent dollar dollars point".split()
+    [
+"billion",
+"dollar",
+"dollars",
+"eight",
+"eighteen",
+"eighty",
+"eleven",
+"fifteen",
+"fifty",
+"five",
+"forty",
+"four",
+"fourteen",
+"hundred",
+"million",
+"nine",
+"nineteen",
+"ninety",
+"one",
+"percent",
+"point",
+"seven",
+"seventeen",
+"seventy",
+"six",
+"sixteen",
+"sixty",
+"ten",
+"thirteen",
+"thirty",
+"thousand",
+"three",
+"trillion",
+"twelve",
+"twenty",
+"two",
+"zero", 
+]
 )
 
 
@@ -87,10 +123,7 @@ def aligned_mismatches(
 
 
 def load_model() -> Any:
-    try:
-        from faster_whisper import WhisperModel  # the stt dependency group; imported late so the module loads without it
-    except ImportError:
-        raise SystemExit("error: the speech check needs faster-whisper: run with `uv run --group stt`, or pass --no-check")
+    from faster_whisper import WhisperModel  # imported late: it is slow to load and only a transcription needs it
     print(f"Loading {MODEL_NAME}...")
     return WhisperModel(MODEL_NAME, device="cpu", compute_type="int8", local_files_only=True)
 

@@ -27,10 +27,10 @@ curl -L -o models/voices-v1.0.bin https://github.com/thewh1teagle/kokoro-onnx/re
 The voice is set by `VOICE` in `src/weekly_ai_briefing/config.py`; any voice in `voices-v1.0.bin` works.
 
 Each sentence is voiced on its own and, unless you pass `--no-check`, transcribed back with faster-whisper
-(`large-v3` from the local Hugging Face cache, installed by `uv run --group stt`). A word that sounds different from
+(`large-v3` from the local Hugging Face cache). A word that sounds different from
 the text (phoneme similarity under 0.85) gets its sentence voiced again, up to three times, keeping the best take.
 Words still flagged are listed in `speech_check.md` beside the mp3 files; most are the transcriber's spelling, not the
-voice, and none is changed automatically. Run voicing as `uv run --group stt python -m weekly_ai_briefing.email_briefing --voice`.
+voice, and none is changed automatically. Run voicing as `uv run python -m weekly_ai_briefing.email_briefing --voice`.
 
 Names the engine would mispronounce are written in the briefing as `{Name|IPA}`. The web page and Blogger post show
 the bare name, and the audio speaks the IPA at every mention of that name in the edition. A pronouncer whose
@@ -38,6 +38,25 @@ IPA holds a symbol the model doesn't know is skipped with a warning.
 
 Other text-to-speech backends (OpenVINO GenAI on the Arc GPU and NPU, Qwen3-TTS) were benchmarked and did not beat
 this CPU setup; see [documents/model_selection.md](documents/model_selection.md).
+
+## Checking code quality
+
+Run from the repository root. `pytest` and `ty` are in the `dev` dependency group; flake8 and isort are configured
+(`setup.cfg`, `pyproject.toml`) but not locked, so run them through `uvx`.
+
+```sh
+uv run pytest                      # tests (testpaths = tests)
+uv run ty check                    # type check
+uvx flake8 src tests scripts       # lint: max line length 120, max complexity 10
+uvx isort --check-only src tests scripts   # import order (drop --check-only to fix)
+```
+
+Git runs `ty` and `pytest` before each commit through [pre-commit](https://pre-commit.com/) (`.pre-commit-config.yaml`).
+After cloning, enable it once with `uv run pre-commit install`; run all hooks by hand with
+`uv run pre-commit run --all-files`. flake8 and isort are not hooked yet because the repository does not pass them.
+
+`cspell.json` holds the spelling dictionary for the briefing text and code; check with
+`npx cspell "**/*.md" "src/**/*.py"` and add legitimate new names to its `words` list.
 
 ## Publishing
 
