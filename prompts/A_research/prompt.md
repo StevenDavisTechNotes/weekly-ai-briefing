@@ -18,7 +18,11 @@ Write: `state/runs/<date>/fact_sheet.md`, where `<date>` is today's date (the pu
 ## Research window
 
 Research the seven days before today. If run on 2026-10-24, the window is 2026-10-17 through 2026-10-23. Older
-items may be used only as background and are marked as such.
+items may be used only as background and are marked as such, with one exception: a primary document dated up to 14
+days before the window starts may be recorded as a fact, with "before the window" in its Fact line, when you read it
+this week and it is not already described in `state/current_model.md`, `state/state_table.md` or
+`state/background.md`, or it adds a detail those files lack. Its "Change type" follows the usual rules and is usually
+level only.
 
 Some weeks are quiet: the weeks of US Thanksgiving and from Christmas to New Year, and other weeks with major
 market holidays or few scheduled releases. Expect fewer facts in those weeks, and do not pad toward the usual target.
@@ -83,9 +87,16 @@ If other models' briefings for this week exist, use them only as a coverage chec
 story and write one line in the fact sheet's "Coverage check" section for every development it reports, ending in
 exactly one status: "found F-xx" (a fact already covers the same event), "added F-xx" (your search missed it; you
 found its primary source and recorded a new fact), or "unconfirmed, searched <what you tried>" (no source confirms
-it). No development is left without a line. If no other briefings exist this week, the section holds the single line
-"- No other briefings this week." Treat their figures, dates and characterizations as unverified leads, since they
-may be wrong. Never cite those briefings, and do not adopt their analysis.
+it). Before using "unconfirmed", open the URL the other briefing cites for that development, if it cites one (these
+are leads, never citations), and the primary document that page points to; if the page returns no body, retry once
+and then search for its title and for the named organization's own release. Name each URL and search in the
+"searched" clause. A figure, name or label that only the other briefing states, and that no source you read carries,
+is that briefing's own addition: do not search for it beyond one query, and do not record it in a fact. The
+development still gets its line; say in the line that the detail was not found in any source, for example
+"found F-17 (its 2,500 tokens-per-second figure is in no source read)". No development is left without a line. If no
+other briefings exist this week, the section holds the single line "- No other briefings this week." Treat their
+figures, dates and characterizations as unverified leads, since they may be wrong. Never cite those briefings, and do
+not adopt their analysis.
 
 For every fact, classify the change it shows:
 
@@ -187,7 +198,8 @@ One line per claim and per row: the fact ids for and against, or "no material ev
 
 ## Coverage check
 
-- Development from another model's briefing, in a few words: found F-xx, added F-xx, or unconfirmed, searched <what>.
+- Development from another model's briefing, in a few words: found F-xx, added F-xx, or unconfirmed, searched <the
+  briefing's cited URLs and what else you tried>.
 
 ## Research limits
 

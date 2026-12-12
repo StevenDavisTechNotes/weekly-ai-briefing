@@ -65,7 +65,9 @@ and never a conclusion drawn from one slice of it:
 - Change types: go through every fact whose label is not level only and write "keep" or "relabel to level only"
   with one reason, judged against its colon clause; flag any fact whose clause is missing.
 - Model check: flag any claim or row in the current model that the research did not check.
-- Coverage check: flag any "unconfirmed" development that a source you can find does confirm.
+- Coverage check: for every "unconfirmed" development, open the URL the other briefing cites (if any) and the
+  primary document it points to, and flag any that a source you can find does confirm. Do not flag a detail the
+  line says no source carries.
 
 ## Splitting the work
 

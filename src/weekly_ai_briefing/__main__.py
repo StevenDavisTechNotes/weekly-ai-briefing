@@ -6,11 +6,12 @@ engine, Whisper, the Claude API client) are imported by the command that needs t
 
 import argparse
 import datetime
+import sqlite3
 import sys
 from collections.abc import Callable, Sequence
 from pathlib import Path
 
-from weekly_ai_briefing.config import MARKDOWN_FOLDER, SOURCE_CACHE_KEEP
+from weekly_ai_briefing.config import HISTORY_DB, MARKDOWN_FOLDER, SOURCE_CACHE_KEEP
 
 PHASE_LETTERS = ["A", "B", "C", "D"]  # the phases of generation.phases.PHASES, which is slow to import
 
@@ -124,6 +125,66 @@ def mispronunciations(args: argparse.Namespace) -> None:
     run(args.date, args.section)
 
 
+def open_index() -> sqlite3.Connection:
+    from weekly_ai_briefing.history.index import connect
+
+    if not HISTORY_DB.exists():
+        raise FileNotFoundError(f"{HISTORY_DB} does not exist; build it with: uv run weekly-ai-briefing reindex")
+    return connect()
+
+
+def reindex(args: argparse.Namespace) -> None:
+    from weekly_ai_briefing.history.index import reindex as rebuild
+
+    for date, sections in rebuild():
+        print(f"{date}: {sections} sections")
+
+
+def search(args: argparse.Namespace) -> None:
+    from weekly_ai_briefing.history.index import search as find
+
+    connection = open_index()
+    hits = find(
+        connection,
+        args.query,
+        dimension=args.dimension,
+        since=args.since,
+        until=args.until,
+        limit=args.limit,
+        chronological=args.chronological,
+    )
+    for hit in hits:
+        print(f"{hit.date}  {hit.dimension} > {hit.heading or '(opening)'}")
+        print(f"  {' '.join(hit.snippet.split())}")
+        if urls := hit.sources.split():
+            more = f" (+{len(urls) - 3} more)" if len(urls) > 3 else ""
+            print(f"  sources: {' '.join(urls[:3])}{more}")
+    if not hits:
+        print("No matches.")
+
+
+def trend(args: argparse.Namespace) -> None:
+    from weekly_ai_briefing.history import trend as timelines
+
+    connection = open_index()
+    if args.watching:
+        print(timelines.watching_timeline(connection, args.name), end="")
+    elif args.name:
+        print(timelines.row_timeline(connection, args.name, full=args.full), end="")
+    else:
+        print(timelines.state_matrix(connection), end="")
+
+
+def claims(args: argparse.Namespace) -> None:
+    from weekly_ai_briefing.history import trend as timelines
+
+    connection = open_index()
+    if args.name:
+        print(timelines.claim_timeline(connection, args.name, full=args.full), end="")
+    else:
+        print(timelines.claim_matrix(connection), end="")
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="weekly-ai-briefing", description="Weekly AI briefing pipeline.")
     commands = parser.add_subparsers(dest="command", required=True, metavar="command")
@@ -213,6 +274,25 @@ def build_parser() -> argparse.ArgumentParser:
     )
     what.add_argument("--check", metavar="DATE", help="compare the date's fact sheet Read fields with its cache folder")
     sub.add_argument("--keep", type=int, default=SOURCE_CACHE_KEEP, help="date folders to keep, with --prune")
+
+    command("reindex", reindex, f"rebuild the edition search index {HISTORY_DB} from every edition")
+
+    sub = command("search", search, "full-text search of the indexed editions (FTS5 query syntax)")
+    sub.add_argument("query", help='words to find; quote phrases, use OR, NEAR(...) or prefix*, e.g. "private credit"')
+    sub.add_argument("--dimension", help="only sections whose ## title contains this text")
+    sub.add_argument("--since", type=iso_date, metavar="YYYY-MM-DD")
+    sub.add_argument("--until", type=iso_date, metavar="YYYY-MM-DD")
+    sub.add_argument("--limit", type=int, default=10)
+    sub.add_argument("--chronological", action="store_true", help="oldest first instead of best match first")
+
+    sub = command("trend", trend, "week-by-week state table rows or watching list from the index")
+    sub.add_argument("name", nargs="?", help="part of a row name (or of a watching bullet, with --watching)")
+    sub.add_argument("--watching", action="store_true", help="show watching-list bullets instead of table rows")
+    sub.add_argument("--full", action="store_true", help="do not shorten each row's text")
+
+    sub = command("claims", claims, "week-by-week status of model claims, watching items and stories from change logs")
+    sub.add_argument("name", nargs="?", help="an id such as M-08 or W-02, or part of a name in any week")
+    sub.add_argument("--full", action="store_true", help="do not shorten each week's text")
 
     sub = command("lexicon", lexicon, "add the names an edition introduced to the pronouncer lexicon")
     sub.add_argument("editions", nargs="+", type=Path, help="edition markdown files, oldest first")

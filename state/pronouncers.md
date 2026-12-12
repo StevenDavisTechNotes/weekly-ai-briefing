@@ -7,7 +7,7 @@ entry, edit its IPA here; later editions follow it.
 
 | Name | IPA | First used |
 |---|---|---|
-| AeiROBOT | ˈeɪɹoʊbɑːt | 2026-12-12 |
+| AeiROBOT | ˈeɪ ɹˈoʊbɑːt | 2026-12-12 |
 | AGCO | ˈæɡkoʊ | 2026-12-12 |
 | AgiBot | ˈeɪdʒiːbɑːt | 2026-12-12 |
 | Alpöge | ɑːlpˈɜːɡeɪ | 2026-11-28 |

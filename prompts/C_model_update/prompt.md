@@ -104,8 +104,19 @@ Edition: YYYY-MM-DD.
 
 ## Watching list changes
 
-- Promoted, kept, merged, dropped or added, with the reason. Give each item's lane and rank, and list new surprises
-  as merged into an item, added, or considered and not added, with fact ids.
+One bullet per watching item, every item in the list before and after this edition exactly once, each in this shape:
+
+- W-xx Current name: status. Lane, rank N. The reason, citing fact ids.
+
+The status is the first word after the colon, and exactly one of: promoted (into a claim), kept, merged (into
+another W-xx, named), dropped, or added. Write the id and the item's current name even for an item that is kept
+unchanged, and when the name changed this week give the new name only. Never start a bullet with the status, never
+put two ids in one bullet, and never leave an item out because it did not change. Give the new rank when it changed,
+as "rank 4 to 2".
+
+List new surprises that were considered and not added in bullets of the shape
+`- Considered, not added: what it was: why, citing fact ids.`, one per surprise; a surprise merged into an item is
+written in that item's bullet.
 
 ## State table changes
 

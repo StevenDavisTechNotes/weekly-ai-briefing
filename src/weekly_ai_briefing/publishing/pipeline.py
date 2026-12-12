@@ -13,6 +13,7 @@ from weekly_ai_briefing.config import MARKDOWN_FOLDER, REPO_ROOT
 from weekly_ai_briefing.edition.checks import check_path
 from weekly_ai_briefing.edition.files import edition_page_url, latest_briefing, page_stem
 from weekly_ai_briefing.generation.source_cache import prune_and_report
+from weekly_ai_briefing.history.index import update_index
 from weekly_ai_briefing.publishing.blogger import convert_edition
 from weekly_ai_briefing.publishing.mail import send_latest_edition
 from weekly_ai_briefing.publishing.site import page_is_live, publish_site
@@ -57,5 +58,6 @@ def run_release() -> None:
 
     wait_for_page(edition_page_url(page_stem(edition_date)))
     send_latest_edition()
+    update_index(edition_date)
     audit_audio(edition_date, None)  # a report for the next edition's lexicon; nothing in it blocks the release
     prune_and_report()

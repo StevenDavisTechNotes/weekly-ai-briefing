@@ -225,6 +225,9 @@ editions/blogger_format/
 # Copies of the sources phase A read; kept briefly for verification, never committed
 source_document_cache/
 
+# Search index of the editions; derived from editions/markdown_format, rebuilt by `reindex`
+state/history.sqlite
+
 # Generated briefing audio; too large to commit
 editions/mp3_format/
 models/

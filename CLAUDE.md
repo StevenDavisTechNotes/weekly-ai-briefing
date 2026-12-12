@@ -21,11 +21,13 @@ Pipeline entry points:
 - `uv run weekly-ai-briefing <command>` (same as `uv run python -m weekly_ai_briefing <command>`) is the only command
   line; `weekly_ai_briefing/__main__.py` only parses arguments and calls the library. Commands: `generate` (phases A–D
   via the Claude API), `check`, `voice [--section N] [--no-check]`, `email`, `blogger`, `site`, `release`, `metrics`,
-  `sources`, `lexicon`, `mispronunciations`; `--help` lists each one's options.
+  `sources`, `lexicon`, `mispronunciations`, and the history commands `reindex` (rebuild `state/history.sqlite` from
+  every edition), `search "<FTS5 query>"` and `trend [row] [--watching]` (week-by-week state table rows and watching
+  list) and `claims [id or name]` (status of each claim, watching item and story across runs' change logs); `--help` lists each one's options.
 - `uv run weekly-ai-briefing release` — full publish flow, in order: pytest, edition rule check, voice generation
   (mp3s), Blogger conversion, `site` (upload mp3s as release assets, rebuild pages),
-  git add/commit/push, wait for GitHub Pages (up to 10 min), email, `mispronunciations` audit of the new audio,
-  source-cache prune. It commits and pushes.
+  git add/commit/push, wait for GitHub Pages (up to 10 min), email, history index update for the new edition,
+  `mispronunciations` audit of the new audio, source-cache prune. It commits and pushes.
 
 ## Layout
 
@@ -33,8 +35,9 @@ Pipeline entry points:
   each importing only the ones listed before it: `pronunciation/` (`{Name|IPA}` markup, lexicon); `edition/` (file
   names, sections, bottom matter, rule checks); `audio/` (speech text, Kokoro, ffmpeg, Whisper, speech check,
   voicing, mispronunciation report); `rendering/` (markdown to HTML, Jinja2 `html_templates/`); `generation/` (the
-  phase driver `phases`, `run_metrics`, `source_cache`); `publishing/` (Pages `site`, GitHub `releases`, `blogger`,
-  `mail`, the `pipeline` behind `release`).
+  phase driver `phases`, `run_metrics`, `source_cache`); `history/` (SQLite full-text `index` of the editions and
+  `trend` timelines; derived, rebuildable); `publishing/` (Pages `site`, GitHub `releases`, `blogger`, `mail`, the
+  `pipeline` behind `release`).
 - `prompts/` — phase prompts (`A_research`, `B_verification`, `C_model_update`, `D_writing`,
   `bootstrap`, `background_seed`, `shared`). Its `README.md` describes the weekly run. Prompts are product code:
   edit deliberately.
@@ -44,6 +47,7 @@ Pipeline entry points:
 - `editions/` — generated output per format (`markdown_format`, `html_format`, `blogger_format`, `mp3_format`, plus
   `gemini_version`, `extra_markdown`). `index.html` at root is the Pages index.
 - `source_document_cache/` — gitignored cache of sources read by phase A.
+- `state/history.sqlite` — gitignored search index built by `reindex`; never the source of truth.
 - `models/` — Kokoro model files, not in git (see README for download).
 - `tests/` — pytest, one `test_<module>.py` per module. `documents/` — design notes (`model_selection.md`).
 
