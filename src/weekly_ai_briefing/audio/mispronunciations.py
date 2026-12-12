@@ -14,39 +14,35 @@ are not compared: the voice says them as words and the transcriber writes digits
 The transcripts are cached beside the mp3 files, so a second run only recomputes the report. The script changes no
 edition, lexicon or state file.
 
-usage:
-    uv run python -m weekly_ai_briefing.find_mispronounciations                  # newest edition, all sections
-    uv run python -m weekly_ai_briefing.find_mispronounciations 2026-12-05 --section 1 3
+Run it as `uv run weekly-ai-briefing mispronunciations [DATE] [--section N ...]`; the default is the newest
+edition, all sections.
 """
 
-import argparse
 import difflib
 import json
 import re
-import subprocess
 import time
 from collections import Counter, defaultdict
-from collections.abc import Sequence
 from dataclasses import dataclass, field
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
 
-import imageio_ffmpeg
-import numpy as np
-
-from weekly_ai_briefing.config import EDITION_PREFIX, HTML_FOLDER, MP3_FOLDER
-from weekly_ai_briefing.pronouncer_lexicon import read_lexicon
-from weekly_ai_briefing.speech_check import (
+from weekly_ai_briefing.audio.ffmpeg import decode_mp3
+from weekly_ai_briefing.audio.kokoro import phonemize
+from weekly_ai_briefing.audio.speech_check import (
     MAX_EXPECTED_SPAN,
     MAX_HEARD_SPAN,
     SOUND_MATCH,
-    WHISPER_RATE,
     heard_tokens,
-    load_model,
     sound_match,
     tokens,
 )
+from weekly_ai_briefing.audio.whisper import load_model, transcribe_samples
+from weekly_ai_briefing.config import MARKDOWN_FOLDER, MP3_FOLDER
+from weekly_ai_briefing.edition.files import edition_name, latest_briefing, page_path
+from weekly_ai_briefing.pronunciation.lexicon import read_lexicon
+from weekly_ai_briefing.pronunciation.markup import normalize_ipa
 
 TRANSCRIPT_FOLDER_NAME = "transcripts"
 SOUNDS_LIST_LIMIT = 80
@@ -159,7 +155,7 @@ def compare(expected: list[str], heard: list[tuple[str, float]], section: int = 
         elif i2 - i1 <= MAX_EXPECTED_SPAN and j2 - j1 <= MAX_HEARD_SPAN:
             result.misses.update(expected[i1:i2])
             result.events.append(
-                Event(section, " ".join(expected[i1:i2]), " ".join(heard_words[j1:j2]) or "(nothing)", time_at(j1))
+                Event(section, " ".join(expected[i1:i2]), " ".join(heard_words[j1:j2]) or "(nothing)", time_at(j1)),
             )
         else:
             result.unaligned_tokens += i2 - i1
@@ -210,7 +206,7 @@ def summarise(
             f"| {number} | {titles[number]} | {count} | {hit / count:.1%} | {comparison.unaligned_tokens} | "
             f"{comparison.extra_heard} |"
             if count
-            else f"| {number} | {titles[number]} | 0 | n/a | 0 | 0 |"
+            else f"| {number} | {titles[number]} | 0 | n/a | 0 | 0 |",
         )
     count = sum(total.values()) + sum(c.unaligned_tokens for c in comparisons.values())
     lines.append(
@@ -218,7 +214,7 @@ def summarise(
         f"{sum(c.unaligned_tokens for c in comparisons.values())} | "
         f"{sum(c.extra_heard for c in comparisons.values())} |"
         if count
-        else "| all | | 0 | n/a | 0 | 0 |"
+        else "| all | | 0 | n/a | 0 | 0 |",
     )
 
     def group_rate(members: list[str]) -> str:
@@ -271,7 +267,7 @@ def summarise(
         first = first_seen[word]
         lines.append(
             f"| {word} | {'L' if word in known else ''} | {total[word]} | {misses[word]} | {heard_as} | "
-            f"{'yes' if best_variant_near(word) else ''} | section {first.section} {clock(first.time)} |"
+            f"{'yes' if best_variant_near(word) else ''} | section {first.section} {clock(first.time)} |",
         )
     if not systematic:
         lines.append("| (none) | | | | | | |")
@@ -300,7 +296,7 @@ def summarise(
     for event in different[:SOUNDS_LIST_LIMIT]:
         lines.append(
             f"| {event.expected} | {event.heard} | {sounds[(event.expected, event.heard)]:.2f} | "
-            f"section {event.section} {clock(event.time)} |"
+            f"section {event.section} {clock(event.time)} |",
         )
     if len(different) > SOUNDS_LIST_LIMIT:
         lines.append(f"| and {len(different) - SOUNDS_LIST_LIMIT} more | | | |")
@@ -343,84 +339,39 @@ def cached_words(mp3: Path, cache: Path) -> list[tuple[str, float]] | None:
     return [(word, start) for word, start in stored["words"]]
 
 
-def decode_audio(mp3: Path) -> np.ndarray:
-    """The mp3 as mono float32 samples at Whisper's 16 kHz; faster-whisper 1.2.1's own decoder fails with av 19."""
-    command = [
-        imageio_ffmpeg.get_ffmpeg_exe(),
-        "-loglevel",
-        "error",
-        "-i",
-        str(mp3),
-        "-f",
-        "f32le",
-        "-ac",
-        "1",
-        "-ar",
-        str(WHISPER_RATE),
-        "pipe:1",
-    ]
-    return np.frombuffer(subprocess.run(command, capture_output=True, check=True).stdout, dtype=np.float32)
-
-
 def transcribe(model: Any, mp3: Path, cache: Path) -> list[tuple[str, float]]:
-    """Every word Whisper hears in mp3, with its start second.
-
-    No prompt or hotwords: on this edition, hotwords of the lexicon names made Whisper drop words and invent names
-    ("qedrobots"), and tripled the time. Whether the voice said a word right is judged by sound (sound_match), not by
-    spelling.
-    """
+    """Every word Whisper hears in mp3, with its start second; the transcript is cached beside the mp3."""
     started = time.monotonic()
-    segments, _ = model.transcribe(
-        decode_audio(mp3),
-        language="en",
-        beam_size=1,
-        word_timestamps=True,
-        condition_on_previous_text=False,
-        vad_filter=False,
-    )
-    words = [(word.word, float(word.start)) for segment in segments for word in segment.words or []]
+    words = transcribe_samples(model, decode_mp3(mp3))
     status = mp3.stat()
     cache.parent.mkdir(parents=True, exist_ok=True)
     cache.write_text(
-        json.dumps({"mp3_size": status.st_size, "mp3_mtime_ns": status.st_mtime_ns, "words": words}), encoding="utf-8"
+        json.dumps({"mp3_size": status.st_size, "mp3_mtime_ns": status.st_mtime_ns, "words": words}),
+        encoding="utf-8",
     )
     seconds = int(time.monotonic() - started)
     print(f"  transcribed {mp3.name} in {seconds // 60}:{seconds % 60:02d}")
     return words
 
 
-def newest_date() -> str:
-    pages = sorted(HTML_FOLDER.glob("*-ai-outlook-briefing.html"))
-    if not pages:
-        raise SystemExit(f"error: no edition pages in {HTML_FOLDER}")
-    return pages[-1].name[:10]
-
-
-def main(argv: Sequence[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(
-        description="Find words the speech engine says wrongly, by transcribing its audio."
-    )
-    parser.add_argument("date", nargs="?", help="edition date, YYYY-MM-DD; default the newest page")
-    parser.add_argument(
-        "--section", type=int, nargs="+", metavar="N", help="1-based sections to check; default all voiced"
-    )
-    args = parser.parse_args(argv)
-    date = args.date or newest_date()
-    page = HTML_FOLDER / f"{date}-ai-outlook-briefing.html"
+def run(date: str | None, sections: list[int] | None) -> None:
+    """Transcribes the edition's voiced sections (default all), writes the report beside its mp3 files and prints it."""
+    date = date or latest_briefing(MARKDOWN_FOLDER)[1]
+    page = page_path(date)
     if not page.is_file():
-        raise SystemExit(f"error: {page} not found")
+        raise FileNotFoundError(f"{page} not found")
     segments = {segment.number: segment for segment in voiced_segments(page.read_text(encoding="utf-8"))}
-    wanted = args.section or sorted(segments)
+    wanted = sections or sorted(segments)
     for number in wanted:
         if number not in segments:
-            raise SystemExit(f"error: no audio for section {number}")
-    folder = MP3_FOLDER / f"{EDITION_PREFIX}{date}"
+            raise ValueError(f"no audio for section {number}")
+    folder = MP3_FOLDER / edition_name(date)
     work: list[tuple[Segment, Path, Path]] = []
     for number in wanted:
         segment = segments[number]
         mp3 = folder / segment.mp3
         if not mp3.is_file():
-            raise SystemExit(f"missing mp3: {mp3}")
+            raise FileNotFoundError(f"missing mp3: {mp3}")
         work.append((segment, mp3, folder / TRANSCRIPT_FOLDER_NAME / f"{number:02d}.json"))
 
     model: Any = None
@@ -433,23 +384,12 @@ def main(argv: Sequence[str] | None = None) -> None:
         comparisons[segment.number] = compare(tokens(segment.text), heard_tokens(words), segment.number)
     lexicon = read_lexicon()
     lexicon_tokens = {name: tokens(name) for name in lexicon}
-    from weekly_ai_briefing.email_briefing.audio import (
-        load_kokoro,
-    )  # imported late: it loads the speech engine's module
-
-    kokoro = load_kokoro()
-    ipa_of = {" ".join(tokens(name)): entry.ipa.replace("g", "ɡ") for name, entry in lexicon.items()}
+    ipa_of = {" ".join(tokens(name)): normalize_ipa(entry.ipa) for name, entry in lexicon.items()}
     sounds = {
-        (event.expected, event.heard): sound_match(
-            event.expected, event.heard, ipa_of, lambda text: kokoro.tokenizer.phonemize(text, "en-us")
-        )
+        (event.expected, event.heard): sound_match(event.expected, event.heard, ipa_of, phonemize)
         for comparison in comparisons.values()
         for event in comparison.events
     }
     report = summarise({segment.number: segment.title for segment, _, _ in work}, comparisons, lexicon_tokens, sounds)
     (folder / REPORT_NAME).write_text(report, encoding="utf-8")
     print(report)
-
-
-if __name__ == "__main__":
-    main()

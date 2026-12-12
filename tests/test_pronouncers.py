@@ -1,11 +1,11 @@
-from weekly_ai_briefing.convert_for_blogger import inline_html, markdown_to_html
-from weekly_ai_briefing.email_briefing.speech import markdown_to_speech_text
-from weekly_ai_briefing.pronouncers import (
+from weekly_ai_briefing.audio.speech_text import markdown_to_speech_text
+from weekly_ai_briefing.pronunciation.markup import (
     possessive,
     pronunciations,
     to_phonemes,
     usable_pronunciations,
 )
+from weekly_ai_briefing.rendering.markdown_html import inline_html, markdown_to_html
 
 # cSpell: disable
 

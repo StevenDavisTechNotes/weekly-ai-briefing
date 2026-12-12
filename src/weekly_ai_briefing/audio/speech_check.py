@@ -13,17 +13,16 @@ Whisper is imported only when a transcription is made.
 import bisect
 import difflib
 import re
-import subprocess
 import unicodedata
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any
 
-import imageio_ffmpeg
 import numpy as np
 
-WHISPER_RATE = 16000
-MODEL_NAME = "large-v3"
+from weekly_ai_briefing.audio.ffmpeg import to_whisper_samples
+from weekly_ai_briefing.audio.whisper import load_model, transcribe_samples
+
 SOUND_MATCH = 0.85  # a heard phrase at least this similar in phonemes to the spoken one is "the same sound"
 MAX_EXPECTED_SPAN = 3  # a mismatch spans at most this many expected words ...
 MAX_HEARD_SPAN = 4  # ... and this many heard words; a longer one is an alignment breakdown
@@ -69,7 +68,7 @@ NUMBER_WORDS = frozenset(
         "twenty",
         "two",
         "zero",
-    ]
+    ],
 )
 
 
@@ -110,7 +109,10 @@ def sound_match(expected: str, heard: str, ipa_of: dict[str, str], phonemize: Ca
 
 
 def aligned_mismatches(
-    expected: list[str], heard: list[tuple[str, float]], ipa_of: dict[str, str], phonemize: Callable[[str], str]
+    expected: list[str],
+    heard: list[tuple[str, float]],
+    ipa_of: dict[str, str],
+    phonemize: Callable[[str], str],
 ) -> list[tuple[int, int, str, float]]:
     """(first, end, heard words, sound match) for each mismatch short enough to be a word-level difference."""
     heard_words = [word for word, _ in heard]
@@ -122,39 +124,6 @@ def aligned_mismatches(
     return found
 
 
-def load_model() -> Any:
-    from faster_whisper import WhisperModel  # imported late: it is slow to load and only a transcription needs it
-
-    print(f"Loading {MODEL_NAME}...")
-    return WhisperModel(MODEL_NAME, device="cpu", compute_type="int8", local_files_only=True)
-
-
-def whisper_samples(samples: np.ndarray, rate: int) -> np.ndarray:
-    """Mono float32 samples at Whisper's rate; faster-whisper 1.2.1's own decoder does not run with av 19."""
-    command = [
-        imageio_ffmpeg.get_ffmpeg_exe(),
-        "-loglevel",
-        "error",
-        "-f",
-        "f32le",
-        "-ar",
-        str(rate),
-        "-ac",
-        "1",
-        "-i",
-        "pipe:0",
-        "-f",
-        "f32le",
-        "-ac",
-        "1",
-        "-ar",
-        str(WHISPER_RATE),
-        "pipe:1",
-    ]
-    output = subprocess.run(command, input=samples.astype("<f4").tobytes(), capture_output=True, check=True).stdout
-    return np.frombuffer(output, dtype=np.float32)
-
-
 class SpeechChecker:
     """Transcribes batches of voiced sentences and flags the words that sound different from the text."""
 
@@ -163,17 +132,9 @@ class SpeechChecker:
         self.model: Any = None
 
     def transcribe(self, samples: np.ndarray) -> list[tuple[str, float]]:
-        """Every word Whisper hears, with its start second; no prompt, so the spelling is not suggested to it."""
+        """Every word Whisper hears, with its start second."""
         self.model = self.model or load_model()
-        segments, _ = self.model.transcribe(
-            samples,
-            language="en",
-            beam_size=1,
-            word_timestamps=True,
-            condition_on_previous_text=False,
-            vad_filter=False,
-        )
-        return [(word.word, float(word.start)) for segment in segments for word in segment.words or []]
+        return transcribe_samples(self.model, samples)
 
     def check(self, texts: list[str], takes: list[np.ndarray], rate: int, ipa_of: dict[str, str]) -> list[list[Flag]]:
         """The flags of each sentence, from one transcription of all the takes in order."""
@@ -184,7 +145,7 @@ class SpeechChecker:
         for words in per_text:
             starts.append(starts[-1] + len(words))
         expected = [word for words in per_text for word in words]
-        heard = heard_tokens(self.transcribe(whisper_samples(audio, rate)))
+        heard = heard_tokens(self.transcribe(to_whisper_samples(audio, rate)))
         flags: list[list[Flag]] = [[] for _ in texts]
         for first, end, said, score in aligned_mismatches(expected, heard, ipa_of, self.phonemize):
             if score < SOUND_MATCH and any(len(word) >= MIN_FLAGGED_WORD_LETTERS for word in expected[first:end]):

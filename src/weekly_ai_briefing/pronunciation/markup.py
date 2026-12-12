@@ -32,18 +32,21 @@ def drop_pronouncers(text: str) -> str:
     return PRONOUNCER.sub(lambda m: m.group(1).strip(), text)
 
 
-def usable_pronunciations(pronounced: dict[str, str], vocabulary: Container[str]) -> dict[str, str]:
-    """The pronunciations the speech engine can say, warning about the rest.
+def normalize_ipa(ipa: str) -> str:
+    """An ASCII g becomes the IPA ɡ, which is the symbol the speech engine knows."""
+    return ipa.replace("g", "ɡ")
 
-    An ASCII g becomes the IPA ɡ, which is the symbol the engine knows.
-    """
+
+def usable_pronunciations(pronounced: dict[str, str], vocabulary: Container[str]) -> dict[str, str]:
+    """The pronunciations the speech engine can say, warning about the rest."""
     usable: dict[str, str] = {}
     for name, ipa in pronounced.items():
-        ipa = ipa.replace("g", "ɡ")
+        ipa = normalize_ipa(ipa)
         unknown = sorted({symbol for symbol in ipa if symbol not in vocabulary})
         if unknown:
             print(
-                f"  warning: pronouncer for {name!r} has unknown symbols {''.join(unknown)!r}; using the engine's guess"
+                f"  warning: pronouncer for {name!r} has unknown symbols {''.join(unknown)!r}; "
+                "using the engine's guess",
             )
         else:
             usable[name] = ipa

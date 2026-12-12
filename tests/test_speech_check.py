@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from weekly_ai_briefing import speech_check as sc
+from weekly_ai_briefing.audio import speech_check as sc
 
 
 def test_best_takes_retakes_only_flagged_sentences_until_one_is_clean():
@@ -47,7 +47,7 @@ class FakeChecker(sc.SpeechChecker):
 
 
 def test_check_flags_words_that_sound_different_by_sentence_and_ignores_short_words(monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.setattr(sc, "whisper_samples", lambda samples, rate: samples)
+    monkeypatch.setattr(sc, "to_whisper_samples", lambda samples, rate: samples)
     heard = [
         ("Quantum", 0.0),
         ("ran", 1.0),

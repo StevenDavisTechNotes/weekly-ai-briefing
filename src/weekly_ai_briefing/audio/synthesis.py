@@ -1,25 +1,20 @@
-import functools
-import subprocess
+"""Voices speech text into mp3 files with Kokoro, retaking sentences the speech check flags."""
+
 from dataclasses import dataclass
 from pathlib import Path
 
-import imageio_ffmpeg
 import numpy as np
-import onnxruntime
-from kokoro_onnx import Kokoro
 
+from weekly_ai_briefing.audio.ffmpeg import encode_mp3
+from weekly_ai_briefing.audio.kokoro import load_kokoro, phonemize
+from weekly_ai_briefing.audio.speech_check import SpeechChecker, best_takes, tokens
+from weekly_ai_briefing.audio.speech_text import markdown_to_speech_text, split_sentences
 from weekly_ai_briefing.config import (
-    MODEL_PATH,
-    MP3_BITRATE_KBPS,
     PARAGRAPH_PAUSE_SECONDS,
     SENTENCE_PAUSE_SECONDS,
     VOICE,
-    VOICES_PATH,
 )
-from weekly_ai_briefing.pronouncers import pronunciations, to_phonemes, usable_pronunciations
-from weekly_ai_briefing.speech_check import SpeechChecker, best_takes, tokens
-
-from .speech import markdown_to_speech_text, split_sentences
+from weekly_ai_briefing.pronunciation.markup import pronunciations, to_phonemes, usable_pronunciations
 
 
 @dataclass(frozen=True)
@@ -32,22 +27,15 @@ class SpokenFlag:
     sound: float
 
 
-@functools.cache
-def load_kokoro() -> Kokoro:
-    for path in (MODEL_PATH, VOICES_PATH):
-        if not path.exists():
-            raise FileNotFoundError(f"{path} is missing; see 'Kokoro model files' in README.md")
-    onnxruntime.set_default_logger_severity(3)  # the fp16 model warns once per graph node
-    return Kokoro(str(MODEL_PATH), str(VOICES_PATH))
-
-
-def make_checker() -> SpeechChecker:
+def make_audio_checker() -> SpeechChecker:
     """A speech checker that phonemizes with the voice's own engine."""
-    return SpeechChecker(lambda text: load_kokoro().tokenizer.phonemize(text, "en-us"))
+    return SpeechChecker(phonemize)
 
 
 def synthesize(
-    units: list[tuple[str, bool]], pronounced: dict[str, str], checker: SpeechChecker | None = None
+    units: list[tuple[str, bool]],
+    pronounced: dict[str, str],
+    checker: SpeechChecker | None = None,
 ) -> tuple[np.ndarray, int, list[SpokenFlag]]:
     """Returns (mono float32 samples, sample rate, flags left on the final takes) for all sentences, in order.
 
@@ -61,7 +49,7 @@ def synthesize(
 
     def say(text: str) -> np.ndarray:
         nonlocal rate
-        phonemes = to_phonemes(text, usable, lambda part: kokoro.tokenizer.phonemize(part, "en-us"))
+        phonemes = to_phonemes(text, usable, phonemize)
         samples, rate = kokoro.create(phonemes, voice=VOICE, lang="en-us", is_phonemes=True)
         return samples
 
@@ -80,36 +68,11 @@ def synthesize(
     return np.concatenate(parts), rate, left
 
 
-def encode_mp3(samples: np.ndarray, rate: int, mp3_path: Path) -> None:
-    """Encodes samples as a mono CBR mp3 at MP3_BITRATE_KBPS."""
-    pcm = (np.clip(samples, -1.0, 1.0) * 32767).astype("<i2").tobytes()  # cSpell: ignore tobytes
-    subprocess.run(
-        [
-            imageio_ffmpeg.get_ffmpeg_exe(),
-            "-y",
-            "-loglevel",
-            "error",
-            "-f",
-            "s16le",
-            "-ar",
-            str(rate),
-            "-ac",
-            "1",
-            "-i",
-            "pipe:0",
-            "-codec:a",
-            "libmp3lame",  # cSpell: ignore libmp
-            "-b:a",
-            f"{MP3_BITRATE_KBPS}k",
-            str(mp3_path),
-        ],
-        input=pcm,
-        check=True,
-    )
-
-
 def generate_mp3(
-    markdown: str, mp3_path: Path, pronounced: dict[str, str] | None = None, checker: SpeechChecker | None = None
+    markdown: str,
+    mp3_path: Path,
+    pronounced: dict[str, str] | None = None,
+    checker: SpeechChecker | None = None,
 ) -> list[SpokenFlag]:
     """Voices markdown into mp3_path and returns the words the checker still flags, if there is one.
 
