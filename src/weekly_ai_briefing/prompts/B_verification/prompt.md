@@ -30,6 +30,13 @@ For every fact in the fact sheet:
    Start from the fact's "Source text" quotations: find each in the live source and compare wording, figure, unit
    and date. A quotation that is not in the source, or that the source words differently, makes the fact corrected
    or unconfirmed. Then check what the quotations do not cover.
+   A figure the fact states but its cited sources do not carry may still stand if `state/background.md` or
+   `state/current_model.md` records it with a primary source from an earlier verified edition (for example a
+   price set at an offering, or a cap published in an official parameters document). Open that source, confirm the
+   figure there, and name it in the verdict; the fact then stays confirmed, with a note that the figure is carried.
+   A figure derived by arithmetic from such a figure and a verified figure in the fact is confirmed if the
+   arithmetic is right. A figure found only in state files with no primary source, or found nowhere, is not
+   supported: correct the fact to drop it.
 3. Check that the source type is right. A fact known only through a digest, a re-report or social media is
    secondhand, whatever outlet it names.
 4. Where a figure matters to the model, look for a second, independent source or the primary document.
@@ -37,7 +44,10 @@ For every fact in the fact sheet:
    inference written as if it were reported.
 5. Give one verdict:
    - confirmed: the source supports the fact as written.
-   - corrected: the source supports a corrected version; give the correction.
+   - corrected: the source supports a corrected version; give the correction. Use it only when a figure, date,
+     quote or headline claim in the fact is wrong or unsupported. A caveat, a missing detail, a source-type label
+     or other context that does not change what the briefing may say is not a correction: give "confirmed" and put
+     the note after it.
    - unconfirmed: the source could not be read, or it does not clearly support the fact. The fact may be
      mentioned only with that caveat and its figures may not be used.
    - dropped: the source contradicts the fact, or the fact is noise under the research rules.

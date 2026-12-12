@@ -45,7 +45,8 @@ seven drafts.
 - The final edition must meet the length, structure, citation, number and metadata-block rules in
   `D_writing/prompt.md`. Before finishing, check the edition file against them: the seven dimensions and other
   required `##` parts, five signals, footnotes all defined and all used, no URLs in running text, and the closing
-  YAML block with exactly its five keys.
+  YAML block with exactly its five keys. Run `uv run weekly-ai-briefing check
+  editions/markdown_format/<date>-ai-outlook-briefing.md` and fix everything it reports.
 
 After phase D, run `uv run weekly-ai-briefing lexicon
 editions/markdown_format/<date>-ai-outlook-briefing.md` to add the edition's new names to the pronouncer lexicon.

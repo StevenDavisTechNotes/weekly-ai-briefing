@@ -7,11 +7,15 @@ entry, edit its IPA here; later editions follow it.
 
 | Name | IPA | First used |
 |---|---|---|
+| AeiROBOT | ˈeɪɹoʊbɑːt | 2026-12-12 |
+| AGCO | ˈæɡkoʊ | 2026-12-12 |
+| AgiBot | ˈeɪdʒiːbɑːt | 2026-12-12 |
 | Alpöge | ɑːlpˈɜːɡeɪ | 2026-11-28 |
 | Alsobrooks | ˈɔːlsoʊbɹʊks | 2026-11-21 |
 | Anthropic | ænθɹˈɑːpɪk | 2026-12-06 |
 | Aolani | aʊlˈɑːni | 2026-11-28 |
 | Apptronik | æptɹˈɑːnɪk | 2026-11-28 |
+| BaFin | bˈɑːfɪn | 2026-12-12 |
 | Banque de France | bˈɑːŋk də fɹˈɑːns | 2026-11-21 |
 | Bessent | bˈɛsənt | 2026-11-21 |
 | Bonta | bˈɑːntə | 2026-11-21 |
@@ -23,7 +27,9 @@ entry, edit its IPA here; later editions follow it.
 | Dragos | dɹˈɑːɡoʊs | 2026-11-21 |
 | Euler | ˈɔɪlɚ | 2026-11-28 |
 | Floquet | flˈoʊkeɪ | 2026-12-05 |
+| Gallego | ɡɑːlˈeɪɡoʊ | 2026-12-12 |
 | Huang | hwˈɑːŋ | 2026-12-05 |
+| Ipsos | ˈɪpsoʊs | 2026-12-12 |
 | Jakub Pachocki | jˈɑːkʊb pɑːhˈɔtski | 2026-11-28 |
 | John Moolenaar | dʒˈɑːn mˈuːlənɑːɹ | 2026-11-28 |
 | Khosla | kˈoʊslə | 2026-11-21 |
@@ -32,6 +38,7 @@ entry, edit its IPA here; later editions follow it.
 | Loudoun | lˈaʊdən | 2026-11-21 |
 | Luke Sernau | lˈuːk sˈɜːnaʊ | 2026-11-28 |
 | Lutnick | lˈʌtnɪk | 2026-11-21 |
+| Macklem | mˈæklɛm | 2026-12-12 |
 | Maia | mˈaɪə | 2026-11-21 |
 | Maksym Radziwill | mˈæksɪm ɹˈædʒɪwɪl | 2026-11-28 |
 | Mathlib | mˈæθlɪb | 2026-11-28 |
@@ -39,6 +46,7 @@ entry, edit its IPA here; later editions follow it.
 | METR | mˈiːɾɚ | 2026-12-06 |
 | Mythos | mˈɪθoʊs | 2026-12-05 |
 | Navier-Stokes | nævjˈeɪ stˈoʊks | 2026-11-28 |
+| Nscale | ɛnskˈeɪl | 2026-12-12 |
 | Oratomic | ɔːɹətˈɑːmɪk | 2026-11-28 |
 | Ornn | ˈɔːɹn | 2026-12-05 |
 | Pachocki | pɑːhˈɔtski | 2026-11-28 |
@@ -53,11 +61,13 @@ entry, edit its IPA here; later editions follow it.
 | RIKEN | ɹˈiːkɛn | 2026-11-21 |
 | Runta | ɹˈʌntə | 2026-11-21 |
 | Shirudo | ʃɪɹˈuːdoʊ | 2026-11-28 |
+| Skild | skˈɪld | 2026-12-12 |
 | Symbotic | sɪmbˈɑːtɪk | 2026-11-28 |
 | TeraWulf | tˈɛɹəwʌlf | 2026-12-05 |
 | trapped ion | tɹˈæpt ˈaɪən | 2026-12-06 |
 | trapped-ion | tɹˈæpt ˈaɪən | 2026-12-06 |
 | TÜV Rheinland | tˈuːf ɹˈaɪnlænd | 2026-12-05 |
+| TÜV SÜD | tˈuːf zˈuːt | 2026-12-12 |
 | Unitree | jˈuːnɪtɹiː | 2026-12-05 |
 | Vercel | vɚsˈɛl | 2026-11-28 |
 | Warsh | wˈɑːɹʃ | 2026-12-05 |
