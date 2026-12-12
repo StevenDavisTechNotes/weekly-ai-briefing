@@ -109,7 +109,7 @@ def split_bottom_matter(markdown: str) -> tuple[BottomMatter | None, str]:
     opening = next((i for i in range(len(lines) - 2, -1, -1) if lines[i].strip() == DELIMITER), None)
     if opening is None:
         return None, markdown
-    data = _load("\n".join(lines[opening + 1:-1]))
+    data = _load("\n".join(lines[opening + 1 : -1]))
     if not isinstance(data, dict):
         return None, markdown
     body = "\n".join(lines[:opening]).rstrip()

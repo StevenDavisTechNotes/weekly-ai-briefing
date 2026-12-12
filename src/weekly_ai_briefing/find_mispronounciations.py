@@ -174,8 +174,12 @@ def rate(misses: int, total: int) -> str:
     return f"{misses / total:.1%} ({misses} of {total})" if total else "n/a"
 
 
-def summarise(titles: dict[int, str], comparisons: dict[int, Comparison], lexicon_tokens: dict[str, list[str]],
-              sounds: dict[tuple[str, str], float]) -> str:
+def summarise(
+    titles: dict[int, str],
+    comparisons: dict[int, Comparison],
+    lexicon_tokens: dict[str, list[str]],
+    sounds: dict[tuple[str, str], float],
+) -> str:
     """The markdown report."""
     hits: Counter[str] = Counter()
     misses: Counter[str] = Counter()
@@ -191,17 +195,31 @@ def summarise(titles: dict[int, str], comparisons: dict[int, Comparison], lexico
             first_seen.setdefault(word, event)
     total = {word: hits[word] + misses[word] for word in set(hits) | set(misses)}
 
-    lines = ["# Mispronunciations", "", "## Overall", "",
-             "| Section | Title | Expected words | Hit rate | Unaligned words | Extra heard words |", "|---|---|---|---|---|---|"]
+    lines = [
+        "# Mispronunciations",
+        "",
+        "## Overall",
+        "",
+        "| Section | Title | Expected words | Hit rate | Unaligned words | Extra heard words |",
+        "|---|---|---|---|---|---|",
+    ]
     for number, comparison in sorted(comparisons.items()):
         count = sum(comparison.hits.values()) + sum(comparison.misses.values()) + comparison.unaligned_tokens
         hit = sum(comparison.hits.values())
-        lines.append(f"| {number} | {titles[number]} | {count} | {hit / count:.1%} | {comparison.unaligned_tokens} | "
-                     f"{comparison.extra_heard} |" if count else f"| {number} | {titles[number]} | 0 | n/a | 0 | 0 |")
+        lines.append(
+            f"| {number} | {titles[number]} | {count} | {hit / count:.1%} | {comparison.unaligned_tokens} | "
+            f"{comparison.extra_heard} |"
+            if count
+            else f"| {number} | {titles[number]} | 0 | n/a | 0 | 0 |"
+        )
     count = sum(total.values()) + sum(c.unaligned_tokens for c in comparisons.values())
-    lines.append(f"| all | | {count} | {sum(hits.values()) / count:.1%} | "
-                 f"{sum(c.unaligned_tokens for c in comparisons.values())} | {sum(c.extra_heard for c in comparisons.values())} |"
-                 if count else "| all | | 0 | n/a | 0 | 0 |")
+    lines.append(
+        f"| all | | {count} | {sum(hits.values()) / count:.1%} | "
+        f"{sum(c.unaligned_tokens for c in comparisons.values())} | "
+        f"{sum(c.extra_heard for c in comparisons.values())} |"
+        if count
+        else "| all | | 0 | n/a | 0 | 0 |"
+    )
 
     def group_rate(members: list[str]) -> str:
         return rate(sum(misses[word] for word in members), sum(total[word] for word in members))
@@ -209,63 +227,99 @@ def summarise(titles: dict[int, str], comparisons: dict[int, Comparison], lexico
     common = [word for word, n in total.items() if n >= COMMON_MIN_COUNT]
     once = [word for word, n in total.items() if n == 1]
     other = [word for word, n in total.items() if 1 < n < COMMON_MIN_COUNT]
-    lines += ["", "## Noise floor", "",
-              "Miss rate by how often the word type occurs in the run. Common words are spoken clearly, so their rate "
-              "is the measure's own error.", "",
-              f"- Word types seen {COMMON_MIN_COUNT} or more times ({len(common)} types): {group_rate(common)}",
-              f"- Word types seen 2 to {COMMON_MIN_COUNT - 1} times ({len(other)} types): {group_rate(other)}",
-              f"- Word types seen once ({len(once)} types): {group_rate(once)}"]
+    lines += [
+        "",
+        "## Noise floor",
+        "",
+        "Miss rate by how often the word type occurs in the run. Common words are spoken clearly, so their rate "
+        "is the measure's own error.",
+        "",
+        f"- Word types seen {COMMON_MIN_COUNT} or more times ({len(common)} types): {group_rate(common)}",
+        f"- Word types seen 2 to {COMMON_MIN_COUNT - 1} times ({len(other)} types): {group_rate(other)}",
+        f"- Word types seen once ({len(once)} types): {group_rate(once)}",
+    ]
 
     def best_variant_near(word: str) -> bool:
-        return any(difflib.SequenceMatcher(None, word, variant).ratio() >= NEAR_RATIO
-                   for variant in variants[word] if variant != "(nothing)" and " " not in variant)
+        return any(
+            difflib.SequenceMatcher(None, word, variant).ratio() >= NEAR_RATIO
+            for variant in variants[word]
+            if variant != "(nothing)" and " " not in variant
+        )
 
     systematic = sorted(
-        (word for word in misses
-         if misses[word] >= SYSTEMATIC_MIN_MISSES and misses[word] / total[word] >= SYSTEMATIC_MIN_RATE),
-        key=lambda word: (-misses[word], word))
+        (
+            word
+            for word in misses
+            if misses[word] >= SYSTEMATIC_MIN_MISSES and misses[word] / total[word] >= SYSTEMATIC_MIN_RATE
+        ),
+        key=lambda word: (-misses[word], word),
+    )
     known = {token for name_tokens in lexicon_tokens.values() for token in name_tokens}
-    lines += ["", "## Systematic misses", "",
-              f"Word types missed at least {SYSTEMATIC_MIN_MISSES} times, in at least {SYSTEMATIC_MIN_RATE:.0%} of "
-              "their occurrences. L: the word is part of a name in the pronouncer lexicon. Near: some heard variant is "
-              "spelled almost like the word.", "",
-              "| Word | L | Seen | Missed | Heard as | Near | First |", "|---|---|---|---|---|---|---|"]
+    lines += [
+        "",
+        "## Systematic misses",
+        "",
+        f"Word types missed at least {SYSTEMATIC_MIN_MISSES} times, in at least {SYSTEMATIC_MIN_RATE:.0%} of "
+        "their occurrences. L: the word is part of a name in the pronouncer lexicon. Near: some heard variant is "
+        "spelled almost like the word.",
+        "",
+        "| Word | L | Seen | Missed | Heard as | Near | First |",
+        "|---|---|---|---|---|---|---|",
+    ]
     for word in systematic:
         heard_as = ", ".join(f"{variant} x{n}" for variant, n in variants[word].most_common(3))
         first = first_seen[word]
-        lines.append(f"| {word} | {'L' if word in known else ''} | {total[word]} | {misses[word]} | {heard_as} | "
-                     f"{'yes' if best_variant_near(word) else ''} | section {first.section} {clock(first.time)} |")
+        lines.append(
+            f"| {word} | {'L' if word in known else ''} | {total[word]} | {misses[word]} | {heard_as} | "
+            f"{'yes' if best_variant_near(word) else ''} | section {first.section} {clock(first.time)} |"
+        )
     if not systematic:
         lines.append("| (none) | | | | | | |")
     near = sum(best_variant_near(word) for word in systematic)
-    different = sorted((event for event in events if sounds[(event.expected, event.heard)] < SOUND_MATCH),
-                       key=lambda event: (sounds[(event.expected, event.heard)], event.section, event.time))
+    different = sorted(
+        (event for event in events if sounds[(event.expected, event.heard)] < SOUND_MATCH),
+        key=lambda event: (sounds[(event.expected, event.heard)], event.section, event.time),
+    )
     different_words = Counter(word for event in different for word in event.expected.split())
-    lines += ["", f"{len(systematic)} systematic word types; {near} of them near, {len(systematic) - near} not.",
-              "", "## Sounds different", "",
-              "Mismatches whose heard words do not sound like what the voice was given to say (phoneme similarity below "
-              f"{SOUND_MATCH:.0%}). These are the candidates for a real mispronunciation; the rest are spellings.", "",
-              f"{len(different)} of {len(events)} mismatches, {sum(different_words.values())} of "
-              f"{sum(misses.values())} missed words. Miss rate by sound over all words: "
-              f"{rate(sum(different_words.values()), sum(total.values()))}.", "",
-              "| Expected | Heard | Sound match | Where |", "|---|---|---|---|"]
+    lines += [
+        "",
+        f"{len(systematic)} systematic word types; {near} of them near, {len(systematic) - near} not.",
+        "",
+        "## Sounds different",
+        "",
+        "Mismatches whose heard words do not sound like what the voice was given to say (phoneme similarity below "
+        f"{SOUND_MATCH:.0%}). These are the candidates for a real mispronunciation; the rest are spellings.",
+        "",
+        f"{len(different)} of {len(events)} mismatches, {sum(different_words.values())} of "
+        f"{sum(misses.values())} missed words. Miss rate by sound over all words: "
+        f"{rate(sum(different_words.values()), sum(total.values()))}.",
+        "",
+        "| Expected | Heard | Sound match | Where |",
+        "|---|---|---|---|",
+    ]
     for event in different[:SOUNDS_LIST_LIMIT]:
-        lines.append(f"| {event.expected} | {event.heard} | {sounds[(event.expected, event.heard)]:.2f} | "
-                     f"section {event.section} {clock(event.time)} |")
+        lines.append(
+            f"| {event.expected} | {event.heard} | {sounds[(event.expected, event.heard)]:.2f} | "
+            f"section {event.section} {clock(event.time)} |"
+        )
     if len(different) > SOUNDS_LIST_LIMIT:
         lines.append(f"| and {len(different) - SOUNDS_LIST_LIMIT} more | | | |")
     lines += ["", "## Seen once or inconsistent", ""]
 
-    rest = [event for event in events
-            if any(word not in systematic for word in event.expected.split())]
+    rest = [event for event in events if any(word not in systematic for word in event.expected.split())]
     for event in rest[:ONCE_LIST_LIMIT]:
         lines.append(f"- {event.expected} -> {event.heard} (section {event.section} {clock(event.time)})")
     if len(rest) > ONCE_LIST_LIMIT:
         lines.append(f"- and {len(rest) - ONCE_LIST_LIMIT} more")
 
-    lines += ["", "## Lexicon check", "",
-              "Names in the pronouncer lexicon that occur in the run: words that sound as intended (see Sounds different) "
-              "out of words spoken.", ""]
+    lines += [
+        "",
+        "## Lexicon check",
+        "",
+        "Names in the pronouncer lexicon that occur in the run: words that sound as intended (see Sounds different) "
+        "out of words spoken.",
+        "",
+    ]
     rows = []
     for name, name_tokens in lexicon_tokens.items():
         seen = sum(total.get(token, 0) for token in name_tokens)
@@ -290,9 +344,21 @@ def cached_words(mp3: Path, cache: Path) -> list[tuple[str, float]] | None:
 
 
 def decode_audio(mp3: Path) -> np.ndarray:
-    """The mp3 as mono float32 samples at Whisper's 16 kHz; faster-whisper 1.2.1's own decoder does not run with av 19."""
-    command = [imageio_ffmpeg.get_ffmpeg_exe(), "-loglevel", "error", "-i", str(mp3),
-               "-f", "f32le", "-ac", "1", "-ar", str(WHISPER_RATE), "pipe:1"]
+    """The mp3 as mono float32 samples at Whisper's 16 kHz; faster-whisper 1.2.1's own decoder fails with av 19."""
+    command = [
+        imageio_ffmpeg.get_ffmpeg_exe(),
+        "-loglevel",
+        "error",
+        "-i",
+        str(mp3),
+        "-f",
+        "f32le",
+        "-ac",
+        "1",
+        "-ar",
+        str(WHISPER_RATE),
+        "pipe:1",
+    ]
     return np.frombuffer(subprocess.run(command, capture_output=True, check=True).stdout, dtype=np.float32)
 
 
@@ -304,13 +370,20 @@ def transcribe(model: Any, mp3: Path, cache: Path) -> list[tuple[str, float]]:
     spelling.
     """
     started = time.monotonic()
-    segments, _ = model.transcribe(decode_audio(mp3), language="en", beam_size=1, word_timestamps=True,
-                                   condition_on_previous_text=False, vad_filter=False)
+    segments, _ = model.transcribe(
+        decode_audio(mp3),
+        language="en",
+        beam_size=1,
+        word_timestamps=True,
+        condition_on_previous_text=False,
+        vad_filter=False,
+    )
     words = [(word.word, float(word.start)) for segment in segments for word in segment.words or []]
     status = mp3.stat()
     cache.parent.mkdir(parents=True, exist_ok=True)
-    cache.write_text(json.dumps({"mp3_size": status.st_size, "mp3_mtime_ns": status.st_mtime_ns, "words": words}),
-                     encoding="utf-8")
+    cache.write_text(
+        json.dumps({"mp3_size": status.st_size, "mp3_mtime_ns": status.st_mtime_ns, "words": words}), encoding="utf-8"
+    )
     seconds = int(time.monotonic() - started)
     print(f"  transcribed {mp3.name} in {seconds // 60}:{seconds % 60:02d}")
     return words
@@ -324,9 +397,13 @@ def newest_date() -> str:
 
 
 def main(argv: Sequence[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(description="Find words the speech engine says wrongly, by transcribing its audio.")
+    parser = argparse.ArgumentParser(
+        description="Find words the speech engine says wrongly, by transcribing its audio."
+    )
     parser.add_argument("date", nargs="?", help="edition date, YYYY-MM-DD; default the newest page")
-    parser.add_argument("--section", type=int, nargs="+", metavar="N", help="1-based sections to check; default all voiced")
+    parser.add_argument(
+        "--section", type=int, nargs="+", metavar="N", help="1-based sections to check; default all voiced"
+    )
     args = parser.parse_args(argv)
     date = args.date or newest_date()
     page = HTML_FOLDER / f"{date}-ai-outlook-briefing.html"
@@ -356,12 +433,19 @@ def main(argv: Sequence[str] | None = None) -> None:
         comparisons[segment.number] = compare(tokens(segment.text), heard_tokens(words), segment.number)
     lexicon = read_lexicon()
     lexicon_tokens = {name: tokens(name) for name in lexicon}
-    from weekly_ai_briefing.email_briefing.audio import load_kokoro  # imported late: it loads the speech engine's module
+    from weekly_ai_briefing.email_briefing.audio import (
+        load_kokoro,
+    )  # imported late: it loads the speech engine's module
+
     kokoro = load_kokoro()
     ipa_of = {" ".join(tokens(name)): entry.ipa.replace("g", "ɡ") for name, entry in lexicon.items()}
-    sounds = {(event.expected, event.heard): sound_match(event.expected, event.heard, ipa_of,
-                                                         lambda text: kokoro.tokenizer.phonemize(text, "en-us"))
-              for comparison in comparisons.values() for event in comparison.events}
+    sounds = {
+        (event.expected, event.heard): sound_match(
+            event.expected, event.heard, ipa_of, lambda text: kokoro.tokenizer.phonemize(text, "en-us")
+        )
+        for comparison in comparisons.values()
+        for event in comparison.events
+    }
     report = summarise({segment.number: segment.title for segment, _, _ in work}, comparisons, lexicon_tokens, sounds)
     (folder / REPORT_NAME).write_text(report, encoding="utf-8")
     print(report)

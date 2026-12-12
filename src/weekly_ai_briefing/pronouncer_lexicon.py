@@ -45,8 +45,10 @@ def read_lexicon(path: Path = PRONOUNCER_LEXICON) -> dict[str, Entry]:
 
 
 def write_lexicon(lexicon: dict[str, Entry], path: Path = PRONOUNCER_LEXICON) -> None:
-    rows = "".join(f"| {name} | {entry.ipa} | {entry.first_used} |\n"
-                   for name, entry in sorted(lexicon.items(), key=lambda item: item[0].casefold()))
+    rows = "".join(
+        f"| {name} | {entry.ipa} | {entry.first_used} |\n"
+        for name, entry in sorted(lexicon.items(), key=lambda item: item[0].casefold())
+    )
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(HEADER + rows, encoding="utf-8")
 
@@ -58,8 +60,11 @@ def edition_date(path: Path) -> str:
 
 def mismatches(markdown: str, lexicon: dict[str, Entry]) -> list[tuple[str, str, str]]:
     """Each (name, IPA in the edition, IPA in the lexicon) where the edition departs from the lexicon."""
-    return [(name, ipa, lexicon[name].ipa) for name, ipa in pronunciations(markdown).items()
-            if name in lexicon and lexicon[name].ipa != ipa]
+    return [
+        (name, ipa, lexicon[name].ipa)
+        for name, ipa in pronunciations(markdown).items()
+        if name in lexicon and lexicon[name].ipa != ipa
+    ]
 
 
 def update_lexicon(edition: Path, path: Path = PRONOUNCER_LEXICON) -> list[str]:

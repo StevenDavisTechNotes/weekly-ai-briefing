@@ -156,8 +156,13 @@ def test_single_research_sends_one_request(repo: Path, monkeypatch: pytest.Monke
     (repo / "state" / "README.md").write_text("# readme\n", encoding="utf-8")
     name = f"state/runs/{DATE}/fact_sheet.md"
     requests: list[str] = []
-    monkeypatch.setattr(g, "send", lambda client, system, messages, tools, **_: requests.append(messages[0]["content"])
-                        or f"=== BEGIN {name} ===\n# Fact sheet\n=== END {name} ===\n")
+    monkeypatch.setattr(
+        g,
+        "send",
+        lambda client, system, messages, tools, **_: (
+            requests.append(messages[0]["content"]) or f"=== BEGIN {name} ===\n# Fact sheet\n=== END {name} ===\n"
+        ),
+    )
     g.run_phase(client=None, letter="A", date=DATE, parallel_research=False)  # ty: ignore[invalid-argument-type]
     assert len(requests) == 1 and "You are the lead" not in requests[0]
     assert g.parse_args(["A", "--single-research"]).single_research
@@ -167,12 +172,17 @@ def test_phase_c_saves_its_starting_point_and_reruns_from_it(repo: Path, monkeyp
     (repo / "state" / "README.md").write_text("# readme\n", encoding="utf-8")
     model, table = repo / "state" / "current_model.md", repo / "state" / "state_table.md"
     model.write_text("# Model before\n", encoding="utf-8")
-    outputs = [f"state/runs/{DATE}/change_log.md", "state/current_model.md", "state/state_table.md",
-               "state/background.md"]
+    outputs = [
+        f"state/runs/{DATE}/change_log.md",
+        "state/current_model.md",
+        "state/state_table.md",
+        "state/background.md",
+    ]
     reply = "".join(f"=== BEGIN {name} ===\n# Revised {name}\n=== END {name} ===\n" for name in outputs)
     requests: list[str] = []
-    monkeypatch.setattr(g, "send", lambda client, system, messages, tools, **_: requests.append(
-        messages[0]["content"]) or reply)
+    monkeypatch.setattr(
+        g, "send", lambda client, system, messages, tools, **_: requests.append(messages[0]["content"]) or reply
+    )
 
     g.run_phase(client=None, letter="C", date=DATE)  # ty: ignore[invalid-argument-type]
     assert model.read_text(encoding="utf-8") == "# Revised state/current_model.md\n"
@@ -190,10 +200,16 @@ def test_phase_b_request_carries_the_whole_sheet_counts(repo: Path, monkeypatch:
     (repo / "state" / "README.md").write_text("# readme\n", encoding="utf-8")
     (repo / "state" / "runs" / DATE / "fact_sheet.md").write_text(
         "### F-01 [Quantum] One\n\n- Source type: primary\n\n### F-02 [Quantum] Two\n\n- Source type: wire\n",
-        encoding="utf-8")
+        encoding="utf-8",
+    )
     name = f"state/runs/{DATE}/verification.md"
     requests: list[str] = []
-    monkeypatch.setattr(g, "send", lambda client, system, messages, tools, **_: requests.append(messages[0]["content"])
-                        or f"=== BEGIN {name} ===\n# Verification\n=== END {name} ===\n")
+    monkeypatch.setattr(
+        g,
+        "send",
+        lambda client, system, messages, tools, **_: (
+            requests.append(messages[0]["content"]) or f"=== BEGIN {name} ===\n# Verification\n=== END {name} ===\n"
+        ),
+    )
     g.run_phase(client=None, letter="B", date=DATE)  # ty: ignore[invalid-argument-type]
     assert "- Source types: primary 1, wire or trade 1." in requests[0]

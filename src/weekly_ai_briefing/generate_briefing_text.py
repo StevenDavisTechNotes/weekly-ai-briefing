@@ -18,8 +18,8 @@ import shutil
 import threading
 import time
 from collections import Counter
-from concurrent.futures import ThreadPoolExecutor
 from collections.abc import Callable, Sequence
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -104,7 +104,8 @@ def model_update_baseline(date: str, path: Path) -> Path:
 def previous_edition(date: str) -> Path | None:
     """The latest edition in editions/markdown_format/ dated before `date`, if any."""
     earlier = sorted(
-        path for path in MARKDOWN_FOLDER.glob("*.md")
+        path
+        for path in MARKDOWN_FOLDER.glob("*.md")
         if (match := re.fullmatch(BRIEFING_PATTERN, path.name)) and match[1] < date
     )
     return earlier[-1] if earlier else None
@@ -218,8 +219,9 @@ def build_request(phase: Phase, date: str, extra_blocks: Sequence[tuple[str, str
     """The user message for one phase: the date, the output protocol, and every input file inline."""
     check_inputs(phase, date)
     outputs = "\n".join(f"- {relative(path)}" for path in phase.outputs(date))
-    blocks = [(relative(path), phase.read_from(date, path).read_text(encoding="utf-8"))
-              for path in phase.present_inputs(date)]
+    blocks = [
+        (relative(path), phase.read_from(date, path).read_text(encoding="utf-8")) for path in phase.present_inputs(date)
+    ]
     blocks += [*phase.excerpts(date), *extra_blocks]
     return (
         f"Today's date is {date}, so <date> in the prompt is {date}.\n\n{preface}"
@@ -252,7 +254,7 @@ def build_worker_request(date: str, number: int) -> str:
 
 
 LEAD_PREFACE = (
-    'You are the lead, as the prompt\'s section "Splitting the work by dimension" describes. The seven workers\' '
+    "You are the lead, as the prompt's section \"Splitting the work by dimension\" describes. The seven workers' "
     "drafts are included below with the input files, each labelled with its dimension. Work through the lead's four "
     "steps in order: merge, coverage check (a line for every development in the other models' briefings), linked "
     "chains (one search for each chain's missing link), change types. Return the complete fact sheet, with its "
@@ -309,8 +311,10 @@ def normalize_edition(text: str) -> str:
 def report_edition_problems(text: str) -> None:
     """Prints what the mechanical rule checks found; the edition is saved either way, to be fixed by hand."""
     problems = check_edition(text)
-    problems += [f"{name} is written {used!r} but the pronouncer lexicon has {listed!r}"
-                 for name, used, listed in mismatches(text, read_lexicon())]
+    problems += [
+        f"{name} is written {used!r} but the pronouncer lexicon has {listed!r}"
+        for name, used, listed in mismatches(text, read_lexicon())
+    ]
     if not problems:
         print("  edition passed the rule checks")
         return
@@ -335,10 +339,10 @@ def is_transient(error: Exception) -> bool:
 
 
 def stream_message(
-        client: Anthropic,
-        system_prompt: str,
-        messages: list[MessageParam],
-        tools: list[ToolUnionParam],
+    client: Anthropic,
+    system_prompt: str,
+    messages: list[MessageParam],
+    tools: list[ToolUnionParam],
 ) -> Message:
     """Streams one request, retrying transient failures with backoff."""
     for attempt in range(STREAM_RETRIES + 1):
@@ -359,7 +363,7 @@ def stream_message(
         except (APIConnectionError, APIStatusError, httpx2.TransportError) as error:
             if not is_transient(error) or attempt == STREAM_RETRIES:
                 raise
-            delay = STREAM_RETRY_BASE_SECONDS * 2 ** attempt
+            delay = STREAM_RETRY_BASE_SECONDS * 2**attempt
             print(f"Transient API error ({error}); retrying in {delay}s...")
             time.sleep(delay)
     raise AssertionError("unreachable")
@@ -367,19 +371,21 @@ def stream_message(
 
 def count_usage(response: Message) -> None:
     usage = response.usage
-    tokens = sum(getattr(usage, name, 0) or 0 for name in (
-        "input_tokens", "output_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"))
+    tokens = sum(
+        getattr(usage, name, 0) or 0
+        for name in ("input_tokens", "output_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")
+    )
     with USAGE_LOCK:
         USAGE["tokens"] += tokens
         USAGE["requests"] += 1
 
 
 def send(
-        client: Anthropic,
-        system_prompt: str,
-        messages: list[MessageParam],
-        tools: list[ToolUnionParam],
-        cache_date: str | None = None,
+    client: Anthropic,
+    system_prompt: str,
+    messages: list[MessageParam],
+    tools: list[ToolUnionParam],
+    cache_date: str | None = None,
 ) -> str:
     """Sends the conversation and returns the assistant's complete text reply.
 
@@ -396,11 +402,7 @@ def send(
         if cache_date is not None:
             save_fetch_results(cache_date, response.content)
 
-        text = "".join(
-            b.text
-            for b in response.content
-            if b.type == "text"
-        )
+        text = "".join(b.text for b in response.content if b.type == "text")
 
         if response.stop_reason == "end_turn":
             text_parts.append(text)
@@ -414,27 +416,27 @@ def send(
         elif response.stop_reason == "max_tokens":
             text_parts.append(text)
             messages.append({"role": "assistant", "content": text})
-            messages.append({
-                "role": "user",
-                "content": "Continue exactly where you left off. "
-                           "Do not repeat anything already written.",
-            })
+            messages.append(
+                {
+                    "role": "user",
+                    "content": "Continue exactly where you left off. Do not repeat anything already written.",
+                }
+            )
         else:
             raise RuntimeError(
                 f"Unexpected stop_reason {response.stop_reason!r}; "
                 f"partial output: {''.join(text_parts + [text])[-500:]!r}"
             )
 
-    raise RuntimeError(
-        f"Response still incomplete after {MAX_CONTINUATIONS} continuations")
+    raise RuntimeError(f"Response still incomplete after {MAX_CONTINUATIONS} continuations")
 
 
 def run_phase(
-        *,
-        client: Anthropic,
-        letter: str,
-        date: str,
-        parallel_research: bool = True,
+    *,
+    client: Anthropic,
+    letter: str,
+    date: str,
+    parallel_research: bool = True,
 ) -> None:
     phase = PHASES[letter]
     print(f"Phase {letter} ({phase.name})...")
@@ -443,8 +445,11 @@ def run_phase(
         check_inputs(phase, date)
         request = build_request(phase, date, research_drafts(client, date), LEAD_PREFACE)
     else:
-        extra = [("whole-sheet counts, computed by script from the fact sheet", sheet_counts(date))] \
-            if letter == "B" else []
+        extra = (
+            [("whole-sheet counts, computed by script from the fact sheet", sheet_counts(date))]
+            if letter == "B"
+            else []
+        )
         request = build_request(phase, date, extra)
     reply = send(
         client,
@@ -464,7 +469,9 @@ def run_phase(
         raise SystemExit(f"Phase {letter}: {error}. The full reply is saved in {raw}") from error
 
     used = USAGE - before
-    record_usage(date, letter, (time.monotonic() - started) / 60, used["tokens"], used["requests"], model=f"{MODEL}:{EFFORT}")
+    record_usage(
+        date, letter, (time.monotonic() - started) / 60, used["tokens"], used["requests"], model=f"{MODEL}:{EFFORT}"
+    )
     for name, text in files.items():
         path = expected[name]
         if path == edition_path(date):

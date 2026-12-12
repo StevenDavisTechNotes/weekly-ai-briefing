@@ -49,7 +49,11 @@ def run_env(tmp_path, monkeypatch):
     monkeypatch.setattr(cli, "MARKDOWN_FOLDER", history)
     monkeypatch.setattr(cli, "MP3_FOLDER", tmp_path / "staged")
     generated, emails = [], []
-    monkeypatch.setattr(cli, "generate_mp3", lambda md, path, pronounced, checker: generated.append(f"{path.parent.name}/{path.name}") or [])
+    monkeypatch.setattr(
+        cli,
+        "generate_mp3",
+        lambda md, path, pronounced, checker: generated.append(f"{path.parent.name}/{path.name}") or [],
+    )
     monkeypatch.setattr(cli, "send_email", lambda **kw: emails.append(kw))
     monkeypatch.setattr(cli, "page_is_live", lambda url: True)
     return generated, emails

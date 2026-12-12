@@ -42,11 +42,7 @@ def edition_page_url(briefing_stem: str) -> str:
 
 def list_briefings(folder: Path) -> list[tuple[str, Path]]:
     """Returns (date string, path) of every YYYY-MM-DD-ai-outlook-briefing.md, newest first."""
-    found = [
-        (match.group(1), path)
-        for path in folder.iterdir()
-        if (match := BRIEFING_FILENAME.fullmatch(path.name))
-    ]
+    found = [(match.group(1), path) for path in folder.iterdir() if (match := BRIEFING_FILENAME.fullmatch(path.name))]
     return sorted(found, reverse=True)  # ISO dates sort lexicographically
 
 

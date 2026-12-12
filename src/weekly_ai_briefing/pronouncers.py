@@ -42,7 +42,9 @@ def usable_pronunciations(pronounced: dict[str, str], vocabulary: Container[str]
         ipa = ipa.replace("g", "ɡ")
         unknown = sorted({symbol for symbol in ipa if symbol not in vocabulary})
         if unknown:
-            print(f"  warning: pronouncer for {name!r} has unknown symbols {''.join(unknown)!r}; using the engine's guess")
+            print(
+                f"  warning: pronouncer for {name!r} has unknown symbols {''.join(unknown)!r}; using the engine's guess"
+            )
         else:
             usable[name] = ipa
     return usable
@@ -73,7 +75,7 @@ def to_phonemes(text: str, pronounced: dict[str, str], phonemize: Callable[[str]
     pieces: list[str] = []
     start = 0
     for match in mention.finditer(text):
-        pieces.append(guess(text[start: match.start()]))
+        pieces.append(guess(text[start : match.start()]))
         ipa = pronounced[match.group(1)]
         pieces.append(possessive(ipa) if match.group(2) else ipa)
         start = match.end()

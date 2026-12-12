@@ -13,6 +13,7 @@ import shutil
 import subprocess
 from typing import NamedTuple
 
+from weekly_ai_briefing.bottom_matter import split_bottom_matter
 from weekly_ai_briefing.config import GITHUB_REPO, HTML_FOLDER, MARKDOWN_FOLDER, MP3_FOLDER, POST_TITLE, SITE_INDEX
 from weekly_ai_briefing.convert_for_blogger import markdown_to_html, strip_heading
 from weekly_ai_briefing.email_briefing.briefing import (
@@ -23,7 +24,6 @@ from weekly_ai_briefing.email_briefing.briefing import (
     mp3_filename,
     split_sections,
 )
-from weekly_ai_briefing.bottom_matter import split_bottom_matter
 from weekly_ai_briefing.html_rendering import render_template
 
 
@@ -128,8 +128,16 @@ def upload_release(date: str, existing_tags: set[str]) -> str:
         gh("release", "upload", tag, *mp3_paths, "--clobber", "--repo", GITHUB_REPO)
     else:
         gh(
-            "release", "create", tag, *mp3_paths, "--repo", GITHUB_REPO,
-            "--title", page_title(date), "--notes", f"Audio for the {date} briefing.",
+            "release",
+            "create",
+            tag,
+            *mp3_paths,
+            "--repo",
+            GITHUB_REPO,
+            "--title",
+            page_title(date),
+            "--notes",
+            f"Audio for the {date} briefing.",
         )
     return tag
 
@@ -138,7 +146,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Upload an edition's audio to a GitHub release and rebuild the site.")
     parser.add_argument("--date", metavar="YYYY-MM-DD", default=None, help="edition to upload (default: the latest)")
     parser.add_argument(
-        "--upload", action=argparse.BooleanOptionalAction, default=True,
+        "--upload",
+        action=argparse.BooleanOptionalAction,
+        default=True,
         help="upload the edition's mp3 files to its release; --no-upload only rebuilds the site",
     )
     return parser.parse_args(argv)

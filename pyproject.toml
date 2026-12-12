@@ -27,6 +27,7 @@ weekly-ai-briefing = "weekly_ai_briefing.main:main"
 dev = [
     "pre-commit>=4.0",
     "pytest>=8.0",
+    "ruff>=0.8",
     "ty>=0.0.91",
 ]
 
@@ -37,8 +38,8 @@ testpaths = ["tests"]
 requires = ["uv_build>=0.12.13,<0.13.0"]
 build-backend = "uv_build"
 
-[tool.isort]
-multi_line_output = 5
-include_trailing_comma = true
-force_grid_wrap = 0
-line_length = 120
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]

@@ -72,7 +72,7 @@ def split_metadata(markdown: str) -> tuple[str | None, str]:
     opening = next((i for i in range(len(lines) - 2, -1, -1) if lines[i].strip() == DELIMITER), None)
     if opening is None:
         return None, markdown
-    return "\n".join(lines[opening + 1:-1]), "\n".join(lines[:opening]) + "\n"
+    return "\n".join(lines[opening + 1 : -1]), "\n".join(lines[:opening]) + "\n"
 
 
 def check_parts(found: list[str]) -> list[str]:
@@ -99,8 +99,10 @@ def check_footnotes(body: str) -> list[str]:
     definitions = FOOTNOTE_DEF.findall(body)
     text = FOOTNOTE_DEF.sub("", body)
     first_use = list(dict.fromkeys(FOOTNOTE_REF.findall(text)))
-    problems = [f"footnote [^{n}] is defined more than once" for n in sorted({d for d in definitions
-                                                                              if definitions.count(d) > 1}, key=int)]
+    problems = [
+        f"footnote [^{n}] is defined more than once"
+        for n in sorted({d for d in definitions if definitions.count(d) > 1}, key=int)
+    ]
     problems += [f"footnote [^{n}] is used but not defined" for n in first_use if n not in definitions]
     problems += [f"footnote [^{n}] is defined but not used" for n in dict.fromkeys(definitions) if n not in first_use]
     expected = [str(n) for n in range(1, len(first_use) + 1)]
@@ -131,8 +133,7 @@ def check_metadata(metadata: str | None) -> list[str]:
 def spoken_text(text: str) -> str:
     """Text as heard: no tables, headings or footnote definitions, pronouncers reduced to the bare name."""
     kept = [
-        line for line in text.splitlines()
-        if not line.lstrip().startswith(("|", "#")) and not FOOTNOTE_DEF.match(line)
+        line for line in text.splitlines() if not line.lstrip().startswith(("|", "#")) and not FOOTNOTE_DEF.match(line)
     ]
     return drop_pronouncers("\n".join(kept))
 
@@ -215,8 +216,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     for path in paths:
         markdown = path.read_text(encoding="utf-8")
         problems = check_edition(markdown)
-        problems += [f"{name} is written {used!r} but the pronouncer lexicon has {listed!r}"
-                     for name, used, listed in mismatches(markdown, read_lexicon())]
+        problems += [
+            f"{name} is written {used!r} but the pronouncer lexicon has {listed!r}"
+            for name, used, listed in mismatches(markdown, read_lexicon())
+        ]
         words = spoken_words(markdown)
         print(f"{path}: {'passed' if not problems else f'{len(problems)} problem(s)'}, about {words:,} spoken words")
         for problem in problems:

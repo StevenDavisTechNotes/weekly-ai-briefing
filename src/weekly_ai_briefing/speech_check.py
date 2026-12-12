@@ -32,44 +32,44 @@ RETAKES = 3
 CHECK_GAP_SECONDS = 0.4  # silence between sentences in a transcribed batch
 NUMBER_WORDS = frozenset(
     [
-"billion",
-"dollar",
-"dollars",
-"eight",
-"eighteen",
-"eighty",
-"eleven",
-"fifteen",
-"fifty",
-"five",
-"forty",
-"four",
-"fourteen",
-"hundred",
-"million",
-"nine",
-"nineteen",
-"ninety",
-"one",
-"percent",
-"point",
-"seven",
-"seventeen",
-"seventy",
-"six",
-"sixteen",
-"sixty",
-"ten",
-"thirteen",
-"thirty",
-"thousand",
-"three",
-"trillion",
-"twelve",
-"twenty",
-"two",
-"zero", 
-]
+        "billion",
+        "dollar",
+        "dollars",
+        "eight",
+        "eighteen",
+        "eighty",
+        "eleven",
+        "fifteen",
+        "fifty",
+        "five",
+        "forty",
+        "four",
+        "fourteen",
+        "hundred",
+        "million",
+        "nine",
+        "nineteen",
+        "ninety",
+        "one",
+        "percent",
+        "point",
+        "seven",
+        "seventeen",
+        "seventy",
+        "six",
+        "sixteen",
+        "sixty",
+        "ten",
+        "thirteen",
+        "thirty",
+        "thousand",
+        "three",
+        "trillion",
+        "twelve",
+        "twenty",
+        "two",
+        "zero",
+    ]
 )
 
 
@@ -124,14 +124,33 @@ def aligned_mismatches(
 
 def load_model() -> Any:
     from faster_whisper import WhisperModel  # imported late: it is slow to load and only a transcription needs it
+
     print(f"Loading {MODEL_NAME}...")
     return WhisperModel(MODEL_NAME, device="cpu", compute_type="int8", local_files_only=True)
 
 
 def whisper_samples(samples: np.ndarray, rate: int) -> np.ndarray:
     """Mono float32 samples at Whisper's rate; faster-whisper 1.2.1's own decoder does not run with av 19."""
-    command = [imageio_ffmpeg.get_ffmpeg_exe(), "-loglevel", "error", "-f", "f32le", "-ar", str(rate), "-ac", "1",
-               "-i", "pipe:0", "-f", "f32le", "-ac", "1", "-ar", str(WHISPER_RATE), "pipe:1"]
+    command = [
+        imageio_ffmpeg.get_ffmpeg_exe(),
+        "-loglevel",
+        "error",
+        "-f",
+        "f32le",
+        "-ar",
+        str(rate),
+        "-ac",
+        "1",
+        "-i",
+        "pipe:0",
+        "-f",
+        "f32le",
+        "-ac",
+        "1",
+        "-ar",
+        str(WHISPER_RATE),
+        "pipe:1",
+    ]
     output = subprocess.run(command, input=samples.astype("<f4").tobytes(), capture_output=True, check=True).stdout
     return np.frombuffer(output, dtype=np.float32)
 
@@ -146,8 +165,14 @@ class SpeechChecker:
     def transcribe(self, samples: np.ndarray) -> list[tuple[str, float]]:
         """Every word Whisper hears, with its start second; no prompt, so the spelling is not suggested to it."""
         self.model = self.model or load_model()
-        segments, _ = self.model.transcribe(samples, language="en", beam_size=1, word_timestamps=True,
-                                            condition_on_previous_text=False, vad_filter=False)
+        segments, _ = self.model.transcribe(
+            samples,
+            language="en",
+            beam_size=1,
+            word_timestamps=True,
+            condition_on_previous_text=False,
+            vad_filter=False,
+        )
         return [(word.word, float(word.start)) for segment in segments for word in segment.words or []]
 
     def check(self, texts: list[str], takes: list[np.ndarray], rate: int, ipa_of: dict[str, str]) -> list[list[Flag]]:

@@ -10,8 +10,8 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from weekly_ai_briefing.config import MARKDOWN_FOLDER, MP3_FOLDER
 from weekly_ai_briefing.bottom_matter import split_bottom_matter
+from weekly_ai_briefing.config import MARKDOWN_FOLDER, MP3_FOLDER
 from weekly_ai_briefing.html_rendering import render_template
 from weekly_ai_briefing.pronouncers import pronunciations
 from weekly_ai_briefing.speech_check import SpeechChecker
@@ -34,21 +34,28 @@ SPEECH_CHECK_REPORT = "speech_check.md"
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Voice the latest weekly briefing and/or email the link to its page.")
     parser.add_argument(
-        "--voice", action="store_true",
+        "--voice",
+        action="store_true",
         help="write one mp3 per section to editions/mp3_format/ai-outlook-briefing-<date>/",
     )
     parser.add_argument(
-        "--section", type=int, nargs="+", metavar="N", default=None,
+        "--section",
+        type=int,
+        nargs="+",
+        metavar="N",
+        default=None,
         help="with --voice: 1-based section numbers to voice (default: all sections)",
     )
     parser.add_argument(
-        "--email", action="store_true",
+        "--email",
+        action="store_true",
         help="email the link to the latest briefing's published page",
     )
     parser.add_argument(
-        "--no-check", action="store_true",
+        "--no-check",
+        action="store_true",
         help="with --voice: skip the speech check (transcribing each sentence and voicing flagged ones again), "
-             "which needs faster-whisper and the local large-v3 model",
+        "which needs faster-whisper and the local large-v3 model",
     )
     args = parser.parse_args(argv)
     if args.no_check and not args.voice:
@@ -81,7 +88,10 @@ def email_body(date: str, page_url: str, sections: list[Section]) -> str:
         page_url,
         "",
         "Sections:",
-        *(f"{number}. {section.title}: {page_url}#section-{number}" for number, section in enumerate(sections, start=1)),
+        *(
+            f"{number}. {section.title}: {page_url}#section-{number}"
+            for number, section in enumerate(sections, start=1)
+        ),
     ]
     return "\n".join(lines) + "\n"
 
@@ -104,11 +114,17 @@ def page_is_live(url: str) -> bool:
 
 def write_speech_check_report(path: Path, flags: dict[int, list[SpokenFlag]]) -> None:
     """Lists the words that still sounded different from the text after the retakes; none are acted on."""
-    lines = ["# Speech check", "",
-             "Words that still sounded different from the text on the best take of their sentence. Most of these "
-             "are the transcriber's spelling, not the voice: in a listening test, 4 of 29 such flags were real.", ""]
+    lines = [
+        "# Speech check",
+        "",
+        "Words that still sounded different from the text on the best take of their sentence. Most of these "
+        "are the transcriber's spelling, not the voice: in a listening test, 4 of 29 such flags were real.",
+        "",
+    ]
     for number, found in sorted(flags.items()):
-        lines += [f"- Section {number}: {flag.expected} -> {flag.heard} ({flag.sound:.2f}): {flag.sentence}" for flag in found]
+        lines += [
+            f"- Section {number}: {flag.expected} -> {flag.heard} ({flag.sound:.2f}): {flag.sentence}" for flag in found
+        ]
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -126,7 +142,9 @@ def voice_sections(
         if is_text_only(section):
             print("  Text-only section; nothing to generate")
             continue
-        flags[number] = generate_mp3(section.markdown, edition_folder / mp3_filename(briefing_stem, number), pronounced, checker)
+        flags[number] = generate_mp3(
+            section.markdown, edition_folder / mp3_filename(briefing_stem, number), pronounced, checker
+        )
     if checker is not None:
         report = edition_folder / SPEECH_CHECK_REPORT
         write_speech_check_report(report, flags)

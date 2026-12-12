@@ -45,7 +45,9 @@ def test_split_sentences_joins_short_pieces_to_a_neighbour():
     assert split_sentences("Dr. Smith spoke at length about it today.") == [
         ("Dr. Smith spoke at length about it today.", True)
     ]
-    assert split_sentences("The committee met again on Tuesday. Ok.") == [("The committee met again on Tuesday. Ok.", True)]
+    assert split_sentences("The committee met again on Tuesday. Ok.") == [
+        ("The committee met again on Tuesday. Ok.", True)
+    ]
 
 
 def test_split_sentences_empty_text():

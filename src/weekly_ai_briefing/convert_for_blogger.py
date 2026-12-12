@@ -216,7 +216,10 @@ def main() -> None:
     try:
         parser = argparse.ArgumentParser(description="Convert a briefing .md file to a Blogger import .xml file.")
         parser.add_argument(
-            "source", type=Path, nargs="?", default=None,
+            "source",
+            type=Path,
+            nargs="?",
+            default=None,
             help="path to a .md file in editions/markdown_format (default: the latest briefing)",
         )
         args = parser.parse_args()

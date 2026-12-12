@@ -41,19 +41,19 @@ this CPU setup; see [documents/model_selection.md](documents/model_selection.md)
 
 ## Checking code quality
 
-Run from the repository root. `pytest` and `ty` are in the `dev` dependency group; flake8 and isort are configured
-(`setup.cfg`, `pyproject.toml`) but not locked, so run them through `uvx`.
+Run from the repository root. `pytest`, `ty`, `ruff` and `pre-commit` are in the `dev` dependency group. `ruff` is
+configured in `pyproject.toml` (line length 120; rules E, F, I).
 
 ```sh
 uv run pytest                      # tests (testpaths = tests)
 uv run ty check                    # type check
-uvx flake8 src tests scripts       # lint: max line length 120, max complexity 10
-uvx isort --check-only src tests scripts   # import order (drop --check-only to fix)
+uv run ruff format --check .       # formatting (drop --check to fix)
+uv run ruff check .                # lint and import order (add --fix to fix)
 ```
 
-Git runs `ty` and `pytest` before each commit through [pre-commit](https://pre-commit.com/) (`.pre-commit-config.yaml`).
+Git runs `ruff format --check`, `ruff check`, `ty` and `pytest` before each commit through [pre-commit](https://pre-commit.com/) (`.pre-commit-config.yaml`).
 After cloning, enable it once with `uv run pre-commit install`; run all hooks by hand with
-`uv run pre-commit run --all-files`. flake8 and isort are not hooked yet because the repository does not pass them.
+`uv run pre-commit run --all-files`.
 
 `cspell.json` holds the spelling dictionary for the briefing text and code; check with
 `npx cspell "**/*.md" "src/**/*.py"` and add legitimate new names to its `words` list.

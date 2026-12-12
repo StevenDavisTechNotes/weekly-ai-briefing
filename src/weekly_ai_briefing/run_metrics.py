@@ -8,7 +8,8 @@ agent harness.
 
 usage:
     uv run python -m weekly_ai_briefing.run_metrics 2026-11-28                            # write metrics.md
-    uv run python -m weekly_ai_briefing.run_metrics 2026-11-28 --phase A --minutes 108 --tokens 396139 --model <model-id:effort>
+    uv run python -m weekly_ai_briefing.run_metrics 2026-11-28 \
+        --phase A --minutes 108 --tokens 396139 --model <model-id:effort>
     uv run python -m weekly_ai_briefing.run_metrics --history                             # one line per run
 """
 
@@ -72,8 +73,14 @@ def load_usage(date: str) -> dict[str, PhaseUsage]:
     return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
 
 
-def record_usage(date: str, phase: str, minutes: float | None = None, tokens: int | None = None,
-                 requests: int | None = None, model: str | None = None) -> None:
+def record_usage(
+    date: str,
+    phase: str,
+    minutes: float | None = None,
+    tokens: int | None = None,
+    requests: int | None = None,
+    model: str | None = None,
+) -> None:
     """Adds one phase's minutes, tokens and requests to the run's usage file, adding to any earlier figures.
 
     `model` is the exact model ID with its effort suffix (such as anthropic/claude-haiku-5-5:high) of the model that did
@@ -132,8 +139,7 @@ def dimension_of(tag: str) -> str:
 def metrics(date: str) -> dict[str, Any]:
     run = runs_folder() / date
     fact_sheet = (run / "fact_sheet.md").read_text(encoding="utf-8") if (run / "fact_sheet.md").is_file() else ""
-    verification = (run / "verification.md").read_text(encoding="utf-8") if (run / "verification.md").is_file() \
-        else ""
+    verification = (run / "verification.md").read_text(encoding="utf-8") if (run / "verification.md").is_file() else ""
     edition = MARKDOWN_FOLDER / f"{date}-ai-outlook-briefing.md"
     tags = [match["tag"] or "untagged" for match in FACT.finditer(fact_sheet)]
     reads = field_values(fact_sheet, "Read")
@@ -183,13 +189,16 @@ def format_metrics(date: str, m: dict[str, Any]) -> str:
         f"- By dimension: {counts(m['dimensions'], DIMENSION_TAGS)}.",
         f"- Verdicts: {counts(m['verdicts'], VERDICTS)}.",
         *count_lines(m),
-        f"- Spoken words in the edition: {m['spoken_words']:,}." if m["spoken_words"] is not None
+        f"- Spoken words in the edition: {m['spoken_words']:,}."
+        if m["spoken_words"] is not None
         else "- Spoken words in the edition: not written yet.",
     ]
     if m["usage"]:
         lines += ["", "| Phase | Minutes | Tokens | Requests | Model |", "|---|---|---|---|---|"]
         for phase, entry in sorted(m["usage"].items()):
-            cells = [f"{entry[key]:,.0f}" if entry.get(key) is not None else "" for key in ("minutes", "tokens", "requests")]
+            cells = [
+                f"{entry[key]:,.0f}" if entry.get(key) is not None else "" for key in ("minutes", "tokens", "requests")
+            ]
             lines.append(f"| {phase} | {' | '.join(cells)} | {entry.get('model', '')} |")
     return "\n".join(lines) + "\n"
 
@@ -203,8 +212,10 @@ def write_metrics(date: str) -> Path:
 
 def history() -> str:
     """One line per run with a fact sheet, oldest first."""
-    rows = ["| Edition | Facts | Confirmed | Corrected | Unconfirmed | Dropped | Words | Minutes |",
-            "|---|---|---|---|---|---|---|---|"]
+    rows = [
+        "| Edition | Facts | Confirmed | Corrected | Unconfirmed | Dropped | Words | Minutes |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
     for run in sorted(path for path in runs_folder().iterdir() if (path / "fact_sheet.md").is_file()):
         m = metrics(run.name)
         minutes = sum(entry.get("minutes", 0) for entry in m["usage"].values())
@@ -220,7 +231,10 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument("--phase", choices=list("ABCD"), help="record usage for this phase instead")
     parser.add_argument("--minutes", type=float)
     parser.add_argument("--tokens", type=int)
-    parser.add_argument("--model", help="exact model ID with effort suffix, as the harness reports it, such as anthropic/claude-haiku-5-5:high")
+    parser.add_argument(
+        "--model",
+        help="exact model ID with effort suffix, as the harness reports it, such as anthropic/claude-haiku-5-5:high",
+    )
     parser.add_argument("--history", action="store_true", help="print one line per run")
     args = parser.parse_args(argv)
     if args.history:

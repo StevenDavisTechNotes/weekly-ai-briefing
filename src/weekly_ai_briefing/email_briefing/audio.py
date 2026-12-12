@@ -74,8 +74,9 @@ def synthesize(
     for take, (_, ends_paragraph) in zip(takes, units):
         pause = PARAGRAPH_PAUSE_SECONDS if ends_paragraph else SENTENCE_PAUSE_SECONDS
         parts += [take, np.zeros(int(rate * pause), dtype=np.float32)]
-    left = [SpokenFlag(text, flag.expected, flag.heard, flag.sound)
-            for text, found in zip(texts, flags) for flag in found]
+    left = [
+        SpokenFlag(text, flag.expected, flag.heard, flag.sound) for text, found in zip(texts, flags) for flag in found
+    ]
     return np.concatenate(parts), rate, left
 
 
@@ -84,11 +85,20 @@ def encode_mp3(samples: np.ndarray, rate: int, mp3_path: Path) -> None:
     pcm = (np.clip(samples, -1.0, 1.0) * 32767).astype("<i2").tobytes()  # cSpell: ignore tobytes
     subprocess.run(
         [
-            imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-loglevel", "error",
-            "-f", "s16le", "-ar", str(rate),
-            "-ac", "1", "-i", "pipe:0",
+            imageio_ffmpeg.get_ffmpeg_exe(),
+            "-y",
+            "-loglevel",
+            "error",
+            "-f",
+            "s16le",
+            "-ar",
+            str(rate),
+            "-ac",
+            "1",
+            "-i",
+            "pipe:0",
             "-codec:a",
-            "libmp3lame",   # cSpell: ignore libmp
+            "libmp3lame",  # cSpell: ignore libmp
             "-b:a",
             f"{MP3_BITRATE_KBPS}k",
             str(mp3_path),

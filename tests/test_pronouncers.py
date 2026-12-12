@@ -6,6 +6,7 @@ from weekly_ai_briefing.pronouncers import (
     to_phonemes,
     usable_pronunciations,
 )
+
 # cSpell: disable
 
 TEXT = "Shares of {Rigetti|ɹɪdʒˈɛti} rose, and {Ilya Sutskever|/ˈɪljə sʊtskˈɛvɚ/} spoke."

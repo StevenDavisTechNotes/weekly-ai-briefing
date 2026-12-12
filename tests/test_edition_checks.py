@@ -14,11 +14,16 @@ SIGNALS = "One sentence.\n\n" + "\n".join(
 )
 
 
-def edition(orientation: str = SIGNALS, notes: str = "[^1]: [Source](https://example.com)",
-            metadata: str = METADATA, extra: str = "") -> str:
+def edition(
+    orientation: str = SIGNALS,
+    notes: str = "[^1]: [Source](https://example.com)",
+    metadata: str = METADATA,
+    extra: str = "",
+) -> str:
     sections = [f"## {REQUIRED_PARTS[0]}\n\n{orientation}\n"]
-    sections += [f"## {title}\n\nNothing moved.{extra if title == 'AI Technology' else ''}\n"
-                 for title in REQUIRED_PARTS[1:-1]]
+    sections += [
+        f"## {title}\n\nNothing moved.{extra if title == 'AI Technology' else ''}\n" for title in REQUIRED_PARTS[1:-1]
+    ]
     sections.append(f"## {REQUIRED_PARTS[-1]}\n\n{notes}\n")
     return "\n".join(sections) + "\n" + metadata
 

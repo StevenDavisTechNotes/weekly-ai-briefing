@@ -62,8 +62,7 @@ def prune(keep: int = SOURCE_CACHE_KEEP) -> list[Path]:
     """Deletes every date folder but the newest `keep`; anything else in the cache folder is left alone."""
     if not SOURCE_CACHE_FOLDER.is_dir():
         return []
-    dated = sorted(path for path in SOURCE_CACHE_FOLDER.iterdir()
-                   if path.is_dir() and DATE_FOLDER.fullmatch(path.name))
+    dated = sorted(path for path in SOURCE_CACHE_FOLDER.iterdir() if path.is_dir() and DATE_FOLDER.fullmatch(path.name))
     doomed = dated[:-keep] if keep > 0 else dated
     for path in doomed:
         shutil.rmtree(path)
@@ -109,14 +108,18 @@ def check(date: str, fact_sheet: Path | None = None) -> list[str]:
             by_url.setdefault(normalized_url(first[5:]), []).append(path.name)
         else:
             problems.append(f'{path.name}: first line must be "URL: <url>"')
-    problems += [f"{', '.join(names)}: same URL; keep one file per source" for names in by_url.values() if len(names) > 1]
+    problems += [
+        f"{', '.join(names)}: same URL; keep one file per source" for names in by_url.values() if len(names) > 1
+    ]
     return problems
 
 
 def main(argv: Sequence[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Manage the short-lived cache of sources phase A read.")
     what = parser.add_mutually_exclusive_group(required=True)
-    what.add_argument("--prune", action="store_true", help=f"delete all but the newest {SOURCE_CACHE_KEEP} date folders")
+    what.add_argument(
+        "--prune", action="store_true", help=f"delete all but the newest {SOURCE_CACHE_KEEP} date folders"
+    )
     what.add_argument("--check", metavar="DATE", help="compare the date's fact sheet Read fields with its cache folder")
     parser.add_argument("--keep", type=int, default=SOURCE_CACHE_KEEP, help="date folders to keep, with --prune")
     args = parser.parse_args(argv)
@@ -127,8 +130,10 @@ def main(argv: Sequence[str] | None = None) -> None:
             raise SystemExit(1)
         return
     removed = prune(args.keep)
-    print(f"Removed {len(removed)} source cache folder(s)" + (f": {', '.join(p.name for p in removed)}" if removed
-                                                             else ""))
+    print(
+        f"Removed {len(removed)} source cache folder(s)"
+        + (f": {', '.join(p.name for p in removed)}" if removed else "")
+    )
 
 
 if __name__ == "__main__":

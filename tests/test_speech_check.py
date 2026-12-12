@@ -48,8 +48,18 @@ class FakeChecker(sc.SpeechChecker):
 
 def test_check_flags_words_that_sound_different_by_sentence_and_ignores_short_words(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(sc, "whisper_samples", lambda samples, rate: samples)
-    heard = [("Quantum", 0.0), ("ran", 1.0), ("fast", 2.0), ("Tell", 3.0), ("u", 4.0), ("s", 4.5), ("now", 5.0),
-             ("Preprint", 6.0), ("is", 7.0), ("common", 8.0)]
+    heard = [
+        ("Quantum", 0.0),
+        ("ran", 1.0),
+        ("fast", 2.0),
+        ("Tell", 3.0),
+        ("u", 4.0),
+        ("s", 4.5),
+        ("now", 5.0),
+        ("Preprint", 6.0),
+        ("is", 7.0),
+        ("common", 8.0),
+    ]
     checker = FakeChecker(heard)
     texts = ["Quantinuum ran fast.", "Tell us now.", "Preprint is common."]
     takes = [np.zeros(100, dtype=np.float32)] * 3
