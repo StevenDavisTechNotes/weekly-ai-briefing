@@ -58,9 +58,9 @@ def check(args: argparse.Namespace) -> int:
 
 
 def voice(args: argparse.Namespace) -> None:
-    from weekly_ai_briefing.audio.voicing import voice_gemini, voice_latest
+    from weekly_ai_briefing.audio.voicing import voice_latest
 
-    (voice_gemini if args.gemini else voice_latest)(args.section, check=not args.no_check)
+    voice_latest(args.section, check=not args.no_check)
 
 
 def email(args: argparse.Namespace) -> None:
@@ -220,12 +220,6 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub = command("voice", voice, "write one mp3 per section of the latest briefing to editions/mp3_format/")
     add_section_option(sub)
-    sub.add_argument(
-        "--gemini",
-        action="store_true",
-        help="voice the latest Gemini edition into editions/mp3_format/<date>-gemini/ instead; "
-        "the site, email and Blogger do not use it",
-    )
     sub.add_argument(
         "--no-check",
         action="store_true",

@@ -10,7 +10,6 @@ MARKDOWN_FOLDER = EDITIONS_FOLDER / "markdown_format"
 MP3_FOLDER = EDITIONS_FOLDER / "mp3_format"
 BLOGGER_FOLDER = EDITIONS_FOLDER / "blogger_format"
 HTML_FOLDER = EDITIONS_FOLDER / "html_format"
-GEMINI_FOLDER = EDITIONS_FOLDER / "gemini_version"
 REPO_ROOT = Path(__file__).resolve().parents[2]  # commands run from here, so the relative folders resolve under it
 PROMPT_FOLDER = REPO_ROOT / "prompts"
 STATE_FOLDER = Path("state")  # the mutable briefing state: current model, state table, per-run files
@@ -21,7 +20,6 @@ PRONOUNCER_LEXICON = STATE_FOLDER / "pronouncers.md"  # one IPA per name, reused
 SOURCE_CACHE_KEEP = 2  # publishing deletes all but this many of the newest date folders
 TEMPLATE_FOLDER = Path(__file__).resolve().parent / "rendering" / "html_templates"
 BRIEFING_PATTERN = r"(\d{4}-\d{2}-\d{2})-claude\.md"
-GEMINI_PATTERN = r"(\d{4}-\d{2}-\d{2})-gemini\.md"
 STATEMENT_OF_INTENT = "statement_of_intent.md"
 EDITION_PREFIX = "ai-outlook-briefing-"  # an edition's mp3 folder and GitHub release tag: <prefix><date>
 

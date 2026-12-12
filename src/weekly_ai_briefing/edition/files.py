@@ -3,7 +3,7 @@
 import re
 from pathlib import Path
 
-from weekly_ai_briefing.config import BRIEFING_PATTERN, EDITION_PREFIX, GEMINI_PATTERN, HTML_FOLDER, SITE_URL
+from weekly_ai_briefing.config import BRIEFING_PATTERN, EDITION_PREFIX, HTML_FOLDER, SITE_URL
 
 BRIEFING_FILENAME = re.compile(BRIEFING_PATTERN)
 
@@ -50,16 +50,4 @@ def latest_briefing(folder: Path) -> tuple[Path, str]:
     if not briefings:
         raise FileNotFoundError(f"No YYYY-MM-DD-claude.md files in {folder}")
     date, path = briefings[0]
-    return path, date
-
-
-def latest_gemini(folder: Path) -> tuple[Path, str]:
-    """Returns (path, date string) of the newest YYYY-MM-DD-gemini.md."""
-    found = sorted(
-        ((match.group(1), path) for path in folder.iterdir() if (match := re.fullmatch(GEMINI_PATTERN, path.name))),
-        reverse=True,
-    )
-    if not found:
-        raise FileNotFoundError(f"No YYYY-MM-DD-gemini.md files in {folder}")
-    date, path = found[0]
     return path, date
