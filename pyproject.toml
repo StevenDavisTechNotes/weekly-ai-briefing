@@ -21,7 +21,7 @@ dependencies = [
 ]
 
 [project.scripts]
-weekly-ai-briefing = "weekly_ai_briefing.main:main"
+weekly-ai-briefing = "weekly_ai_briefing.__main__:main"
 
 [dependency-groups]
 dev = [
@@ -42,4 +42,4 @@ build-backend = "uv_build"
 line-length = 120
 
 [tool.ruff.lint]
-select = ["E", "F", "I"]
+select = ["E", "F", "I", "COM812"]

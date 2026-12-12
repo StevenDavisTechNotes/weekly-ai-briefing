@@ -148,7 +148,7 @@ Likewise, do not call a refutation test "met" or "live" unless the fact meets th
   second file for a URL you have already saved. Verification uses the copy to tell a page that changed after you
   read it from a misreading. The folder is not committed and is deleted after the edition is published, so it is
   never a source to cite. Before you finish, if you can run commands, run
-  `uv run python -m weekly_ai_briefing.source_cache --check <date>` and fix every problem it prints.
+  `uv run weekly-ai-briefing sources --check <date>` and fix every problem it prints.
 
 ## Fact sheet format
 

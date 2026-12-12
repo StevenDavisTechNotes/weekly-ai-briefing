@@ -9,12 +9,12 @@ Read the briefings online: <https://stevendavistechnotes.github.io/weekly-ai-bri
 ## Generating an edition
 
 Each edition is produced in four phases (research, verification, model update, writing), each run in a fresh
-conversation, by any agent harness or by `generate_briefing_text.py` through the Claude API. See [src/weekly_ai_briefing/prompts/README.md](src/weekly_ai_briefing/prompts/README.md) for
+conversation, by any agent harness or by `weekly-ai-briefing generate` through the Claude API. See [src/weekly_ai_briefing/prompts/README.md](src/weekly_ai_briefing/prompts/README.md) for
 the weekly run, and [state/README.md](state/README.md) for the mental model and state table the phases maintain.
 
 ## Kokoro model files
 
-`email_briefing` voices each section locally with [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx), so no
+`weekly-ai-briefing voice` voices each section locally with [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx), so no
 network or API key is needed for text-to-speech. The model files (about 190 MB) are not in git. Download them once
 from the repository root:
 
@@ -30,7 +30,7 @@ Each sentence is voiced on its own and, unless you pass `--no-check`, transcribe
 (`large-v3` from the local Hugging Face cache). A word that sounds different from
 the text (phoneme similarity under 0.85) gets its sentence voiced again, up to three times, keeping the best take.
 Words still flagged are listed in `speech_check.md` beside the mp3 files; most are the transcriber's spelling, not the
-voice, and none is changed automatically. Run voicing as `uv run python -m weekly_ai_briefing.email_briefing --voice`.
+voice, and none is changed automatically. Run voicing as `uv run weekly-ai-briefing voice`.
 
 Names the engine would mispronounce are written in the briefing as `{Name|IPA}`. The web page and Blogger post show
 the bare name, and the audio speaks the IPA at every mention of that name in the edition. A pronouncer whose
@@ -67,10 +67,10 @@ audio. One-time setup: install the [GitHub CLI](https://cli.github.com/) (`winge
 `gh auth login`. Each week, after the briefing text is generated:
 
 ```powershell
-uv run python scripts/publish_text.py
+uv run weekly-ai-briefing release
 ```
 
-The script waits for the edition page to return HTTP 200 before sending the email (up to 10 minutes). If that
-times out, rerun `uv run python -m weekly_ai_briefing.email_briefing --email` once the page is live.
-`--voice --section N` voices only some sections. `publish --date YYYY-MM-DD` publishes an older edition;
-`publish --no-upload` only rebuilds the pages.
+`release` runs the tests and the edition rule check, voices, publishes, pushes, then waits for the edition page to return HTTP 200 before sending the email (up to 10 minutes). If that
+times out, rerun `uv run weekly-ai-briefing email` once the page is live.
+`voice --section N` voices only some sections. `site --date YYYY-MM-DD` publishes an older edition;
+`site --no-upload` only rebuilds the pages.

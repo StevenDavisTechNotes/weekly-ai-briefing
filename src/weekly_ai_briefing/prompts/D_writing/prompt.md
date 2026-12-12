@@ -37,7 +37,7 @@ Count the words that will be heard: every part before the Source Notes, leaving 
 footnote definitions and the IPA half of each pronouncer.
 
 If you can run local commands, check the finished edition with
-`uv run python -m weekly_ai_briefing.edition_checks editions/markdown_format/<date>-ai-outlook-briefing.md` and fix
+`uv run weekly-ai-briefing check editions/markdown_format/<date>-ai-outlook-briefing.md` and fix
 everything it reports. It counts words this way and checks the parts, the five signals, footnotes, URLs, the
 metadata keys and figures written in digits. It cannot see figures written out in words, so check those yourself.
 
@@ -116,7 +116,7 @@ five signals.
     running text and bullets, never in headings, tables, footnote definitions or the metadata block.
   - Use the lexicon. For a name listed in `state/pronouncers.md`, write exactly its IPA there; write new IPA only
     for a name the lexicon does not list. Do not edit the lexicon: after the edition is saved, a script adds its
-    new names (`uv run python -m weekly_ai_briefing.pronouncer_lexicon <edition>`). Run that if you can run
+    new names (`uv run weekly-ai-briefing lexicon <edition>`). Run that if you can run
     local commands.
 - Findings: For each finding with changes, give a summary followed by a First-Derivative Forward Extrapolation
   ("So-What?" analysis) as a separate paragraph, not a heading, that opens with a spoken cue such as

@@ -2,7 +2,7 @@
 
 The IPA the briefing uses for names a speech engine is likely to get wrong. Phase D uses an entry's IPA exactly for
 any name listed here and writes new IPA only for names that are not. After each edition is written,
-`uv run python -m weekly_ai_briefing.pronouncer_lexicon <edition>` adds the names it introduced. To correct an
+`uv run weekly-ai-briefing lexicon <edition>` adds the names it introduced. To correct an
 entry, edit its IPA here; later editions follow it.
 
 | Name | IPA | First used |

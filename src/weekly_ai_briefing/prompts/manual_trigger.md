@@ -47,10 +47,10 @@ seven drafts.
   required `##` parts, five signals, footnotes all defined and all used, no URLs in running text, and the closing
   YAML block with exactly its five keys.
 
-After phase D, run `uv run python -m weekly_ai_briefing.pronouncer_lexicon
+After phase D, run `uv run weekly-ai-briefing lexicon
 editions/markdown_format/<date>-ai-outlook-briefing.md` to add the edition's new names to the pronouncer lexicon.
 Then record how long each phase took, and the tokens it used where your harness reports them, with
-`uv run python -m weekly_ai_briefing.run_metrics <date> --phase <letter> --minutes <m> --tokens <t>` once per
+`uv run weekly-ai-briefing metrics <date> --phase <letter> --minutes <m> --tokens <t>` once per
 phase, which also writes `state/runs/<date>/metrics.md`.
 
 ## When finished

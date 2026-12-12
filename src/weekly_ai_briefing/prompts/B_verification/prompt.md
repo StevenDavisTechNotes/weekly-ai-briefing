@@ -46,7 +46,7 @@ Then check the fact sheet as a whole. This is a separate pass over the whole she
 and never a conclusion drawn from one slice of it:
 
 - Counts: take them from the script, not from your own tally. Run
-  `uv run python -m weekly_ai_briefing.run_metrics <date>` and read the Change types, Source types, Read, Sources
+  `uv run weekly-ai-briefing metrics <date>` and read the Change types, Source types, Read, Sources
   over a tenth of the facts and Coverage check lines of `state/runs/<date>/metrics.md`. If the request already
   includes whole-sheet counts computed by script (the API route cannot run commands), use those.
 - Source mix: copy the Source types and Sources over a tenth lines. For each site listed over a tenth, say which
