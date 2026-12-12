@@ -1,0 +1,59 @@
+"""The whole weekly release: check, voice, publish, push, wait for GitHub Pages, then email.
+
+Stops before anything is generated or pushed if the tests or the newest edition fail their checks.
+"""
+
+import subprocess
+import time
+from datetime import date
+
+from weekly_ai_briefing.audio.voicing import voice_latest
+from weekly_ai_briefing.config import MARKDOWN_FOLDER, REPO_ROOT
+from weekly_ai_briefing.edition.checks import check_path
+from weekly_ai_briefing.edition.files import edition_page_url, latest_briefing
+from weekly_ai_briefing.generation.source_cache import prune_and_report
+from weekly_ai_briefing.publishing.blogger import convert_edition
+from weekly_ai_briefing.publishing.mail import send_latest_edition
+from weekly_ai_briefing.publishing.site import page_is_live, publish_site
+
+PAGE_TIMEOUT_SECONDS = 10 * 60
+POLL_SECONDS = 15
+
+
+def run(description: str, *command: str) -> None:
+    """Runs a command in the repository root; raises RuntimeError if it fails."""
+    result = subprocess.run(command, cwd=REPO_ROOT)
+    if result.returncode != 0:
+        raise RuntimeError(f"{description} failed with exit code {result.returncode}.")
+
+
+def wait_for_page(url: str) -> None:
+    print(f"Waiting for GitHub Pages to publish {url} (up to 10 minutes)...")
+    deadline = time.monotonic() + PAGE_TIMEOUT_SECONDS
+    while time.monotonic() < deadline:
+        if page_is_live(url):
+            return
+        print(f"The page is not live yet; checking again in {POLL_SECONDS} seconds.")
+        time.sleep(POLL_SECONDS)
+    raise RuntimeError(
+        f"Timed out waiting for {url}. Once GitHub Pages is live, send the email with: uv run weekly-ai-briefing email",
+    )
+
+
+def run_release() -> None:
+    run("The test suite", "uv", "run", "pytest", "-q")
+    briefing_path, _ = latest_briefing(MARKDOWN_FOLDER)
+    problems, _ = check_path(briefing_path)
+    if problems:
+        raise RuntimeError("The edition rule check failed: " + "; ".join(problems))
+
+    voice_latest(None, check=True)
+    convert_edition(None)
+    publish_site(None, upload=True)
+    run("git add", "git", "add", "index.html", "editions/html_format")
+    run("git commit", "git", "commit", "-m", f"Publish {date.today().isoformat()} edition")
+    run("git push", "git", "push")
+
+    wait_for_page(edition_page_url(briefing_path.stem))
+    send_latest_edition()
+    prune_and_report()
