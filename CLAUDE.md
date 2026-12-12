@@ -1,0 +1,62 @@
+# CLAUDE.md
+
+Weekly AI briefing generator: a four-phase LLM pipeline produces a markdown edition, which is then rendered to HTML,
+voiced locally (Kokoro TTS + Whisper check), published to GitHub Pages/Releases, and emailed. Python >=3.14, managed
+with `uv`.
+
+## Commands (run from repo root)
+
+```sh
+uv run pytest                  # tests (tests/)
+uv run ty check                # type check
+uv run ruff format --check .   # formatting (drop --check to fix)
+uv run ruff check .            # lint: E, F, I; line length 120
+uv run pre-commit run --all-files   # all four of the above, as the commit hook runs them
+npx cspell "**/*.md" "src/**/*.py"  # spelling; add legit new words to cspell.json
+```
+
+Before finishing a change, run ruff format/check, ty and pytest; the pre-commit hook enforces them.
+
+Pipeline entry points:
+- `uv run weekly-ai-briefing <command>` (same as `uv run python -m weekly_ai_briefing <command>`) is the only command
+  line; `weekly_ai_briefing/__main__.py` only parses arguments and calls the library. Commands: `generate` (phases A–D
+  via the Claude API), `check`, `voice [--section N] [--no-check]`, `email`, `blogger`, `site`, `release`, `metrics`,
+  `sources`, `lexicon`, `mispronunciations`; `--help` lists each one's options.
+- `uv run weekly-ai-briefing release` — full publish flow, in order: pytest, edition rule check, voice generation
+  (mp3s), Blogger conversion, `site` (upload mp3s as release assets, rebuild pages),
+  git add/commit/push, wait for GitHub Pages (up to 10 min), email, source-cache prune. It commits and pushes.
+
+## Layout
+
+- `src/weekly_ai_briefing/` — package; `__main__.py` is the command line, `config.py` the constants. Packages inside it,
+  each importing only the ones listed before it: `pronunciation/` (`{Name|IPA}` markup, lexicon); `edition/` (file
+  names, sections, bottom matter, rule checks); `audio/` (speech text, Kokoro, ffmpeg, Whisper, speech check,
+  voicing, mispronunciation report); `rendering/` (markdown to HTML, Jinja2 `html_templates/`); `generation/` (the
+  phase driver `phases`, `run_metrics`, `source_cache`); `publishing/` (Pages `site`, GitHub `releases`, `blogger`,
+  `mail`, the `pipeline` behind `release`).
+- `src/weekly_ai_briefing/prompts/` — phase prompts (`A_research`, `B_verification`, `C_model_update`, `D_writing`,
+  `bootstrap`, `background_seed`, `shared`). Its `README.md` describes the weekly run. Prompts are product code:
+  edit deliberately.
+- `state/` — mutable pipeline state (mental model, state table, background, pronouncers, `runs/<date>/`). Git history
+  is the model's history. See `state/README.md` for file formats and which phase writes what; do not hand-edit
+  files a phase owns unless asked.
+- `editions/` — generated output per format (`markdown_format`, `html_format`, `blogger_format`, `mp3_format`, plus
+  `gemini_version`, `muse_version`, `extra_markdown`). `index.html` at root is the Pages index.
+- `source_document_cache/` — gitignored cache of sources read by phase A.
+- `models/` — Kokoro model files, not in git (see README for download).
+- `tests/` — pytest, one `test_<module>.py` per module. `documents/` — design notes (`model_selection.md`).
+
+## Conventions and gotchas
+
+- `.env` holds `ANTHROPIC_API_KEY` and `GMAIL_APP_PASSWORD`. Never print, commit or copy its contents. Tests must
+  not call the network, the Claude API, or send mail.
+- Edition dates are `YYYY-MM-DD` (publication date); filenames are `<date>-ai-outlook-briefing.md`; release tags are
+  `ai-outlook-briefing-<date>`.
+- mp3 files are too large for git; they live in GitHub release assets. Don't commit them.
+- Pronunciation markup `{Name|IPA}` in briefing text: web/Blogger show the bare name, audio speaks the IPA.
+- Publishing, releasing and emailing have external side effects: don't run them without being asked.
+- Phase prompts and state files are consumed by LLMs run in fresh conversations; keep them self-contained.
+- Match existing style: type-annotated, ruff-formatted, imports sorted, 120-column lines. The full Python style guide
+  is `.github/instructions/coding-style.instructions.md` (`applyTo: "**/*.py"`, picked up automatically by GitHub
+  Copilot); keep it consistent with this file.
+- Dev environment may be WSL; the README's publish snippets use PowerShell/winget for the Windows side.
