@@ -134,7 +134,7 @@ def test_email_html_links_each_section_and_escapes_titles():
 def latest_edition(tmp_path, monkeypatch):
     history = tmp_path / "history"
     history.mkdir()
-    (history / "2026-10-17-ai-outlook-briefing.md").write_text(
+    (history / "2026-10-17-claude.md").write_text(
         "## Orientation\n\nIntro.\n\n## Source Notes and Attribution\n\nSources.\n",
         encoding="utf-8",
     )
@@ -149,7 +149,7 @@ def test_send_latest_edition_sends_one_link_message_when_page_is_live(latest_edi
     mailer.send_latest_edition()
     (email,) = latest_edition
     assert email["subject"] == "AI Off-Consensus: The Entropy Brief - 2026-10-17"
-    assert mailer.edition_page_url("2026-10-17-ai-outlook-briefing") in email["body"]
+    assert mailer.edition_page_url("2026-10-17-claude") in email["body"]
     assert set(email) == {"subject", "body", "html_body"}
 
 

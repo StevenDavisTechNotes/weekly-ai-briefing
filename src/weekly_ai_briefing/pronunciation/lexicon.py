@@ -3,7 +3,7 @@
 Phase D reads the lexicon and uses its IPA for any name in it. After an edition is written, update_lexicon adds the
 names the edition introduced, so the lexicon grows by a deterministic step rather than by a model rewriting it.
 
-Run it as `uv run weekly-ai-briefing lexicon editions/markdown_format/<date>-ai-outlook-briefing.md`.
+Run it as `uv run weekly-ai-briefing lexicon editions/markdown_format/<date>-claude.md`.
 """
 
 import re

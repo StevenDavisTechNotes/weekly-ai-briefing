@@ -53,7 +53,7 @@ def repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 def test_build_request_inlines_inputs_and_names_outputs(repo: Path):
     request = g.build_request(g.PHASES["D"], DATE)
-    assert f"- editions/markdown_format/{DATE}-ai-outlook-briefing.md" in request
+    assert f"- editions/markdown_format/{DATE}-claude.md" in request
     assert "=== BEGIN prompts/shared.md ===\n# Shared\n=== END prompts/shared.md ===" in request
     assert f"=== BEGIN state/runs/{DATE}/verification.md ===" in request
 
@@ -65,7 +65,7 @@ def test_build_request_stops_when_an_input_is_missing(repo: Path):
 
 
 def test_run_phase_writes_the_edition(repo: Path, monkeypatch: pytest.MonkeyPatch):
-    name = f"editions/markdown_format/{DATE}-ai-outlook-briefing.md"
+    name = f"editions/markdown_format/{DATE}-claude.md"
     reply = f"=== BEGIN {name} ===\n## Orientation\n\nIntro.\n\n{BOTTOM_MATTER}=== END {name} ===\n"
     monkeypatch.setattr(g, "send", lambda client, system, messages, tools, **_: reply)
     g.run_phase(client=None, letter="D", date=DATE)  # ty: ignore[invalid-argument-type]
@@ -98,14 +98,11 @@ def test_phase_d_gets_only_the_orientation_and_metadata_of_the_previous_edition(
     folder = repo / "editions" / "markdown_format"
     folder.mkdir(parents=True)
     previous = f"## Orientation: Signals\n\nLast week's signals.\n\n## AI Technology\n\nBody text.\n\n{BOTTOM_MATTER}"
-    (folder / "2026-11-14-ai-outlook-briefing.md").write_text("## Orientation: Old\n\nOlder.\n", encoding="utf-8")
-    (folder / "2026-11-20-ai-outlook-briefing.md").write_text(previous, encoding="utf-8")
-    (folder / f"{DATE}-ai-outlook-briefing.md").write_text("## Orientation: This week\n", encoding="utf-8")
+    (folder / "2026-11-14-claude.md").write_text("## Orientation: Old\n\nOlder.\n", encoding="utf-8")
+    (folder / "2026-11-20-claude.md").write_text(previous, encoding="utf-8")
+    (folder / f"{DATE}-claude.md").write_text("## Orientation: This week\n", encoding="utf-8")
     request = g.build_request(g.PHASES["D"], DATE)
-    label = (
-        "editions/markdown_format/2026-11-20-ai-outlook-briefing.md"
-        " (excerpt: the Orientation part and the metadata block only)"
-    )
+    label = "editions/markdown_format/2026-11-20-claude.md (excerpt: the Orientation part and the metadata block only)"
     assert f"=== BEGIN {label} ===\n## Orientation: Signals\nLast week's signals.\n\n---\ntitle:" in request
     assert "Body text." not in request
     assert "Older." not in request

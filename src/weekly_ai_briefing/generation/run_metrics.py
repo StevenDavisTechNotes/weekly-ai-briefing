@@ -138,7 +138,7 @@ def metrics(date: str) -> dict[str, Any]:
     run = runs_folder() / date
     fact_sheet = (run / "fact_sheet.md").read_text(encoding="utf-8") if (run / "fact_sheet.md").is_file() else ""
     verification = (run / "verification.md").read_text(encoding="utf-8") if (run / "verification.md").is_file() else ""
-    edition = MARKDOWN_FOLDER / f"{date}-ai-outlook-briefing.md"
+    edition = MARKDOWN_FOLDER / f"{date}-claude.md"
     tags = [match["tag"] or "untagged" for match in FACT.finditer(fact_sheet)]
     reads = field_values(fact_sheet, "Read")
     return {

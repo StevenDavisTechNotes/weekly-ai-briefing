@@ -46,7 +46,7 @@ from weekly_ai_briefing.pronunciation.markup import normalize_ipa
 
 TRANSCRIPT_FOLDER_NAME = "transcripts"
 SOUNDS_LIST_LIMIT = 80
-REPORT_NAME = "mispronounciations.md"
+REPORT_NAME = "mispronunciations.md"
 COMMON_MIN_COUNT = 10  # a word type seen this often is "common"
 SYSTEMATIC_MIN_MISSES = 2
 SYSTEMATIC_MIN_RATE = 0.5

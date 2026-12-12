@@ -4,7 +4,7 @@ Start a fresh conversation for this phase.
 
 Read first:
 
-- `src/weekly_ai_briefing/prompts/shared/reader_and_dimensions.md`
+- `prompts/shared/reader_and_dimensions.md`
 - `state/README.md`, for the file formats and the specification standard
 - `state/current_model.md`
 - `state/state_table.md`

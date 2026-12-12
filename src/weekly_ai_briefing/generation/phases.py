@@ -65,7 +65,7 @@ def run_folder(date: str) -> Path:
 
 
 def edition_path(date: str) -> Path:
-    return MARKDOWN_FOLDER / f"{date}-ai-outlook-briefing.md"
+    return MARKDOWN_FOLDER / f"{date}-claude.md"
 
 
 def other_model_briefings(date: str) -> list[Path]:

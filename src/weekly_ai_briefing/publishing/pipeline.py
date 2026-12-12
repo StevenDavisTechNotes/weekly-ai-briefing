@@ -10,7 +10,7 @@ from datetime import date
 from weekly_ai_briefing.audio.voicing import voice_latest
 from weekly_ai_briefing.config import MARKDOWN_FOLDER, REPO_ROOT
 from weekly_ai_briefing.edition.checks import check_path
-from weekly_ai_briefing.edition.files import edition_page_url, latest_briefing
+from weekly_ai_briefing.edition.files import edition_page_url, latest_briefing, page_stem
 from weekly_ai_briefing.generation.source_cache import prune_and_report
 from weekly_ai_briefing.publishing.blogger import convert_edition
 from weekly_ai_briefing.publishing.mail import send_latest_edition
@@ -42,7 +42,7 @@ def wait_for_page(url: str) -> None:
 
 def run_release() -> None:
     run("The test suite", "uv", "run", "pytest", "-q")
-    briefing_path, _ = latest_briefing(MARKDOWN_FOLDER)
+    briefing_path, edition_date = latest_briefing(MARKDOWN_FOLDER)
     problems, _ = check_path(briefing_path)
     if problems:
         raise RuntimeError("The edition rule check failed: " + "; ".join(problems))
@@ -54,6 +54,6 @@ def run_release() -> None:
     run("git commit", "git", "commit", "-m", f"Publish {date.today().isoformat()} edition")
     run("git push", "git", "push")
 
-    wait_for_page(edition_page_url(briefing_path.stem))
+    wait_for_page(edition_page_url(page_stem(edition_date)))
     send_latest_edition()
     prune_and_report()

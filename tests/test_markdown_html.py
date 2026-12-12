@@ -16,7 +16,7 @@ def test_footnote_definitions_end_the_preceding_paragraph():
 
 
 def test_convert_leaves_bottom_matter_out_of_the_post(tmp_path):
-    source = tmp_path / "2026-10-17-ai-outlook-briefing.md"
+    source = tmp_path / "2026-10-17-claude.md"
     source.write_text(
         "# T\n\n## A\n\nText.\n\n"
         "---\n"

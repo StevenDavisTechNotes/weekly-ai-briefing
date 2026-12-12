@@ -6,6 +6,7 @@ from weekly_ai_briefing.edition.sections import Section
 from weekly_ai_briefing.publishing import releases, site
 
 STEM = "2026-10-17-ai-outlook-briefing"
+MARKDOWN_NAME = "2026-10-17-claude.md"
 SECTIONS = [
     Section("Orientation", "# Title\n\nPreamble.\n\n## Orientation\n\nIntro."),
     Section("Source Notes and Attribution", "## Source Notes and Attribution\n\nSources."),
@@ -43,8 +44,8 @@ def test_leading_h1_is_replaced_by_the_page_title():
 
 def test_index_keeps_given_order_and_marks_audio_with_an_icon():
     editions = [
-        site.Edition("2026-10-17", STEM, True, "Week <A>", "First."),
-        site.Edition("2026-10-10", "2026-10-10-ai-outlook-briefing", False, "Week B", "Second."),
+        site.Edition("2026-10-17", "2026-10-17-claude", True, "Week <A>", "First."),
+        site.Edition("2026-10-10", "2026-10-10-claude", False, "Week B", "Second."),
     ]
     index = site.render_index(editions)
     assert index.index("2026-10-17") < index.index("2026-10-10")
@@ -77,23 +78,26 @@ def workspace(tmp_path, monkeypatch):
 
 
 def test_site_index_uses_bottom_matter_and_pages_omit_it(workspace):
-    (workspace / "markdown" / f"{STEM}.md").write_text("## Orientation\n\nIntro.\n\n" + BOTTOM_MATTER, encoding="utf-8")
+    (workspace / "markdown" / MARKDOWN_NAME).write_text(
+        "## Orientation\n\nIntro.\n\n" + BOTTOM_MATTER,
+        encoding="utf-8",
+    )
     site.write_site(set())
     index = (workspace / "index.html").read_text(encoding="utf-8")
     assert "Costs: the real story" in index
     assert "Short summary." in index
-    assert "survey_begin_date" not in (workspace / "html" / f"{STEM}.html").read_text(encoding="utf-8")
+    assert "survey_begin_date" not in (workspace / "html" / "2026-10-17-claude.html").read_text(encoding="utf-8")
 
 
 def test_site_refuses_a_briefing_without_bottom_matter(workspace):
-    (workspace / "markdown" / f"{STEM}.md").write_text("## Orientation\n\nIntro.\n", encoding="utf-8")
+    (workspace / "markdown" / MARKDOWN_NAME).write_text("## Orientation\n\nIntro.\n", encoding="utf-8")
     with pytest.raises(ValueError, match="no YAML bottom matter"):
         site.write_site(set())
 
 
 def test_site_refuses_a_publication_date_that_differs_from_the_file_name(workspace):
     text = BOTTOM_MATTER.replace("publication_date: 2026-10-17", "publication_date: 2026-10-18")
-    (workspace / "markdown" / f"{STEM}.md").write_text("## Orientation\n\nIntro.\n\n" + text, encoding="utf-8")
+    (workspace / "markdown" / MARKDOWN_NAME).write_text("## Orientation\n\nIntro.\n\n" + text, encoding="utf-8")
     with pytest.raises(ValueError, match="does not match the file name date"):
         site.write_site(set())
 

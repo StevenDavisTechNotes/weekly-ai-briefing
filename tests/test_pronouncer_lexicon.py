@@ -8,7 +8,7 @@ from weekly_ai_briefing.pronunciation.lexicon import Entry, mismatches, read_lex
 def test_update_adds_new_names_and_never_changes_existing_ones(tmp_path: Path):
     lexicon = tmp_path / "pronouncers.md"
     write_lexicon({"Rigetti": Entry("ɹɪdʒˈɛti", "2026-10-24")}, lexicon)
-    edition = tmp_path / "2026-11-28-ai-outlook-briefing.md"
+    edition = tmp_path / "2026-11-28-claude.md"
     edition.write_text("{Rigetti|ɹɪɡˈɛti} met {Pachocki|pəhˈɑːtski} and {Pachocki|other}.\n", encoding="utf-8")
     assert update_lexicon(edition, lexicon) == ["Pachocki"]
     assert read_lexicon(lexicon) == {

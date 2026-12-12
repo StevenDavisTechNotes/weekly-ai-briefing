@@ -5,9 +5,9 @@ only to rebuild the state from scratch.
 
 Read first:
 
-- `src/weekly_ai_briefing/prompts/shared/reader_and_dimensions.md`
+- `prompts/shared/reader_and_dimensions.md`
 - `state/README.md`, for the file formats, the specification standard and the source types
-- `src/weekly_ai_briefing/prompts/C_model_update/prompt.md`, for the principles the weekly model update follows
+- `prompts/C_model_update/prompt.md`, for the principles the weekly model update follows
 - Every edition in `editions/markdown_format/`, in date order, in full, including the YAML indicator ledger at the
   end of each
 

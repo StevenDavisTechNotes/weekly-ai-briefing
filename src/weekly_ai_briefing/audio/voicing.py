@@ -1,13 +1,15 @@
 """Voices the latest briefing section by section into mp3 files."""
 
+import re
 from pathlib import Path
 
 from weekly_ai_briefing.audio.synthesis import SpokenFlag, generate_mp3, make_audio_checker
-from weekly_ai_briefing.config import MARKDOWN_FOLDER, MP3_FOLDER
+from weekly_ai_briefing.config import GEMINI_FOLDER, MARKDOWN_FOLDER, MP3_FOLDER
 from weekly_ai_briefing.edition.bottom_matter import split_bottom_matter
-from weekly_ai_briefing.edition.files import edition_name, latest_briefing, mp3_filename
+from weekly_ai_briefing.edition.files import audio_stem, edition_name, latest_briefing, latest_gemini, mp3_filename
 from weekly_ai_briefing.edition.sections import Section, is_text_only, split_sections
-from weekly_ai_briefing.pronunciation.markup import pronunciations
+from weekly_ai_briefing.pronunciation.lexicon import read_lexicon
+from weekly_ai_briefing.pronunciation.markup import normalize_ipa, pronunciations
 
 SPEECH_CHECK_REPORT = "speech_check.md"
 
@@ -40,15 +42,15 @@ def write_speech_check_report(path: Path, flags: dict[int, list[SpokenFlag]]) ->
 def voice_sections(
     *,
     briefing_stem: str,
-    date: str,
+    edition_folder: Path,
     sections: list[Section],
     selected: set[int],
     check: bool = True,
+    lexicon: dict[str, str] | None = None,
 ) -> None:
     checker = make_audio_checker() if check else None
-    edition_folder = MP3_FOLDER / edition_name(date)
     edition_folder.mkdir(parents=True, exist_ok=True)
-    pronounced = pronunciations("\n".join(section.markdown for section in sections))
+    pronounced = {**(lexicon or {}), **pronunciations("\n".join(section.markdown for section in sections))}
     flags: dict[int, list[SpokenFlag]] = {}
     for number, section in enumerate(sections, start=1):
         if number not in selected:
@@ -76,9 +78,33 @@ def voice_latest(requested: list[int] | None, check: bool) -> None:
     sections = split_sections(body)
     print(f"Using {briefing_path}: {len(sections)} sections")
     voice_sections(
-        briefing_stem=briefing_path.stem,
-        date=date,
+        briefing_stem=audio_stem(date),
+        edition_folder=MP3_FOLDER / edition_name(date),
         sections=sections,
         selected=select_sections(requested, len(sections)),
         check=check,
+    )
+
+
+def gemini_markdown(markdown: str) -> str:
+    """A Gemini edition as the voicing reads markdown: escapes removed, headings without bold."""
+    text = re.sub(r"\\([\\`*_{}\[\]()#+\-.!|>~&])", r"\1", markdown)
+    return re.sub(r"^(#+ )\*\*(.*?)\*\*[ \t]*$", r"\1\2", text, flags=re.MULTILINE)
+
+
+def voice_gemini(requested: list[int] | None, check: bool) -> None:
+    """Voices the requested sections of the latest Gemini edition into editions/mp3_format/<date>-gemini/.
+
+    Only the mp3 files are made: the site, the email and Blogger never see this edition.
+    """
+    path, date = latest_gemini(GEMINI_FOLDER)
+    sections = split_sections(gemini_markdown(path.read_text(encoding="utf-8")))
+    print(f"Using {path}: {len(sections)} sections")
+    voice_sections(
+        briefing_stem=f"{date}-gemini",
+        edition_folder=MP3_FOLDER / f"{date}-gemini",
+        sections=sections,
+        selected=select_sections(requested, len(sections)),
+        check=check,
+        lexicon={name: normalize_ipa(entry.ipa) for name, entry in read_lexicon().items()},
     )

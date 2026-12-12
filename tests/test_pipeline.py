@@ -5,7 +5,7 @@ from weekly_ai_briefing.publishing import pipeline
 
 @pytest.fixture
 def calls(tmp_path, monkeypatch):
-    (tmp_path / "2026-10-17-ai-outlook-briefing.md").write_text("x", encoding="utf-8")
+    (tmp_path / "2026-10-17-claude.md").write_text("x", encoding="utf-8")
     made: list[str] = []
     monkeypatch.setattr(pipeline, "MARKDOWN_FOLDER", tmp_path)
     monkeypatch.setattr(pipeline, "run", lambda description, *command: made.append(description))

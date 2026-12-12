@@ -45,11 +45,11 @@ def test_check_reports_and_sets_the_exit_code(tmp_path, capsys):
 
 def test_check_latest_checks_the_newest_edition(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(cli, "MARKDOWN_FOLDER", tmp_path)
-    (tmp_path / "2026-11-21-ai-outlook-briefing.md").write_text(edition(metadata=""), encoding="utf-8")
-    (tmp_path / "2026-11-28-ai-outlook-briefing.md").write_text(edition(), encoding="utf-8")
+    (tmp_path / "2026-11-21-claude.md").write_text(edition(metadata=""), encoding="utf-8")
+    (tmp_path / "2026-11-28-claude.md").write_text(edition(), encoding="utf-8")
     (tmp_path / "statement_of_intent.md").write_text("# Intent\n", encoding="utf-8")
     assert cli.main(["check", "--latest"]) == 0
-    assert "2026-11-28-ai-outlook-briefing.md: passed" in capsys.readouterr().out
+    assert "2026-11-28-claude.md: passed" in capsys.readouterr().out
 
 
 def test_check_without_files_is_an_error(capsys):
@@ -58,7 +58,7 @@ def test_check_without_files_is_an_error(capsys):
 
 
 def test_a_section_out_of_range_is_an_error_not_a_traceback(tmp_path, monkeypatch, capsys):
-    (tmp_path / "2026-10-17-ai-outlook-briefing.md").write_text("## A\n\nText.\n\n## B\n\nMore.\n", encoding="utf-8")
+    (tmp_path / "2026-10-17-claude.md").write_text("## A\n\nText.\n\n## B\n\nMore.\n", encoding="utf-8")
     monkeypatch.setattr(voicing, "MARKDOWN_FOLDER", tmp_path)
     assert cli.main(["voice", "--section", "9"]) == 1
     assert "out of range" in capsys.readouterr().err

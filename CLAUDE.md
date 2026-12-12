@@ -34,7 +34,7 @@ Pipeline entry points:
   voicing, mispronunciation report); `rendering/` (markdown to HTML, Jinja2 `html_templates/`); `generation/` (the
   phase driver `phases`, `run_metrics`, `source_cache`); `publishing/` (Pages `site`, GitHub `releases`, `blogger`,
   `mail`, the `pipeline` behind `release`).
-- `src/weekly_ai_briefing/prompts/` — phase prompts (`A_research`, `B_verification`, `C_model_update`, `D_writing`,
+- `prompts/` — phase prompts (`A_research`, `B_verification`, `C_model_update`, `D_writing`,
   `bootstrap`, `background_seed`, `shared`). Its `README.md` describes the weekly run. Prompts are product code:
   edit deliberately.
 - `state/` — mutable pipeline state (mental model, state table, background, pronouncers, `runs/<date>/`). Git history
@@ -50,7 +50,7 @@ Pipeline entry points:
 
 - `.env` holds `ANTHROPIC_API_KEY` and `GMAIL_APP_PASSWORD`. Never print, commit or copy its contents. Tests must
   not call the network, the Claude API, or send mail.
-- Edition dates are `YYYY-MM-DD` (publication date); filenames are `<date>-ai-outlook-briefing.md`; release tags are
+- Edition dates are `YYYY-MM-DD` (publication date); filenames are `<date>-claude.md`; release tags are
   `ai-outlook-briefing-<date>`.
 - mp3 files are too large for git; they live in GitHub release assets. Don't commit them.
 - Pronunciation markup `{Name|IPA}` in briefing text: web/Blogger show the bare name, audio speaks the IPA.

@@ -6,7 +6,7 @@ Start a fresh conversation for this phase.
 
 Read first:
 
-- `src/weekly_ai_briefing/prompts/shared/reader_and_dimensions.md`
+- `prompts/shared/reader_and_dimensions.md`
 - `state/current_model.md` and `state/state_table.md`, as revised by phase C this week
 - `state/runs/<date>/change_log.md`
 - `state/runs/<date>/fact_sheet.md`
@@ -16,7 +16,7 @@ Read first:
 - From the previous edition, the latest file in `editions/markdown_format/` dated before `<date>`: only its
   Orientation part and its closing metadata block. Do not read the rest of it or any older edition.
 
-Write: `editions/markdown_format/<date>-ai-outlook-briefing.md`.
+Write: `editions/markdown_format/<date>-claude.md`.
 
 The analysis is done. This phase turns it into a briefing for listening. Do not research, and do not change the
 model, the table or the ranking of the five signals. Use only facts whose verdict is confirmed or corrected, with
@@ -37,7 +37,7 @@ Count the words that will be heard: every part before the Source Notes, leaving 
 footnote definitions and the IPA half of each pronouncer.
 
 If you can run local commands, check the finished edition with
-`uv run weekly-ai-briefing check editions/markdown_format/<date>-ai-outlook-briefing.md` and fix
+`uv run weekly-ai-briefing check editions/markdown_format/<date>-claude.md` and fix
 everything it reports. It counts words this way and checks the parts, the five signals, footnotes, URLs, the
 metadata keys and figures written in digits. It cannot see figures written out in words, so check those yourself.
 

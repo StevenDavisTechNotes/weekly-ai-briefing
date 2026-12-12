@@ -1,7 +1,7 @@
 # Briefing state
 
 This folder holds the mutable state of the weekly briefing: the reader's current mental model and the state
-table it is measured against. Each phase prompt under `src/weekly_ai_briefing/prompts/` says which of these files
+table it is measured against. Each phase prompt under `prompts/` says which of these files
 it reads and writes. Git history of this folder is the history of the model.
 
 | File | Written by | Purpose |
@@ -21,7 +21,7 @@ Phase A also keeps a copy of each source it reads in `source_document_cache/<dat
 folder is not part of the state: git ignores it, and publishing deletes all but the two newest dates.
 
 `<date>` is the publication date of the edition, in YYYY-MM-DD form. The briefing itself, written by phase D,
-goes to `editions/markdown_format/<date>-ai-outlook-briefing.md` as before.
+goes to `editions/markdown_format/<date>-claude.md` as before.
 
 ## `current_model.md` format
 

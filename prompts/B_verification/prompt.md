@@ -5,7 +5,7 @@ independent check by a reader who did not find the facts.
 
 Read first:
 
-- `src/weekly_ai_briefing/prompts/shared/reader_and_dimensions.md`
+- `prompts/shared/reader_and_dimensions.md`
 - `state/README.md`, for the source types
 - `state/current_model.md`
 - `state/runs/<date>/fact_sheet.md`

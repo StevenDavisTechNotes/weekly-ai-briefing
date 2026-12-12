@@ -22,7 +22,7 @@ from weekly_ai_briefing.config import (
     SMTP_PORT,
 )
 from weekly_ai_briefing.edition.bottom_matter import split_bottom_matter
-from weekly_ai_briefing.edition.files import edition_page_url, latest_briefing
+from weekly_ai_briefing.edition.files import edition_page_url, latest_briefing, page_stem
 from weekly_ai_briefing.edition.sections import Section, split_sections
 from weekly_ai_briefing.publishing.site import page_is_live
 from weekly_ai_briefing.rendering.templates import render_template
@@ -145,7 +145,7 @@ def send_latest_edition() -> None:
     briefing_path, date = latest_briefing(MARKDOWN_FOLDER)
     _, body = split_bottom_matter(briefing_path.read_text(encoding="utf-8"))
     sections = split_sections(body)
-    page_url = edition_page_url(briefing_path.stem)
+    page_url = edition_page_url(page_stem(date))
     if not page_is_live(page_url):
         raise RuntimeError(
             f"{page_url} is not live; run 'weekly-ai-briefing site', push, wait for GitHub Pages to build, then retry",

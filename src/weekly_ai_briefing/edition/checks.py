@@ -4,7 +4,7 @@ These cover the rules a script can check exactly: the `##` parts, the five signa
 block and the length budget. The figures-per-sentence rule is checked only for figures written in digits, as a
 heuristic, so its findings are worth a look rather than proof.
 
-Run it as `uv run weekly-ai-briefing check editions/markdown_format/<date>-ai-outlook-briefing.md` or `check --latest`.
+Run it as `uv run weekly-ai-briefing check editions/markdown_format/<date>-claude.md` or `check --latest`.
 """
 
 import re

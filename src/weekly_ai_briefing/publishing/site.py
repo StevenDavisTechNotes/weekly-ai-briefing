@@ -10,7 +10,14 @@ from typing import NamedTuple
 
 from weekly_ai_briefing.config import HTML_FOLDER, MARKDOWN_FOLDER, POST_TITLE, SITE_INDEX
 from weekly_ai_briefing.edition.bottom_matter import split_bottom_matter
-from weekly_ai_briefing.edition.files import edition_name, list_briefings, mp3_filename, page_path
+from weekly_ai_briefing.edition.files import (
+    audio_stem,
+    edition_name,
+    list_briefings,
+    mp3_filename,
+    page_path,
+    page_stem,
+)
 from weekly_ai_briefing.edition.sections import Section, is_text_only, split_sections
 from weekly_ai_briefing.publishing.releases import page_title, release_asset_url, release_tags, upload_release
 from weekly_ai_briefing.rendering.markdown_html import markdown_to_html, strip_heading
@@ -80,13 +87,13 @@ def write_site(release_tags: set[str]) -> list[Edition]:
             )
         edition = Edition(
             date,
-            path.stem,
+            page_stem(date),
             edition_name(date) in release_tags,
             bottom_matter.title,
             bottom_matter.summary,
         )
         sections = split_sections(body)
-        page = render_edition_page(date, path.stem, sections, edition.has_audio)
+        page = render_edition_page(date, audio_stem(date), sections, edition.has_audio)
         page_path(date).write_text(page, encoding="utf-8")
         editions.append(edition)
     SITE_INDEX.write_text(render_index(editions), encoding="utf-8")

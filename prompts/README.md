@@ -8,7 +8,7 @@ to the next; the mutable state lives in `state/` at the repository root (see `st
 | A, research | `A_research/prompt.md` | current model, state table | `state/runs/<date>/fact_sheet.md` |
 | B, verification | `B_verification/prompt.md` | current model, fact sheet | `state/runs/<date>/verification.md` |
 | C, model update | `C_model_update/prompt.md` | current model, state table, fact sheet, verification | `state/runs/<date>/change_log.md`, revised `state/current_model.md` and `state/state_table.md` |
-| D, writing | `D_writing/prompt.md` | revised model and table, change log, fact sheet, verification | `editions/markdown_format/<date>-ai-outlook-briefing.md` |
+| D, writing | `D_writing/prompt.md` | revised model and table, change log, fact sheet, verification | `editions/markdown_format/<date>-claude.md` |
 
 Every phase also reads `shared/reader_and_dimensions.md`. `<date>` is the edition's publication date.
 

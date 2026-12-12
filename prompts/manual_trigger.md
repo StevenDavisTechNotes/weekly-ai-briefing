@@ -17,12 +17,12 @@ reading every file it lists, with `<date>` set to the edition date.
 
 | Phase | Prompt | Writes |
 | --- | --- | --- |
-| A, research | `src/weekly_ai_briefing/prompts/A_research/prompt.md` | `state/runs/<date>/fact_sheet.md` |
-| B, verification | `src/weekly_ai_briefing/prompts/B_verification/prompt.md` | `state/runs/<date>/verification.md` |
-| C, model update | `src/weekly_ai_briefing/prompts/C_model_update/prompt.md` | `state/runs/<date>/change_log.md`, revised `state/current_model.md`, `state/state_table.md` and `state/background.md`, and on its first run the `_before.md` copies of all three in `state/runs/<date>/` |
-| D, writing | `src/weekly_ai_briefing/prompts/D_writing/prompt.md` | `editions/markdown_format/<date>-ai-outlook-briefing.md`; then `state/pronouncers.md` gains its new names by script |
+| A, research | `prompts/A_research/prompt.md` | `state/runs/<date>/fact_sheet.md` |
+| B, verification | `prompts/B_verification/prompt.md` | `state/runs/<date>/verification.md` |
+| C, model update | `prompts/C_model_update/prompt.md` | `state/runs/<date>/change_log.md`, revised `state/current_model.md`, `state/state_table.md` and `state/background.md`, and on its first run the `_before.md` copies of all three in `state/runs/<date>/` |
+| D, writing | `prompts/D_writing/prompt.md` | `editions/markdown_format/<date>-claude.md`; then `state/pronouncers.md` gains its new names by script |
 
-Every phase also reads `src/weekly_ai_briefing/prompts/shared/reader_and_dimensions.md`. Each phase's prompt says
+Every phase also reads `prompts/shared/reader_and_dimensions.md`. Each phase's prompt says
 "start a fresh conversation". If you can run each phase in its own subagent or fresh context, do so, passing it only
 the phase prompt and the date, so that verification is independent of the research it checks. If you cannot, run the
 phases one after another here, and in phase B re-open every source rather than relying on what you remember of phase A.
@@ -46,10 +46,10 @@ seven drafts.
   `D_writing/prompt.md`. Before finishing, check the edition file against them: the seven dimensions and other
   required `##` parts, five signals, footnotes all defined and all used, no URLs in running text, and the closing
   YAML block with exactly its five keys. Run `uv run weekly-ai-briefing check
-  editions/markdown_format/<date>-ai-outlook-briefing.md` and fix everything it reports.
+  editions/markdown_format/<date>-claude.md` and fix everything it reports.
 
 After phase D, run `uv run weekly-ai-briefing lexicon
-editions/markdown_format/<date>-ai-outlook-briefing.md` to add the edition's new names to the pronouncer lexicon.
+editions/markdown_format/<date>-claude.md` to add the edition's new names to the pronouncer lexicon.
 Then record how long each phase took, and the tokens it used where your harness reports them, with
 `uv run weekly-ai-briefing metrics <date> --phase <letter> --minutes <m> --tokens <t>` once per
 phase, which also writes `state/runs/<date>/metrics.md`.
