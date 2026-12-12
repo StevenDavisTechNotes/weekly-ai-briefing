@@ -1,4 +1,4 @@
-"""The whole weekly release: check, voice, publish, push, wait for GitHub Pages, then email.
+"""The whole weekly release: check, voice, publish, push, wait for GitHub Pages, email, then audit the audio.
 
 Stops before anything is generated or pushed if the tests or the newest edition fail their checks.
 """
@@ -7,6 +7,7 @@ import subprocess
 import time
 from datetime import date
 
+from weekly_ai_briefing.audio.mispronunciations import run as audit_audio
 from weekly_ai_briefing.audio.voicing import voice_latest
 from weekly_ai_briefing.config import MARKDOWN_FOLDER, REPO_ROOT
 from weekly_ai_briefing.edition.checks import check_path
@@ -56,4 +57,5 @@ def run_release() -> None:
 
     wait_for_page(edition_page_url(page_stem(edition_date)))
     send_latest_edition()
+    audit_audio(edition_date, None)  # a report for the next edition's lexicon; nothing in it blocks the release
     prune_and_report()

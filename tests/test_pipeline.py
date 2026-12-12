@@ -15,6 +15,7 @@ def calls(tmp_path, monkeypatch):
     monkeypatch.setattr(pipeline, "publish_site", lambda date, upload: made.append("site") or [])
     monkeypatch.setattr(pipeline, "page_is_live", lambda url: True)
     monkeypatch.setattr(pipeline, "send_latest_edition", lambda: made.append("email"))
+    monkeypatch.setattr(pipeline, "audit_audio", lambda date, sections: made.append("audit"))
     monkeypatch.setattr(pipeline, "prune_and_report", lambda: made.append("prune"))
     monkeypatch.setattr(pipeline.time, "sleep", lambda seconds: None)
     return made
@@ -32,6 +33,7 @@ def test_release_runs_every_step_in_order(calls):
         "git commit",
         "git push",
         "email",
+        "audit",
         "prune",
     ]
 

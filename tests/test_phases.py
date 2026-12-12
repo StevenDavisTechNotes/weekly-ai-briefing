@@ -83,15 +83,15 @@ def test_run_phase_saves_the_reply_when_files_are_missing(repo: Path, monkeypatc
 
 def test_build_request_adds_other_model_briefings_only_when_present(repo: Path):
     (repo / "state" / "README.md").write_text("# readme\n", encoding="utf-8")
-    names = [f"editions/gemini_version/{DATE}-gemini.md", f"editions/muse_version/{DATE}-muse.md"]
+    names = [f"editions/gemini_version/{DATE}-gemini.md", f"editions/other_version/{DATE}-other.md"]
     assert "_version/" not in g.build_request(g.PHASES["A"], DATE)
-    for name in [*names, "editions/muse_version/2026-11-14-muse.md"]:
+    for name in [*names, "editions/other_version/2026-11-14-other.md"]:
         (repo / name).parent.mkdir(parents=True, exist_ok=True)
         (repo / name).write_text("# Other\n", encoding="utf-8")
     request = g.build_request(g.PHASES["A"], DATE)
     for name in names:
         assert f"=== BEGIN {name} ===\n# Other\n=== END {name} ===" in request
-    assert "2026-11-14-muse.md" not in request
+    assert "2026-11-14-other.md" not in request
 
 
 def test_phase_d_gets_only_the_orientation_and_metadata_of_the_previous_edition(repo: Path):

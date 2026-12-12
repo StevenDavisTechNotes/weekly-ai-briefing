@@ -10,7 +10,7 @@ Read first:
 - `state/state_table.md`
 - `state/background.md`, if it exists: the earlier stories the model rests on
 - `editions/<model>_version/<date>-<model>.md` for each model that has one this week, such as
-  `editions/gemini_version/<date>-gemini.md` or `editions/muse_version/<date>-muse.md`: briefings other models wrote
+  `editions/gemini_version/<date>-gemini.md`: briefings other models wrote
   for the same week. They are comparative and not authoritative.
 
 Write: `state/runs/<date>/fact_sheet.md`, where `<date>` is today's date (the publication date).

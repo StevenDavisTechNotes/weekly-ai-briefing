@@ -24,7 +24,8 @@ Pipeline entry points:
   `sources`, `lexicon`, `mispronunciations`; `--help` lists each one's options.
 - `uv run weekly-ai-briefing release` — full publish flow, in order: pytest, edition rule check, voice generation
   (mp3s), Blogger conversion, `site` (upload mp3s as release assets, rebuild pages),
-  git add/commit/push, wait for GitHub Pages (up to 10 min), email, source-cache prune. It commits and pushes.
+  git add/commit/push, wait for GitHub Pages (up to 10 min), email, `mispronunciations` audit of the new audio,
+  source-cache prune. It commits and pushes.
 
 ## Layout
 
@@ -41,7 +42,7 @@ Pipeline entry points:
   is the model's history. See `state/README.md` for file formats and which phase writes what; do not hand-edit
   files a phase owns unless asked.
 - `editions/` — generated output per format (`markdown_format`, `html_format`, `blogger_format`, `mp3_format`, plus
-  `gemini_version`, `muse_version`, `extra_markdown`). `index.html` at root is the Pages index.
+  `gemini_version`, `extra_markdown`). `index.html` at root is the Pages index.
 - `source_document_cache/` — gitignored cache of sources read by phase A.
 - `models/` — Kokoro model files, not in git (see README for download).
 - `tests/` — pytest, one `test_<module>.py` per module. `documents/` — design notes (`model_selection.md`).
