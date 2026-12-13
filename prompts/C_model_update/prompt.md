@@ -55,6 +55,14 @@ change log readable on its own, since the reader may read it afterwards.
   depend heavily on the harness" is an example that qualified: it changed how every later benchmark is read.
 - Modest complexity. Prefer revising or merging a claim to adding one. Keep at most 12 claims, 8 watching items
   and 15 table rows.
+- Evidence for every leg. A claim rests on one or more separate legs, such as a mechanism, a kind of evidence or a
+  dimension the claim names (for example cost, protocol and framing). Keep at least one supporting item, with its
+  figure, source and edition date, for each leg, including legs that this week's facts did not touch. The model has
+  no size limit, so do not prune earlier evidence for length: drop an item only when it no longer bears on any leg,
+  or when a later item makes it redundant, and cite the earlier edition so the reader can follow it back.
+  Before writing a claim's "Why we believe it" and its closing summary, list the claim's legs and check that each
+  still has an item, and that every leg named in the summary does. If a leg has no verified support left, say so in
+  the claim and in the change log, and weaken the claim or drop the leg; do not leave it named without support.
 
 ## Steps
 
@@ -63,7 +71,10 @@ change log readable on its own, since the reader may read it afterwards.
    strengthened, and gets a new test with a later date; a watching item at its deadline is promoted or dropped.
    No entry may stay on the calendar past its date.
 1. For each claim, decide: holds, strengthened, weakened, revised, or retired. Retire a claim that was refuted, that
-   another claim absorbed, or that turned out to be churn.
+   another claim absorbed, or that turned out to be churn. Apply "Evidence for every leg" to every claim you
+   rewrite, including those that hold. Set "Last revised" to this edition's date only when the claim's wording,
+   confidence or test changed. Change a claim's confidence (firm or provisional) only on evidence, and give the
+   reason, with fact ids, in that claim's change-log entry.
 2. For each watching item, decide: promote, keep, merge or drop, and set its lane, rank and "Last evidence" date by
    the watching list discipline in `state/README.md`. Drop or merge items that saw no evidence for the stale
    period of their lane (four weeks fast, twelve weeks slow).

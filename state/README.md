@@ -36,9 +36,14 @@ As of: YYYY-MM-DD
 
 - Claim: one or two sentences stating what we believe and the mechanism behind it.
 - Dimensions: the briefing dimensions it bears on.
-- Introduced: YYYY-MM-DD. Last revised: YYYY-MM-DD.
+- Introduced: YYYY-MM-DD. Last revised: YYYY-MM-DD, the edition date when the claim's wording, confidence or test
+  last changed. Adding evidence to a claim that otherwise holds does not change it.
 - Confidence: firm or provisional.
-- Why we believe it: two to four sentences of evidence, with sources named in words and dates.
+- Why we believe it: a bulleted list of evidence, one bullet per item, grouped by the claim's legs. Earlier
+  evidence stays as one bullet per item with its figure, source and edition date; this week's evidence goes under
+  an "In the week to <date>" bullet with nested bullets. Add counter-evidence under an "Against the claim" bullet.
+  There is no length limit; keep every item that still bears on a leg of the claim, and keep the edition dates so
+  the evidence can be traced back.
 - Would be wrong if: an observable outcome, stated to the specification standard below.
 - Check each week: the named pages, releases or series where a reading of that test would appear, so research can
   open each one directly.
