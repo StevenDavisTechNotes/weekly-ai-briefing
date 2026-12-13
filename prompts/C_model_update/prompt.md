@@ -63,6 +63,8 @@ change log readable on its own, since the reader may read it afterwards.
   Before writing a claim's "Why we believe it" and its closing summary, list the claim's legs and check that each
   still has an item, and that every leg named in the summary does. If a leg has no verified support left, say so in
   the claim and in the change log, and weaken the claim or drop the leg; do not leave it named without support.
+  Keep dated future events that a claim's test or reading depends on, such as lock-up expiries, scheduled releases or
+  deadlines, in that claim's evidence until the date has passed and the outcome is recorded.
 
 ## Steps
 
