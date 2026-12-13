@@ -1,4 +1,4 @@
-from weekly_ai_briefing.audio.speech_text import markdown_to_speech_text, split_sentences
+from weekly_ai_briefing.audio.speech_text import likely_abbreviations, markdown_to_speech_text, split_sentences
 
 
 def test_headings_become_sentences():
@@ -52,3 +52,24 @@ def test_split_sentences_joins_short_pieces_to_a_neighbour():
 
 def test_split_sentences_empty_text():
     assert split_sentences("  \n\n ") == []
+
+
+def test_speech_text_drops_abbreviation_periods_so_they_are_not_sentence_ends():
+    markdown = (
+        "The U.S. Treasury sold notes, per 24/7 Wall St. on Friday, e.g. at 3 p.m. today, HP Inc. said, etc. "
+        "Announcement No. 63 followed. No. That is wrong."
+    )
+    assert markdown_to_speech_text(markdown) == (
+        "The US Treasury sold notes, per 24/7 Wall St on Friday, for example at 3 pm today, HP Inc said, etc "
+        "Announcement No 63 followed. No. That is wrong."
+    )
+
+
+def test_likely_abbreviations_lists_only_unhandled_words_with_periods():
+    markdown = "The U.S. and NASDAQ moved. The Gov. said the FOMC met. Sen. Lee spoke at 3 p.m., e.g. on Ph.D. pay."
+    found = likely_abbreviations(markdown)
+    assert list(found) == ["Gov.", "Ph.D."]
+    assert (
+        found["Gov."]
+        == "...The US and NASDAQ moved. The Gov. said the FOMC met. Sen. Lee spoke at 3 pm, for example on P..."
+    )

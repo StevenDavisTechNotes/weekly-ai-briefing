@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+from weekly_ai_briefing.audio.speech_text import likely_abbreviations
 from weekly_ai_briefing.audio.synthesis import SpokenFlag, generate_mp3, make_audio_checker
 from weekly_ai_briefing.config import MARKDOWN_FOLDER, MP3_FOLDER
 from weekly_ai_briefing.edition.bottom_matter import split_bottom_matter
@@ -10,6 +11,7 @@ from weekly_ai_briefing.edition.sections import Section, is_text_only, split_sec
 from weekly_ai_briefing.pronunciation.markup import pronunciations
 
 SPEECH_CHECK_REPORT = "speech_check.md"
+LIKELY_ACRONYMS_REPORT = "likely_acronyms.md"
 
 
 def select_sections(requested: list[int] | None, count: int) -> set[int]:
@@ -37,6 +39,20 @@ def write_speech_check_report(path: Path, flags: dict[int, list[SpokenFlag]]) ->
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+def write_likely_acronyms_report(path: Path, found: dict[int, dict[str, str]]) -> None:
+    """Lists the abbreviations with periods that the voicing has no rule or pronouncer for, for review."""
+    lines = [
+        "# Likely abbreviations",
+        "",
+        "Words with periods that no pronouncer or abbreviation rule covers, so the voice stops at the period and says "
+        "them as the engine guesses. Add a pronouncer or an abbreviation rule for any it gets wrong.",
+        "",
+    ]
+    for number, items in sorted(found.items()):
+        lines += [f"- Section {number}: {token}: {sentence}" for token, sentence in items.items()]
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
 def voice_sections(
     *,
     briefing_stem: str,
@@ -49,6 +65,7 @@ def voice_sections(
     edition_folder.mkdir(parents=True, exist_ok=True)
     pronounced = pronunciations("\n".join(section.markdown for section in sections))
     flags: dict[int, list[SpokenFlag]] = {}
+    unknown: dict[int, dict[str, str]] = {}
     for number, section in enumerate(sections, start=1):
         if number not in selected:
             continue
@@ -56,12 +73,16 @@ def voice_sections(
         if is_text_only(section):
             print("  Text-only section; nothing to generate")
             continue
+        unknown[number] = likely_abbreviations(section.markdown, pronounced)
         flags[number] = generate_mp3(
             section.markdown,
             edition_folder / mp3_filename(briefing_stem, number),
             pronounced,
             checker,
         )
+    acronyms = edition_folder / LIKELY_ACRONYMS_REPORT
+    write_likely_acronyms_report(acronyms, unknown)
+    print(f"Likely acronyms: {sum(len(found) for found in unknown.values())} to review; see {acronyms}")
     if checker is not None:
         report = edition_folder / SPEECH_CHECK_REPORT
         write_speech_check_report(report, flags)
