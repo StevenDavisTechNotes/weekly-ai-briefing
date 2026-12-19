@@ -30,7 +30,7 @@ lists the files to read and write. Two ready-made ways:
   sheet; the drafts are kept in `state/runs/<date>/research_drafts/`, so a rerun after a failed merge reuses them.
   Pass `--single-research` to run phase A as one request instead.
   Every page phase A fetches is copied to `source_document_cache/<date>/`, which git ignores. After each phase it
-  records minutes and tokens and rewrites `state/runs/<date>/metrics.md`; after phase D it adds the edition's new
+  records minutes and rewrites `state/runs/<date>/metrics.md`; after phase D it adds the edition's new
   names to `state/pronouncers.md`. `uv run weekly-ai-briefing metrics --history` lists past runs.
   After phase D it checks the edition against the writing rules a script can check (parts, signals, footnotes,
   URLs, metadata keys, length, figures written in digits) and prints anything to fix by hand.

@@ -50,8 +50,8 @@ seven drafts.
 
 After phase D, run `uv run weekly-ai-briefing lexicon
 editions/markdown_format/<date>-claude.md` to add the edition's new names to the pronouncer lexicon.
-Then record how long each phase took, and the tokens it used where your harness reports them, with
-`uv run weekly-ai-briefing metrics <date> --phase <letter> --minutes <m> --tokens <t>` once per
+Then record how long each phase took, and the model that did it (ID with effort suffix), with
+`uv run weekly-ai-briefing metrics <date> --phase <letter> --minutes <m> --model <model-id:effort>` once per
 phase, which also writes `state/runs/<date>/metrics.md`.
 
 ## When finished

@@ -11,9 +11,7 @@ Run it as `uv run weekly-ai-briefing generate [PHASES] [--date YYYY-MM-DD]`; wit
 
 import re
 import shutil
-import threading
 import time
-from collections import Counter
 from collections.abc import Callable, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
@@ -52,10 +50,6 @@ STATE_README = STATE_FOLDER / "README.md"
 CURRENT_MODEL = STATE_FOLDER / "current_model.md"
 STATE_TABLE = STATE_FOLDER / "state_table.md"
 BACKGROUND = STATE_FOLDER / "background.md"
-
-# Tokens and requests across every call, including parallel research workers; run_phase records each phase's share.
-USAGE: Counter[str] = Counter()
-USAGE_LOCK = threading.Lock()
 
 FILE_BLOCK = re.compile(r"^=== BEGIN (?P<path>\S+) ===\n(?P<body>.*?)^=== END (?P=path) ===$", re.MULTILINE | re.DOTALL)
 
@@ -366,17 +360,6 @@ def stream_message(
     raise AssertionError("unreachable")
 
 
-def count_usage(response: Message) -> None:
-    usage = response.usage
-    tokens = sum(
-        getattr(usage, name, 0) or 0
-        for name in ("input_tokens", "output_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")
-    )
-    with USAGE_LOCK:
-        USAGE["tokens"] += tokens
-        USAGE["requests"] += 1
-
-
 def send(
     client: Anthropic,
     system_prompt: str,
@@ -395,7 +378,6 @@ def send(
 
     for _ in range(MAX_CONTINUATIONS + 1):
         response = stream_message(client, system_prompt, messages, tools)
-        count_usage(response)
         if cache_date is not None:
             save_fetch_results(cache_date, response.content)
 
@@ -437,7 +419,7 @@ def run_phase(
 ) -> None:
     phase = PHASES[letter]
     print(f"Phase {letter} ({phase.name})...")
-    started, before = time.monotonic(), USAGE.copy()
+    started = time.monotonic()
     if letter == "A" and parallel_research:
         check_inputs(phase, date)
         request = build_request(phase, date, research_drafts(client, date), LEAD_PREFACE)
@@ -465,15 +447,7 @@ def run_phase(
         raw.write_text(reply, encoding="utf-8")
         raise SystemExit(f"Phase {letter}: {error}. The full reply is saved in {raw}") from error
 
-    used = USAGE - before
-    record_usage(
-        date,
-        letter,
-        (time.monotonic() - started) / 60,
-        used["tokens"],
-        used["requests"],
-        model=f"{MODEL}:{EFFORT}",
-    )
+    record_usage(date, letter, (time.monotonic() - started) / 60, model=f"{MODEL}:{EFFORT}")
     for name, text in files.items():
         path = expected[name]
         if path == edition_path(date):

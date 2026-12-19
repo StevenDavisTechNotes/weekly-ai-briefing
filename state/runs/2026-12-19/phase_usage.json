@@ -1,0 +1,22 @@
+{
+  "A": {
+    "minutes": 45.0,
+    "tokens": null,
+    "model": "anthropic/claude-sonnet-5-5:high"
+  },
+  "B": {
+    "minutes": 10.0,
+    "tokens": null,
+    "model": "anthropic/claude-sonnet-5-5:high"
+  },
+  "C": {
+    "minutes": 26.0,
+    "tokens": null,
+    "model": "anthropic/claude-sonnet-5-5:high"
+  },
+  "D": {
+    "minutes": 17.0,
+    "tokens": null,
+    "model": "anthropic/claude-sonnet-5-5:high"
+  }
+}

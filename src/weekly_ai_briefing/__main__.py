@@ -97,7 +97,7 @@ def metrics(args: argparse.Namespace) -> None:
     if args.date is None:
         raise ValueError("give an edition date, or --history")
     if args.phase:
-        record_usage(args.date, args.phase, args.minutes, args.tokens, model=args.model)
+        record_usage(args.date, args.phase, args.minutes, model=args.model)
     print(f"wrote {write_metrics(args.date)}")
 
 
@@ -252,7 +252,6 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_argument("date", nargs="?", help="edition date, YYYY-MM-DD")
     sub.add_argument("--phase", choices=PHASE_LETTERS, help="record usage for this phase instead")
     sub.add_argument("--minutes", type=float)
-    sub.add_argument("--tokens", type=int)
     sub.add_argument(
         "--model",
         help="exact model ID with effort suffix, as the harness reports it, such as anthropic/claude-haiku-5-5:high",

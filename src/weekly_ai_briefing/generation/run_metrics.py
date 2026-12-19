@@ -1,14 +1,13 @@
 """Run metrics: one small file per edition, so research quality and cost can be followed week to week.
 
 Counts come from the run's own files: facts per dimension, change types, source types, read types, sites and the
-coverage check from the fact sheet; verdicts from the verification; spoken words from the edition. Minutes and
-tokens per phase come from
-state/runs/<date>/phase_usage.json, which the API script writes, or which `--phase` adds to by hand for a run in an
-agent harness.
+coverage check from the fact sheet; verdicts from the verification; spoken words from the edition. Minutes per phase
+come from state/runs/<date>/phase_usage.json, which the API script writes, or which `--phase` adds to by hand for a run
+in an agent harness.
 
 Run it as `uv run weekly-ai-briefing metrics`:
     metrics 2026-11-28                                                          # write metrics.md
-    metrics 2026-11-28 --phase A --minutes 108 --tokens 396139 --model <model-id:effort>
+    metrics 2026-11-28 --phase A --minutes 108 --model <model-id:effort>
     metrics --history                                                           # one line per run
 """
 
@@ -61,8 +60,6 @@ def usage_path(date: str) -> Path:
 
 class PhaseUsage(TypedDict, total=False):
     minutes: float
-    tokens: float | None
-    requests: float
     model: str
 
 
@@ -75,26 +72,17 @@ def record_usage(
     date: str,
     phase: str,
     minutes: float | None = None,
-    tokens: int | None = None,
-    requests: int | None = None,
     model: str | None = None,
 ) -> None:
-    """Adds one phase's minutes, tokens and requests to the run's usage file, adding to any earlier figures.
+    """Adds one phase's minutes to the run's usage file, adding to any earlier figures.
 
     `model` is the exact model ID with its effort suffix (such as anthropic/claude-haiku-5-5:high) of the model that did
     the phase's work; a second, different ID is listed after the first.
     """
     usage = load_usage(date)
     entry = usage.setdefault(phase, {})
-    if not tokens:
-        tokens = None  # no count, or a zero from a harness that does not report one: stored as null
     if minutes is not None:
         entry["minutes"] = round(entry.get("minutes", 0) + minutes, 1)
-    if tokens is not None:
-        entry["tokens"] = round((entry.get("tokens") or 0) + tokens, 1)
-    if requests is not None:
-        entry["requests"] = round(entry.get("requests", 0) + requests, 1)
-    entry.setdefault("tokens", None)
     if model is not None:
         models = [name for name in entry.get("model", "").split(", ") if name]
         if model not in models:
@@ -192,12 +180,10 @@ def format_metrics(date: str, m: dict[str, Any]) -> str:
         else "- Spoken words in the edition: not written yet.",
     ]
     if m["usage"]:
-        lines += ["", "| Phase | Minutes | Tokens | Requests | Model |", "|---|---|---|---|---|"]
+        lines += ["", "| Phase | Minutes | Model |", "|---|---|---|"]
         for phase, entry in sorted(m["usage"].items()):
-            cells = [
-                f"{entry[key]:,.0f}" if entry.get(key) is not None else "" for key in ("minutes", "tokens", "requests")
-            ]
-            lines.append(f"| {phase} | {' | '.join(cells)} | {entry.get('model', '')} |")
+            minutes = f"{entry['minutes']:,.0f}" if entry.get("minutes") is not None else ""
+            lines.append(f"| {phase} | {minutes} | {entry.get('model', '')} |")
     return "\n".join(lines) + "\n"
 
 

@@ -7,9 +7,11 @@ entry, edit its IPA here; later editions follow it.
 
 | Name | IPA | First used |
 |---|---|---|
+| Aaronson | ˈɛɹənsən | 2026-12-19 |
 | AeiROBOT | ˈeɪ ɹˈoʊbɑːt | 2026-12-12 |
 | AGCO | ˈæɡkoʊ | 2026-12-12 |
 | AgiBot | ˈeɪdʒiːbɑːt | 2026-12-12 |
+| Algorithmiq | ˌælɡəɹˈɪðmɪk | 2026-12-19 |
 | Alpöge | ɑːlpˈɜːɡeɪ | 2026-11-28 |
 | Alsobrooks | ˈɔːlsoʊbɹʊks | 2026-11-21 |
 | Anthropic | ænθɹˈɑːpɪk | 2026-12-06 |
@@ -18,21 +20,28 @@ entry, edit its IPA here; later editions follow it.
 | BaFin | bˈɑːfɪn | 2026-12-12 |
 | Banque de France | bˈɑːŋk də fɹˈɑːns | 2026-11-21 |
 | Bessent | bˈɛsənt | 2026-11-21 |
+| BlueQubit | blˈuːkjuːbɪt | 2026-12-19 |
 | Bonta | bˈɑːntə | 2026-11-21 |
 | Cenotian | sɛnˈoʊʃən | 2026-12-05 |
 | Cerebras | sˌɛɹəbɹˈæs | 2026-11-21 |
 | cited | sˈaɪtɪd | 2026-12-06 |
 | citing | sˈaɪtɪŋ | 2026-12-06 |
 | Coweta | koʊˈiːtə | 2026-11-28 |
+| Doosan | dˈuːsɑːn | 2026-12-19 |
 | Dragos | dɹˈɑːɡoʊs | 2026-11-21 |
 | Euler | ˈɔɪlɚ | 2026-11-28 |
 | Floquet | flˈoʊkeɪ | 2026-12-05 |
+| Forter | fˈɔːɹtɚ | 2026-12-19 |
+| FS-ISAC | ɛf ɛs ˈaɪsæk | 2026-12-19 |
 | Gallego | ɡɑːlˈeɪɡoʊ | 2026-12-12 |
+| Goolsbee | ɡˈuːlzbi | 2026-12-19 |
 | Huang | hwˈɑːŋ | 2026-12-05 |
 | Ipsos | ˈɪpsoʊs | 2026-12-12 |
 | Jakub Pachocki | jˈɑːkʊb pɑːhˈɔtski | 2026-11-28 |
 | John Moolenaar | dʒˈɑːn mˈuːlənɑːɹ | 2026-11-28 |
+| Khandaker | kɑːndˈɑːkɚ | 2026-12-19 |
 | Khosla | kˈoʊslə | 2026-11-21 |
+| Kiltz | kˈɪlts | 2026-12-19 |
 | Kimi | kˈiːmi | 2026-11-28 |
 | Levent Alpöge | lˈɛvɛnt ɑːlpˈɜːɡeɪ | 2026-11-28 |
 | Loudoun | lˈaʊdən | 2026-11-21 |
@@ -42,14 +51,19 @@ entry, edit its IPA here; later editions follow it.
 | Maia | mˈaɪə | 2026-11-21 |
 | Maksym Radziwill | mˈæksɪm ɹˈædʒɪwɪl | 2026-11-28 |
 | Mathlib | mˈæθlɪb | 2026-11-28 |
+| Megaspeed | mˈɛɡəspiːd | 2026-12-19 |
 | Mellum | mˈɛləm | 2026-11-28 |
 | METR | mˈiːɾɚ | 2026-12-06 |
+| Mistral | mɪstɹˈɑːl | 2026-12-19 |
 | Mythos | mˈɪθoʊs | 2026-12-05 |
 | Navier-Stokes | nævjˈeɪ stˈoʊks | 2026-11-28 |
 | Nscale | ɛnskˈeɪl | 2026-12-12 |
 | Oratomic | ɔːɹətˈɑːmɪk | 2026-11-28 |
+| Orix | ˈɔːɹɪks | 2026-12-19 |
 | Ornn | ˈɔːɹn | 2026-12-05 |
 | Pachocki | pɑːhˈɔtski | 2026-11-28 |
+| Plandek | plˈændɛk | 2026-12-19 |
+| Plock | pwˈɔtsk | 2026-12-19 |
 | Premji | pɹˈɛmdʒi | 2026-11-21 |
 | preprint | pɹˈiːpɹɪnt | 2026-12-06 |
 | preprints | pɹˈiːpɹɪnts | 2026-12-06 |
@@ -59,6 +73,7 @@ entry, edit its IPA here; later editions follow it.
 | Qwen | tʃwˈɛn | 2026-11-28 |
 | Riemann | ɹˈiːmɑːn | 2026-11-28 |
 | RIKEN | ɹˈiːkɛn | 2026-11-21 |
+| Ruhr | ɹˈʊɚ | 2026-12-19 |
 | Runta | ɹˈʌntə | 2026-11-21 |
 | Shirudo | ʃɪɹˈuːdoʊ | 2026-11-28 |
 | Skild | skˈɪld | 2026-12-12 |
@@ -66,9 +81,15 @@ entry, edit its IPA here; later editions follow it.
 | TeraWulf | tˈɛɹəwʌlf | 2026-12-05 |
 | trapped ion | tɹˈæpt ˈaɪən | 2026-12-06 |
 | trapped-ion | tɹˈæpt ˈaɪən | 2026-12-06 |
+| Tsinghua | tʃˈɪŋhwɑː | 2026-12-19 |
 | TÜV Rheinland | tˈuːf ɹˈaɪnlænd | 2026-12-05 |
 | TÜV SÜD | tˈuːf zˈuːt | 2026-12-12 |
 | Unitree | jˈuːnɪtɹiː | 2026-12-05 |
 | Vercel | vɚsˈɛl | 2026-11-28 |
 | Warsh | wˈɑːɹʃ | 2026-12-05 |
+| Waystone | wˈeɪstoʊn | 2026-12-19 |
+| Woori | wˈʊɹi | 2026-12-19 |
+| Wuille | wˈiːleɪ | 2026-12-19 |
 | Yarin Gal | jˈɑːɹɪn ɡˈæl | 2026-11-28 |
+| Zhang | dʒˈɑːŋ | 2026-12-19 |
+| Zhipu | dʒˈiːpuː | 2026-12-19 |
