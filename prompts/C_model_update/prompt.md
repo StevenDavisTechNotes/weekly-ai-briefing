@@ -9,8 +9,9 @@ Read first:
 - `state/current_model.md`
 - `state/state_table.md`
 - `state/background.md`
-- `state/runs/<date>/fact_sheet.md`
-- `state/runs/<date>/verification.md`
+- `state/runs/<date>/verified_facts.md`: the fact sheet with phase B's verdicts and corrections already applied,
+  dropped facts removed; its Model check, Linked chains, Coverage check and Research limits parts are corrected too
+- `state/runs/<date>/verification.md`, for its flags and whole-sheet notes
 
 Write:
 
@@ -33,7 +34,8 @@ Before reading the model, look for `state/runs/<date>/current_model_before.md`,
 Either way, write the revised files to `state/current_model.md`, `state/state_table.md` and
 `state/background.md`.
 
-Use only facts whose verdict is confirmed or corrected, with corrections applied. Unconfirmed facts may inform the
+Use only facts whose "Verdict" line is confirmed or corrected; corrections are already applied in
+`verified_facts.md`, so never go back to `fact_sheet.md`. Unconfirmed facts may inform the
 watching list but never a claim, a table reading or a figure.
 
 Do not stop for the reader's review or approval after this phase; phase D follows without a pause. Still make the
@@ -86,7 +88,7 @@ change log readable on its own, since the reader may read it afterwards.
 4. For each table row, update latest shift, major trend, direction, regime and last reading from verified facts.
    Change a regime only when the row's written criteria for the new level are met. Add or remove rows only for
    the reasons in `state/README.md`.
-5. Read the fact sheet's linked chains. A chain whose facts are verified may support a watching item or a claim
+5. Read the linked chains in `verified_facts.md`. A chain whose facts are verified may support a watching item or a claim
    revision; it counts as independent support only where its facts come from independent sources. A reading of
    an opaque market, such as private credit, may be inferred from verified market signals; mark it "inferred
    from" in the row's last reading and name the signals.

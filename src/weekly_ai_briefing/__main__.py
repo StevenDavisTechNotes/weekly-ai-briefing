@@ -101,6 +101,12 @@ def metrics(args: argparse.Namespace) -> None:
     print(f"wrote {write_metrics(args.date)}")
 
 
+def verified(args: argparse.Namespace) -> None:
+    from weekly_ai_briefing.generation.verified_facts import write_verified
+
+    print(f"wrote {write_verified(args.date)}")
+
+
 def sources(args: argparse.Namespace) -> int:
     from weekly_ai_briefing.generation.source_cache import check as check_sources
     from weekly_ai_briefing.generation.source_cache import prune_and_report
@@ -257,6 +263,9 @@ def build_parser() -> argparse.ArgumentParser:
         help="exact model ID with effort suffix, as the harness reports it, such as anthropic/claude-haiku-5-5:high",
     )
     sub.add_argument("--history", action="store_true", help="print one line per run")
+
+    sub = command("verified", verified, "build verified_facts.md from the fact sheet and verification")
+    sub.add_argument("date", help="edition date, YYYY-MM-DD")
 
     sub = command("sources", sources, "manage the short-lived cache of sources phase A read")
     what = sub.add_mutually_exclusive_group(required=True)

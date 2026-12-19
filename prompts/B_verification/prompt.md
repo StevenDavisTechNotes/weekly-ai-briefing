@@ -10,7 +10,9 @@ Read first:
 - `state/current_model.md`
 - `state/runs/<date>/fact_sheet.md`
 
-Write: `state/runs/<date>/verification.md`.
+Write: `state/runs/<date>/verification.md`. Never edit `fact_sheet.md`: phase A's file stays as phase A left it. Phases C
+and D read `state/runs/<date>/verified_facts.md` instead, which a script builds from the fact sheet and your
+verification file (see "Corrections" below), so every correction you write is applied there for you.
 
 ## What to do
 
@@ -44,10 +46,10 @@ For every fact in the fact sheet:
    inference written as if it were reported.
 5. Give one verdict:
    - confirmed: the source supports the fact as written.
-   - corrected: the source supports a corrected version; give the correction. Use it only when a figure, date,
-     quote or headline claim in the fact is wrong or unsupported. A caveat, a missing detail, a source-type label
-     or other context that does not change what the briefing may say is not a correction: give "confirmed" and put
-     the note after it.
+   - corrected: the source supports a corrected version; give the correction in the verdict line and as a
+     correction block (see "Corrections"). Use it only when a figure, date, quote or headline claim in the fact is
+     wrong or unsupported. A caveat, a missing detail, a source-type label or other context that does not change
+     what the briefing may say is not a correction: give "confirmed" and put the note after it.
    - unconfirmed: the source could not be read, or it does not clearly support the fact. The fact may be
      mentioned only with that caveat and its figures may not be used.
    - dropped: the source contradicts the fact, or the fact is noise under the research rules.
@@ -68,14 +70,44 @@ and never a conclusion drawn from one slice of it:
 - Coverage check: for every "unconfirmed" development, open the URL the other briefing cites (if any) and the
   primary document it points to, and flag any that a source you can find does confirm. Do not flag a detail the
   line says no source carries.
+- Lead-written sections: the fact sheet's Model check, Linked chains, Coverage check and Research limits were written
+  by the research lead, and phases C and D rely on them as much as on the facts. Read each in full against the
+  facts and the verdicts. Look for typos and clumsy or misleading wording; fact ids that cite the wrong fact or a
+  dropped one; a line that states a figure, date or characterization the verdicts corrected; a claim, row or
+  watching item with no line, or two lines; a coverage line with no status or two. Put each fix in a section
+  correction (see "Corrections"), and list what you found in Flags. Do not rewrite a section that is sound.
+
+## Corrections
+
+Phase A's fact sheet is not edited. Instead, `verification.md` carries two parts that a script applies to a copy of
+it, `verified_facts.md`:
+
+- `## Fact corrections`: one `### F-nn` block for each fact whose verdict is "corrected", and for no other fact. A
+  block holds replacement fields in the fact sheet's own form, each starting with `- Name: ` (Fact, Figures, Source
+  text, Source, Source type, Read, Bears on, Change type, Expected vs. happened, Consequence, Inference), plus
+  `- Heading: [Dimension] Short label` when the heading is wrong. A replacement field replaces the whole field,
+  including its indented lines, so give the field in full, and only the fields that change. Write the corrected
+  wording exactly as phases C and D may use it: a corrected figure appears in the field, not in a note about it.
+- `## Section corrections`: one `### <section>` block for each of Model check, Linked chains, Coverage check or
+  Research limits that needs a fix, holding pairs of lines `- Find: <exact text>` and `- Replace: <new text>`. Each
+  find must match exactly once in that section of the fact sheet, so quote enough of the line to be unique.
+
+After writing the file, run `uv run weekly-ai-briefing verified <date>`, if you can run commands. It builds
+`state/runs/<date>/verified_facts.md`: a verdict line after each fact's heading, dropped facts removed, every
+correction applied. It stops with a message and writes nothing when a fact has no verdict, a corrected fact has no
+correction block, a block names a field the fact lacks, a find does not match once, or the fact sheet's Model check
+lacks a line for a claim, watching item or state-table row of the model, or has two. Fix what it reports (a missing
+or doubled Model check line is a section correction) and run it again.
 
 ## Splitting the work
 
 If you can hand work to parallel workers, give each a slice of about 20 consecutive facts. A worker follows "What to
-do" for its own facts only and returns their verdict lines in the Verdicts format, with a one-line flag for any
-fact whose change type or source type looks wrong. It makes no count and no statement about the sheet as a whole.
-The lead puts the verdict lines in fact order into `state/runs/<date>/verification.md`, and only then does the
-whole-sheet pass above itself.
+do" for its own facts only and returns their verdict lines in the Verdicts format, a correction block (as in
+"Corrections") for each fact it corrects, and a one-line flag for any fact whose change type or source type looks
+wrong. It makes no count and no statement about the sheet as a whole. The lead puts the verdict lines in fact order
+into `state/runs/<date>/verification.md`, and the correction blocks in fact order under `## Fact corrections`, and
+only then does the whole-sheet pass above itself, including the lead-written sections, and runs the `verified`
+command.
 
 ## Verification file format
 
@@ -91,13 +123,29 @@ Edition: YYYY-MM-DD.
 - F-03: unconfirmed. Source could not be read; only a digest carried it.
 - F-04: dropped. Reason.
 
+## Fact corrections
+
+### F-02
+- Heading: [Dimension] Corrected short label
+- Figures: the corrected figures, in full.
+- Expected vs. happened: the corrected sentence.
+
+## Section corrections
+
+### Coverage check
+- Find: exact text from the fact sheet's Coverage check
+- Replace: the corrected text
+
 ## Source mix
 
 Counts by source type and any site above about a tenth of the facts, copied from the script's lines.
 
 ## Flags
 
-Mislabelled change types, unchecked model claims or rows, and anything else phase C should know.
+Mislabelled change types, unchecked model claims or rows, wording problems found in the lead-written sections, and
+anything else phase C should know.
 ```
+
+Leave out `## Fact corrections` or `## Section corrections` when there is nothing to put in it.
 
 Do not add new facts, write analysis, or edit the fact sheet.

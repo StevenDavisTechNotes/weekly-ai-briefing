@@ -46,7 +46,7 @@ def repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     run.mkdir(parents=True)
     for path in ("state/current_model.md", "state/state_table.md"):
         (tmp_path / path).write_text(f"# {path}\n", encoding="utf-8")
-    for name in ("change_log.md", "fact_sheet.md", "verification.md"):
+    for name in ("change_log.md", "fact_sheet.md", "verified_facts.md", "verification.md"):
         (run / name).write_text(f"# {name}\n", encoding="utf-8")
     return tmp_path
 
@@ -195,8 +195,11 @@ def test_phase_b_request_carries_the_whole_sheet_counts(repo: Path, monkeypatch:
         g,
         "send",
         lambda client, system, messages, tools, **_: (
-            requests.append(messages[0]["content"]) or f"=== BEGIN {name} ===\n# Verification\n=== END {name} ===\n"
+            requests.append(messages[0]["content"])
+            or f"=== BEGIN {name} ===\n## Verdicts\n\n- F-01: confirmed.\n- F-02: dropped.\n=== END {name} ===\n"
         ),
     )
     g.run_phase(client=None, letter="B", date=DATE)  # ty: ignore[invalid-argument-type]
     assert "- Source types: primary 1, wire or trade 1." in requests[0]
+    built = (repo / "state" / "runs" / DATE / "verified_facts.md").read_text(encoding="utf-8")
+    assert "### F-01 [Quantum] One\n\n- Verdict: confirmed" in built and "F-02" not in built

@@ -20,7 +20,7 @@ Before finishing a change, run ruff format/check, ty and pytest; the pre-commit 
 Pipeline entry points:
 - `uv run weekly-ai-briefing <command>` (same as `uv run python -m weekly_ai_briefing <command>`) is the only command
   line; `weekly_ai_briefing/__main__.py` only parses arguments and calls the library. Commands: `generate` (phases A–D
-  via the Claude API), `check`, `voice [--section N] [--no-check]`, `email`, `blogger`, `site`, `release`, `metrics`,
+  via the Claude API), `check`, `voice [--section N] [--no-check]`, `email`, `blogger`, `site`, `release`, `metrics`, `verified`,
   `sources`, `lexicon`, `mispronunciations`, and the history commands `reindex` (rebuild `state/history.sqlite` from
   every edition), `search "<FTS5 query>"` and `trend [row] [--watching]` (week-by-week state table rows and watching
   list) and `claims [id or name]` (status of each claim, watching item and story across runs' change logs); `--help` lists each one's options.
@@ -35,7 +35,7 @@ Pipeline entry points:
   each importing only the ones listed before it: `pronunciation/` (`{Name|IPA}` markup, lexicon); `edition/` (file
   names, sections, bottom matter, rule checks); `audio/` (speech text, Kokoro, ffmpeg, Whisper, speech check,
   voicing, mispronunciation report); `rendering/` (markdown to HTML, Jinja2 `html_templates/`); `generation/` (the
-  phase driver `phases`, `run_metrics`, `source_cache`); `history/` (SQLite full-text `index` of the editions and
+  phase driver `phases`, `run_metrics`, `source_cache`, `verified_facts`); `history/` (SQLite full-text `index` of the editions and
   `trend` timelines; derived, rebuildable); `publishing/` (Pages `site`, GitHub `releases`, `blogger`, `mail`, the
   `pipeline` behind `release`).
 - `prompts/` — phase prompts (`A_research`, `B_verification`, `C_model_update`, `D_writing`,

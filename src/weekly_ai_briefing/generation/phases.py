@@ -43,6 +43,7 @@ from weekly_ai_briefing.edition.bottom_matter import format_bottom_matter, split
 from weekly_ai_briefing.edition.checks import DIMENSIONS, check_edition, parts
 from weekly_ai_briefing.generation.run_metrics import record_usage, sheet_counts, write_metrics
 from weekly_ai_briefing.generation.source_cache import save_fetch_results
+from weekly_ai_briefing.generation.verified_facts import write_verified
 from weekly_ai_briefing.pronunciation.lexicon import mismatches, read_lexicon, update_lexicon
 
 SHARED_PROMPT = PROMPT_FOLDER / "shared" / "reader_and_dimensions.md"
@@ -152,7 +153,7 @@ PHASES: dict[str, Phase] = {
         name="verification",
         prompt=PROMPT_FOLDER / "B_verification" / "prompt.md",
         inputs=lambda date: [SHARED_PROMPT, STATE_README, CURRENT_MODEL, run_folder(date) / "fact_sheet.md"],
-        outputs=lambda date: [run_folder(date) / "verification.md"],
+        outputs=lambda date: [run_folder(date) / "verification.md"],  # then verified_facts.md, built by script
         tools=VERIFICATION_TOOLS,
     ),
     "C": Phase(
@@ -163,7 +164,7 @@ PHASES: dict[str, Phase] = {
             STATE_README,
             CURRENT_MODEL,
             STATE_TABLE,
-            run_folder(date) / "fact_sheet.md",
+            run_folder(date) / "verified_facts.md",
             run_folder(date) / "verification.md",
         ],
         outputs=lambda date: [run_folder(date) / "change_log.md", CURRENT_MODEL, STATE_TABLE, BACKGROUND],
@@ -179,7 +180,7 @@ PHASES: dict[str, Phase] = {
             CURRENT_MODEL,
             STATE_TABLE,
             run_folder(date) / "change_log.md",
-            run_folder(date) / "fact_sheet.md",
+            run_folder(date) / "verified_facts.md",
             run_folder(date) / "verification.md",
         ],
         outputs=lambda date: [edition_path(date)],
@@ -456,6 +457,8 @@ def run_phase(
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
         print(f"  wrote {name}")
+    if letter == "B":
+        print(f"  wrote {relative(write_verified(date))}")
     if letter == "D":
         added = update_lexicon(edition_path(date))
         print(f"  added {len(added)} name(s) to {relative(PRONOUNCER_LEXICON)}")

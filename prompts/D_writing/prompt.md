@@ -9,8 +9,8 @@ Read first:
 - `prompts/shared/reader_and_dimensions.md`
 - `state/current_model.md` and `state/state_table.md`, as revised by phase C this week
 - `state/runs/<date>/change_log.md`
-- `state/runs/<date>/fact_sheet.md`
-- `state/runs/<date>/verification.md`
+- `state/runs/<date>/verified_facts.md`: the fact sheet with phase B's verdicts and corrections already applied
+- `state/runs/<date>/verification.md`, for its flags and whole-sheet notes
 - `state/pronouncers.md`, the pronouncer lexicon
 - `state/background.md`, the earlier stories the model rests on
 - From the previous edition, the latest file in `editions/markdown_format/` dated before `<date>`: only its
@@ -19,8 +19,8 @@ Read first:
 Write: `editions/markdown_format/<date>-claude.md`.
 
 The analysis is done. This phase turns it into a briefing for listening. Do not research, and do not change the
-model, the table or the ranking of the five signals. Use only facts whose verdict is confirmed or corrected, with
-corrections applied. An unconfirmed fact may be mentioned only with its caveat, and never with its figures.
+model, the table or the ranking of the five signals. Use only facts whose "Verdict" line is confirmed or corrected
+(corrections are already applied in `verified_facts.md`; never use `fact_sheet.md`). An unconfirmed fact may be mentioned only with its caveat, and never with its figures.
 
 ## Length
 
@@ -154,7 +154,7 @@ Write this part from the change log, in this order:
 - List the sources as bullets grouped by topic. Within each bullet, name the outlet or author, what it covered, its
   date, and its source type (primary, wire or trade, analyst, or secondhand); mark older items as "for
   background". Cite arXiv papers by identifier. Do not include bare URLs.
-- Follow with a "Discrepancies and limits noted during research" list, drawn from the fact sheet's research limits
+- Follow with a "Discrepancies and limits noted during research" list, drawn from the research limits in `verified_facts.md`
   and the verification file: corrected figures, unconfirmed and single-source claims, sources that could not be
   read, and expected developments looked for and not found.
 - Then give the footnote definitions for every `[^n]` reference used in the briefing, one per line, in numeric

@@ -10,7 +10,8 @@ it reads and writes. Git history of this folder is the history of the model.
 | `state_table.md` | bootstrap, then phase C each week | About 12 to 15 state variables with direction and regime, and the definition of each |
 | `runs/<date>/fact_sheet.md` | phase A | The week's facts, one entry per fact, with source and source type |
 | `runs/<date>/research_drafts/D<n>.md` | phase A, API route only | Each dimension worker's draft, before the lead merges them |
-| `runs/<date>/verification.md` | phase B | A verdict on every fact, from re-reading its source |
+| `runs/<date>/verification.md` | phase B | A verdict on every fact, from re-reading its source, a correction block for each corrected fact, and fixes to the fact sheet's lead-written sections |
+| `runs/<date>/verified_facts.md` | `weekly-ai-briefing verified`, after phase B | The fact sheet with each verdict added, dropped facts removed and every correction applied; phases C and D read it instead of the fact sheet, which is never edited after phase A |
 | `runs/<date>/change_log.md` | phase C | What changed in the model and table this week, and why |
 | `runs/<date>/current_model_before.md`, `runs/<date>/state_table_before.md` | phase C, on its first run | The model and table as they stood before this week's update; a rerun of phase C starts from them |
 | `runs/<date>/metrics.md`, `runs/<date>/phase_usage.json` | `weekly-ai-briefing metrics`, after each phase | Counts of facts, verdicts, change types, source types, read types, site concentration and coverage lines, and minutes and model ID with effort suffix per phase |

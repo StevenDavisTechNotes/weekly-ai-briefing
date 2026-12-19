@@ -6,16 +6,16 @@ to the next; the mutable state lives in `state/` at the repository root (see `st
 | Phase | Prompt | Reads | Writes |
 |---|---|---|---|
 | A, research | `A_research/prompt.md` | current model, state table | `state/runs/<date>/fact_sheet.md` |
-| B, verification | `B_verification/prompt.md` | current model, fact sheet | `state/runs/<date>/verification.md` |
-| C, model update | `C_model_update/prompt.md` | current model, state table, fact sheet, verification | `state/runs/<date>/change_log.md`, revised `state/current_model.md` and `state/state_table.md` |
-| D, writing | `D_writing/prompt.md` | revised model and table, change log, fact sheet, verification | `editions/markdown_format/<date>-claude.md` |
+| B, verification | `B_verification/prompt.md` | current model, fact sheet | `state/runs/<date>/verification.md`, then by script `state/runs/<date>/verified_facts.md` (fact sheet with verdicts and corrections applied) |
+| C, model update | `C_model_update/prompt.md` | current model, state table, verified facts, verification | `state/runs/<date>/change_log.md`, revised `state/current_model.md` and `state/state_table.md` |
+| D, writing | `D_writing/prompt.md` | revised model and table, change log, verified facts, verification | `editions/markdown_format/<date>-claude.md` |
 
 Every phase also reads `shared/reader_and_dimensions.md`. `<date>` is the edition's publication date.
 
 ## Weekly run
 
 Run the phases in order, each in a new conversation, so that verification in particular is independent of the
-research it checks. The phases run end to end with no pause for review. The change log, fact sheet and verification
+research it checks. The phases run end to end with no pause for review. The change log, fact sheet, verified facts and verification
 file stay in `state/runs/<date>/` for the reader to inspect afterwards.
 
 Any harness that can read and write the repository's files works. Give it the phase prompt and the date; the prompt

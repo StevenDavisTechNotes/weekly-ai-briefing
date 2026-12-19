@@ -421,6 +421,139 @@ Edition: 2026-12-19.
 - F-144: confirmed. Source re-read: Corvex 8-K (Items 1.01 and 2.03), signed 2026-12-17, in full; exhibit 10.1 not read. The 2026-12-11 agreement, $38,250,000 at 15.0%, three-year mortgage-style amortization, escrow funding on 12-14 and the 1.2x debt service coverage covenant match. The customer-contract default trigger is verbatim, and so is the Corvex Legacy Holdings limited guaranty. The ticker is MOVE on Nasdaq. The inference is marked inferred.
 
 
+## Fact corrections
+
+### F-13
+- Fact: On 2026-12-15 Amplifying published "Coding Agents in 2026", a 110-slide compilation. Among its reported figures are Artificial Analysis's December 3 readings of one model across 14 harnesses, and measures of review and spend per developer.
+
+### F-19
+- Heading: [Quantum] First independent audit: the formal proof does not certify either constant (Khandaker, December 18)
+- Fact: A Hexagon preprint posted December 18 (evidence cutoff December 17) (Md Al-Amin Khandaker, written with Gemini, DeepSeek and Codex) audits Zhang's Lean 4 archive against both papers. It finds the archive certifies neither explicit constant. Its cost model gives an exponent for one numerical call and sets no lower bound on total bit operations.
+- Source: Khandaker, "Formal verification and cost estimates for two proposed L[1/2] ECDLP algorithms", Hexagon 2612.03686v1, 2026-12-18, https://hexagonmath.org/2612.03686v1; Akshima et al., ePrint 2026/3187, https://eprint.iacr.org/2026/3187
+
+### F-21
+- Figures: P-521 public keys 66 bytes, signatures 131 bytes. SHRINCS public key 48 bytes, stateless signature 5,777 bytes, stateful 548 to 4,615 bytes, against 7,856 bytes for SLH-DSA-SHA2-128s. The thread shows 100 posts and 343 likes in its topic totals; the opening post itself shows no likes.
+- Read: passages only; fetched 2026-12-19 10:23 UTC; cache delvingbitcoin.org-waystone-bitcoin-cryptography-upgrade-proposal-2026-12-17.md. The opening post was read; most of the 100-post thread was not. It is a proposal, not a consensus change.
+
+### F-22
+- Figures: "no regret" actions and supplier-question guidance "early in the new year"; PKI and IPsec guidance updated in February 2027 (TLS guidance is only reviewed); milestones by 2028, 2031, 2035.
+
+### F-29
+- Heading: [Quantum] Ethereum's post-quantum plan: H1 2027 target, validator key cutover at "Izar", public Q&A on December 22 (page updated December 18)
+- Fact: The Ethereum Foundation's post-quantum team page, last updated December 18, 2026, lists a target of H1 2027, which it attributes to Ethlabs ("the date Ethlabs gave on 8 December"), and the sequence. It also gives open decisions. PQ Gasper (waits for leanVM to be frozen, verified and audited, end July 2027) or PQ Orbit (ships first, targeting Izar in April 2027) is undecided. A public Q&A is set for the All Core Devs Consensus call on December 22; a formal decision follows only if there is rough consensus, and otherwise at the first such call of 2027. On the Gasper path Izar and full post-quantum arrive in August 2027, outside H1 2027; only the Orbit path puts Izar in April 2027.
+
+### F-34
+- Heading: [Enterprise] Causal Security: DeepSeek V4.1 Flash 1214 found 29 validated issues for $4.94 versus 62 for $297.08 from Kimi K3.1 Pro, the highest-credited and most expensive model tested
+- Fact: On 2026-12-17 Causal Security published single-pass tests of six models in its autonomous security system on three open-source applications (72 published advisories). DeepSeek V4.1 Flash 1214, priced at half its predecessor from 2026-12-14, found 29 validated issues for $4.94. Kimi K3.1 Pro found 62 for $297.08. The page gives no model sizes and does not call any model Chinese or open-weight (those labels come from F-15 and F-16). It says 1214 was cheap because the provider halved the price, "we do not read $4.94 as a sign of a more efficient model", and that the 29-against-25 lead over 1017 is narrow and reverses under one stricter scoring treatment.
+- Consequence: Flaw-discovery cost per validated finding is now cents to single dollars on this test, so triage and fix capacity is likely the binding cost; a provider price cut, not model efficiency, drove the lowest cost here, so a cost comparison across models needs repeating when prices move.
+
+### F-41
+- Fact: On 2026-12-17 Mistral previewed Mistral 5 Flash (422B parameters, 24B active) and Mistral 5 Nano (95B, 7B active) under a modified-MIT license. Pre-trained jointly by Mistral and Nvidia teams, Mistral says Flash outperforms "every US-built open-weight model". Artificial Analysis's index v5.1 (2026-12-18) ranks Flash third among open-weight models.
+- Expected vs. happened: W-03 expects US firms to depend on Chinese open weights. The Western rival is a preview, third on AA's open-weight list and behind the two leading Chinese models, though cheaper to run.
+
+### F-42
+- Heading: [Enterprise] Defense One: a US coding product was built on Kimi K2.5 unnoticed, Defense One says about 70% of US open-weight models are modifications of Chinese ones (its cited survey measures something else), and a Senate defense-bill clause would extend the ban
+- Fact: On 2026-12-17 Defense One reported that Cursor's Composer 2 coding model used Moonshot AI's Kimi K2.5 as its base, a fact that "became public only after an independent developer identified the underlying model". The same article says, citing one survey, that about 70% of US open-weight models are modifications of Chinese ones. The cited survey (The ATOM Report, arXiv 2604.07190) does not measure that: it reports China's share of new Hugging Face model derivatives at 70% in February 2026 and a 72.7% share of OpenRouter open-model tokens in January 2026, so the 70% is Defense One's gloss. Section 1651 of the Senate 2027 defense bill would extend the existing DeepSeek ban for defense contractors to Moonshot AI, Alibaba and Zhipu.
+- Figures:
+  - Share of US open-weight models that are modifications of Chinese models: "about 70 percent" (Defense One's gloss; the survey, arXiv 2604.07190, reports 70% of new Hugging Face derivatives in February 2026, all uploaders).
+  - Defense contractors have been forbidden to use DeepSeek models since October; the defense secretary may extend the ban.
+  - A SpaceX subsidiary (which bought Cursor's maker in August) "plans to explore phasing out PRC-developed open-weight models".
+  - Nvidia's Nemotron Cascade 2 (a US fine-tune of a Chinese model) answered China questions with a CCP bias about 6 times more than Western models (Aleph Alpha finding, via the article).
+  - A disclosure rule (Treasury and OSTP, reported 2026-11-18) is still only "mulled".
+
+### F-50
+- Heading: [Physical AI] Physical Intelligence reportedly raises more than $1.5B at $20.6B, led by Avenir and Lux Capital, per one unnamed source
+- Expected vs. happened: The model expected robot capital to be equity into model developers, and the financing for fleets (leases, loans) to lag. This round fits that pattern in size and recipient, though the report does not state the instrument or say the investors were existing ones: a software-and-model company funded by investors led by Avenir and Lux Capital, not a fleet facility.
+
+### F-56
+- Heading: [Physical AI] Orlen: refinery cut off from IT systems and "working normally", gas trading halted, card payments blocked at a Warsaw station, other effects in Czechia and Lithuania
+- Fact: Reuters reported on 2026-12-17 that Polish energy group Orlen was hit by a cyberattack that forced its Plock refinery to disconnect from IT systems and disrupted gas trading. Orlen halted gas trading on the Polish power exchange; card payments were blocked at a Warsaw station (a Reuters witness), and Orlen said payments at some stations could also be affected; Orlen Unipetrol's wholesale fuel sale and dispatch in Czechia was restricted, with sufficient supply at stations and no payment disruption reported; and stations in Lithuania were also affected, by PAP's account, with no effect stated. The company said refineries and energy plants were operating normally. A spokesperson said the attack was "likely from the East"; the report offers no evidence, and Russia has denied such accusations in general. Tauron separately reported a cyber incident at its power-sales units; the statement that its operations were not threatened came from Digital Affairs Minister Gawkowski, not from Tauron.
+- Figures: about 3,500 stations, nearly 2,000 in Poland; three countries affected in different ways (Poland, Czechia, Lithuania); no loss or duration figure.
+
+### F-58
+- Fact: Insurance Business, citing the Financial Times, reported on 2026-12-18 that Marsh received 141 US cyber claims in one December week against a weekly average of 13 in May, that insurers have raised premiums in recent days, and that reinsurers signalled higher prices and possibly less cover at the January 2027 renewals. Insurance Business Asia, in an article dated the same day (published 2026-12-17 16:00 UTC), said Marsh's Q3 2026 index showed flat US cyber rates and a 4% global fall, the thirteenth straight quarterly decrease, with one insurer expecting underwriters to push for increases in healthcare and manufacturing. The two articles disagree on the near-term direction of pricing.
+- Source: Paul Lucas, Insurance Business US, "141 claims in one week: AI cyberattacks push US insurance market to breaking point", 2026-12-18, https://www.insurancebusinessmag.com/us/news/cyber/141-claims-in-one-week-ai-cyberattacks-push-us-insurance-market-to-breaking-point-601667.aspx; Insurance Business Asia, "Cyber's soft market has room to run in 2027— but risks are catching up", 2026-12-18, http://www.insurancebusinessmag.com/asia/news/cyber/cybers-soft-market-has-room-to-run-in-2027-but-risks-are-catching-up-601510.aspx
+
+### F-59
+- Heading: [Human and Machine Agency] Four state AGs sue nine AI developer groups to halt training and release of "high-risk AI"
+- Figures: 4 plaintiff states. Defendants named in the release: Alphabet, Anthropic, Google, OpenAI, Meta and SpaceX, plus Alibaba, DeepSeek, Moonshot AI and Z.ai (ten names that are nine corporate groups, because Alphabet is Google's parent; the complaint names 16 defendant entities). The injunction motion targets OpenAI, Anthropic, Google, SpaceX and Meta. Requested relief includes "at least 10% of computing power for safety research", court-approved company-funded monitors, strict liability, and disclosure of incidents and near misses. The suit "seeks no financial penalties". The complaint is 111 pages and cites projected odds of mass catastrophe "between 10% and 25%".
+
+### F-60
+- Figures: Yes 3,159 (79.69%), No 805 (20.31%), total 3,964. Threshold 25 MW; proposed campus 300 MW; developer's estimate 1,000 construction jobs and 150 permanent jobs. Ballotpedia: "53 of 56 (95%)" favoring limits, against 52 of 55 as of 2026-12-02 (state table). The three pro-development results are Harwood, North Dakota, where voters rejected additional review requirements (a November 3 initiative), and two bond-authorisation referendums in Clarksville, Arkansas, approved on December 1. Mandan joins five North Dakota counties with moratoria (Barnes, Benson, Dunn, Griggs, Mountrail); Oliver County adopted one in March 2026 and repealed it a month later.
+
+### F-71
+- Source: Character.AI, "Character.ai Receives Court Approval for Sales to Smirks and Pangs and Disney", 2026-12-17, https://blog.character.ai/character-ai-receives-court-approval-for-sales-to-smirks-and-pangs-and-disney/; KQED, "Judge Approves Character.AI Sale After Bonta, AGs Resolve Privacy Concerns", 2026-12-17, http://www.kqed.org/news/12114814/judge-approves-character-ai-sale-after-bonta-ags-resolve-privacy-concerns
+
+### F-80
+- Heading: [Economic] Week of 12-14 to 12-18: the 10-year yield rose with the AI-led equity rebound of 12-16 and 12-17; the falls of 12-14 and 12-15 were not AI selloffs
+- Fact: Treasury par yields and AP index closes show yields rising on the AI-led rebound days of 12-16 and 12-17. The 10-year fell 2 bp on 12-14 and 2 bp on 12-15 as the S&P 500 fell 1.2 and 1.3 percent; AP attributes 12-14 to bank stocks and higher-rate worries, with several AI-related stocks rising before paring gains, and the 12-15 yield fall to the producer-price update. It then rose 6 bp, 9 bp and fell 1 bp on 12-16, 12-17 and 12-18 as the S&P 500 rose 1.2, 3.2 and 1.5 percent. AP names Nvidia, Micron and other AI-linked stocks as leading the rebound.
+- Expected vs. happened: The model predicts yields down on doubt-about-returns selloffs and up on inflation shocks. Yields rose on the two AI-led rebound days (12-16 and 12-17) and were steady on 12-18, with hawkish Fed commentary on 12-16 to 12-18; the falls of 12-14 and 12-15 were not AI selloffs.
+- Consequence: On the two rebound days duration did not hedge AI equities; this is two days of evidence, not a week.
+
+### F-93
+- Figures:
+  - CoreWeave 5-year CDS: 1,180 bp on 12-17, after about 1,294 bp earlier in the week; also 1,179.8 bp (Bloomberg) and 1,096.2 bp (ICE Clear Credit) in a second secondary source.
+  - Oracle CDS: 360 bp (12-17; secondary) and 374 bp (S&P Global Market Intelligence via Benzinga, undated in the article; Bloomberg gave 379 bp for 12-16 and 339.6 bp from ICE Clear Credit against 360.4 bp from Bloomberg for 12-17, so levels differ by source), against 377.5 bp before the results. Nvidia 130 bp.
+  - CoreWeave 9.75% 2031 notes: 80.35, 15.73% yield to worst, on FINRA TRACE (secondary report).
+  - Oracle 8.65% 2046: price 93.47, yield 9.38%, about 4.08 points over the 30-year Treasury (Benzinga, 12-16). Derived: price change 93.47 − 99.84 = −6.37 points since issue.
+  - Oracle shares rose nearly 10% to $108.32 on Tuesday 12-15 (Benzinga, 2026-12-16).
+  - Ratings: S&P BBB- ("one notch above junk"); Moody's Baa2 with negative outlook (Benzinga).
+
+### F-98
+- Inference: none. Management says individuals are "increasingly discovering and engaging with brands through different AI-driven channels", and the CFO says traffic to adobe.com stayed strong but its sources shifted toward social and mobile, which convert more slowly. Adobe does not quantify an AI-assistant share, and "shifting traffic sources" is the Benzinga summary, not Adobe's wording.
+
+### F-101
+- Heading: [Financial Services] BIS Bulletin 143: AI debt about $1.5T by mid-2026, widely dispersed, with banks and private-credit funds about 30% and insurers 18%; data-center securities yield 140–170 bp over sponsor bonds
+- Fact: The BIS Bulletin of 2026-12-16 maps who holds AI debt and who bears the risk. The bulletin calls AI debt widely dispersed. It focuses on US insurers, which hold data-center ABS and CMBS carrying low capital charges.
+- Figures:
+  - AI borrowers owed about $1.2T at end-2025, rising to about $1.5T by mid-2026 (81 listed borrowers plus vehicles; excludes leases and guarantees). US-listed AI firms owed about $580B (about 4% of US non-financial corporate debt); the five hyperscalers about $330B; US data-centre securitisations and project vehicles $89B.
+  - Holders at end-2025: banks and private credit funds about 30%, insurers 18%, investment funds 16%; more than a sixth cannot be traced.
+  - AI-related issuers are about 7% of US investment-grade bond indices and portfolios (central estimate, footnote).
+  - US insurers' holdings of data-center ABS/CMBS, project notes and neocloud debt rose from about $7B (end-2021) to $31B (end-2025), a third of their $97B AI debt; AI debt equals 10.7% of US life insurers' capital (8.7% two years earlier).
+  - Not-yet-commenced leases of the five largest cloud providers rose from about $150B (end-2023) to about $1.2T, "more than double their reported debt".
+  - Data-center securities yielded 140–170 bp more than comparable sponsor bonds in secondary markets, an average over 15 September to 13 November 2026 against a curve fitted to hyperscaler bonds rated AA- or better, not a December reading. Capital charge for a senior A-rated data-centre ABS per $100: about $0.8 in the US, $7 under ICS, $75 under current Solvency II.
+  - "AI bust" scenario: US life insurers lose $14B on AI debt (about 2% of capital).
+
+### F-105
+- Expected vs. happened: M-05 expects cost per task to diverge from quality. It does: Fable 5.2 matches Sonnet 5.5 on quality at about 4.2 times the cost relative to average (+299% against −6%).
+
+### F-106
+- Heading: [Enterprise] GitHub prices Copilot code review per review ($0.25 to $10 estimated on average), makes "Adaptive" effort GA, and bills organizations by default from 2026-12-30
+- Fact: GitHub's changelog of 2026-12-15 made Adaptive and Max review effort generally available. Max "runs independent review passes across models from different providers". GitHub published average credits per review and a 30% discount on automatic Adaptive reviews through 2026-12-31. The default effort changes from Balanced to Adaptive on 2027-01-14. GitHub's 2026-11-25 notice (before the window, read as context only) says unset code-review billing for licensed members moves to the organization on 2026-12-30, for Copilot Business and Enterprise organizations that have not set a choice; accounts without AI-credits paid usage, or with a billing lock, default to the member.
+- Expected vs. happened: M-04 says checking is the scarce input. AI review now has a per-review price (Max runs several independent passes inside one review), with a 40-times spread between its lowest and highest tiers, and a risk-based router (Adaptive) picks the tier.
+
+### F-121
+- Heading: [Financial Services] PitchBook HY wrap: growth-oriented capital spending, prominently AI infrastructure, is a record 13% of 2026 high-yield issuance, CoreWeave's 2031 bond traded below 79, and Google is named as credit support behind the TeraWulf notes
+- Fact: PitchBook's Q4 US HY Wrap (2026-12-18) says growth-oriented capital-spending use of proceeds, prominently for AI infrastructure, was roughly 13% of 2026 high-yield volume, from under 3% in 2025, while CoreWeave's 9.75% 2031 bond traded below 79 (16.25% yield; the article does not date the print, and 12-14 is inferred from context). It says Google "will provide credit support" for the TeraWulf notes for the Anthropic-leased campus.
+- Figures:
+  - Growth-oriented capex use of proceeds about 13% of 2026 high-yield deal volume (a record), under 3% in 2025; more than $45B marketed against $7.3B in 2025.
+  - Undated in the article (12-14 inferred): CoreWeave 9.75% 2031 bond below 79 (16.25%); Digital Drive 8.875% 2031 below 87 (12.625%).
+  - Q4 volume under $50B to 12-11, an eight-quarter low; 57 tranches, lowest since Q1 2023.
+  - Refinancing 31% of Q4 volume, the lowest since Q3 2015.
+  - $537B of high-yield bonds mature 2027–2029 ($311B in 2029). Triple-C paper 2% of volume.
+
+### F-122
+- Heading: [Financial Services] Agencies finalize the capital-rule overhaul: 4–3 Fed vote, lower requirements of 4.1% / 5.2% / 7.9% by bank size, effective 2028-01-01 (before the window)
+- Figures:
+  - Aggregate capital-requirement reduction, with stress-test changes: 4.1% for Category I and II banks, 5.2% for Category III and IV, 7.9% for banks below Category IV (Federal Reserve fact sheet, Table 1; BPInsights gives 7.8%, and its 4.1% and 5.2% match the fact sheet).
+  - Effective 2028-01-01, with transition periods. Banks with $100B+ in assets must reflect unrealized gains and losses on certain securities in capital.
+  - Fed vote 4–3 (BPInsights).
+- Source: Federal Reserve Board, "Agencies issue final rules to modernize the regulatory capital framework…", 2026-12-10, https://www.federalreserve.gov/newsevents/pressreleases/bcreg20261210a.htm; percentages from the Federal Reserve fact sheet (Table 1) and Bank Policy Institute; the vote from Bank Policy Institute, confirmed by the dissenting statements of 2026-12-10, "BPInsights: December 12, 2026", https://bpi.com/bpinsights-december-12-2026/
+
+## Section corrections
+
+### Linked chains
+- Find: (Cursor on Kimi, about 70% of US open-weight models derived from Chinese ones)
+- Replace: (Cursor on Kimi; Defense One's "about 70%" of US open-weight models derived from Chinese ones is its own gloss, not what its cited survey measures)
+
+### Model check
+- Find: F-106 (code review now priced per pass)
+- Replace: F-106 (code review now priced per review)
+
+### Coverage check
+- Find: −4.1% / −5.2% / −7.8%
+- Replace: −4.1% / −5.2% / −7.9%
+
 ## Source mix
 
 - Source types (script): primary 102, wire or trade 30, analyst 11, secondhand 1. Workers' flags would move F-38 (server-card figures), F-40 (Payney counts), F-135, F-142 and F-143 (re-reports of Bloomberg and Reuters) toward secondhand, F-137 (a rating agency's release) to analyst, and F-24 and F-32 toward primary; none changes a verdict.

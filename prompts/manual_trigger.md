@@ -18,7 +18,7 @@ reading every file it lists, with `<date>` set to the edition date.
 | Phase | Prompt | Writes |
 | --- | --- | --- |
 | A, research | `prompts/A_research/prompt.md` | `state/runs/<date>/fact_sheet.md` |
-| B, verification | `prompts/B_verification/prompt.md` | `state/runs/<date>/verification.md` |
+| B, verification | `prompts/B_verification/prompt.md` | `state/runs/<date>/verification.md`, then `uv run weekly-ai-briefing verified <date>` builds `state/runs/<date>/verified_facts.md`, which phases C and D read in place of the fact sheet |
 | C, model update | `prompts/C_model_update/prompt.md` | `state/runs/<date>/change_log.md`, revised `state/current_model.md`, `state/state_table.md` and `state/background.md`, and on its first run the `_before.md` copies of all three in `state/runs/<date>/` |
 | D, writing | `prompts/D_writing/prompt.md` | `editions/markdown_format/<date>-claude.md`; then `state/pronouncers.md` gains its new names by script |
 
