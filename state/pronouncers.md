@@ -17,6 +17,7 @@ entry, edit its IPA here; later editions follow it.
 | Anthropic | ænθɹˈɑːpɪk | 2026-12-06 |
 | Aolani | aʊlˈɑːni | 2026-11-28 |
 | Apptronik | æptɹˈɑːnɪk | 2026-11-28 |
+| Atlas Copco | ˈætləs kˈɑːpkoʊ | 2026-12-19 |
 | BaFin | bˈɑːfɪn | 2026-12-12 |
 | Banque de France | bˈɑːŋk də fɹˈɑːns | 2026-11-21 |
 | Bessent | bˈɛsənt | 2026-11-21 |
@@ -26,19 +27,23 @@ entry, edit its IPA here; later editions follow it.
 | Cerebras | sˌɛɹəbɹˈæs | 2026-11-21 |
 | cited | sˈaɪtɪd | 2026-12-06 |
 | citing | sˈaɪtɪŋ | 2026-12-06 |
+| Corvex | kˈɔːɹvɛks | 2026-12-19 |
 | Coweta | koʊˈiːtə | 2026-11-28 |
 | Doosan | dˈuːsɑːn | 2026-12-19 |
 | Dragos | dɹˈɑːɡoʊs | 2026-11-21 |
 | Euler | ˈɔɪlɚ | 2026-11-28 |
+| FlashProve | flˈæʃpɹuːv | 2026-12-19 |
 | Floquet | flˈoʊkeɪ | 2026-12-05 |
 | Forter | fˈɔːɹtɚ | 2026-12-19 |
 | FS-ISAC | ɛf ɛs ˈaɪsæk | 2026-12-19 |
 | Gallego | ɡɑːlˈeɪɡoʊ | 2026-12-12 |
 | Goolsbee | ɡˈuːlzbi | 2026-12-19 |
+| Hechinger | hˈɛkɪŋɚ | 2026-12-19 |
 | Huang | hwˈɑːŋ | 2026-12-05 |
 | Ipsos | ˈɪpsoʊs | 2026-12-12 |
 | Jakub Pachocki | jˈɑːkʊb pɑːhˈɔtski | 2026-11-28 |
 | John Moolenaar | dʒˈɑːn mˈuːlənɑːɹ | 2026-11-28 |
+| KBRA | kˈeɪ bˈiː ˈɑːɹ ˈeɪ | 2026-12-19 |
 | Khandaker | kɑːndˈɑːkɚ | 2026-12-19 |
 | Khosla | kˈoʊslə | 2026-11-21 |
 | Kiltz | kˈɪlts | 2026-12-19 |
@@ -60,7 +65,9 @@ entry, edit its IPA here; later editions follow it.
 | Nscale | ɛnskˈeɪl | 2026-12-12 |
 | Oratomic | ɔːɹətˈɑːmɪk | 2026-11-28 |
 | Orix | ˈɔːɹɪks | 2026-12-19 |
+| Orlen | ˈɔːɹlɛn | 2026-12-19 |
 | Ornn | ˈɔːɹn | 2026-12-05 |
+| Osaki | oʊsˈɑːki | 2026-12-19 |
 | Pachocki | pɑːhˈɔtski | 2026-11-28 |
 | Plandek | plˈændɛk | 2026-12-19 |
 | Plock | pwˈɔtsk | 2026-12-19 |
@@ -77,6 +84,7 @@ entry, edit its IPA here; later editions follow it.
 | Runta | ɹˈʌntə | 2026-11-21 |
 | Shirudo | ʃɪɹˈuːdoʊ | 2026-11-28 |
 | Skild | skˈɪld | 2026-12-12 |
+| Strada | stɹˈɑːdə | 2026-12-19 |
 | Symbotic | sɪmbˈɑːtɪk | 2026-11-28 |
 | TeraWulf | tˈɛɹəwʌlf | 2026-12-05 |
 | trapped ion | tɹˈæpt ˈaɪən | 2026-12-06 |
