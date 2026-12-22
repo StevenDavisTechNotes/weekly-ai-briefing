@@ -22,6 +22,16 @@ reading every file it lists, with `<date>` set to the edition date.
 | C, model update | `prompts/C_model_update/prompt.md` | `state/runs/<date>/change_log.md`, revised `state/current_model.md`, `state/state_table.md` and `state/background.md`, and on its first run the `_before.md` copies of all three in `state/runs/<date>/` |
 | D, writing | `prompts/D_writing/prompt.md` | `editions/markdown_format/<date>-claude.md`; then `state/pronouncers.md` gains its new names by script |
 
+Run each phase on the model and effort below; they are fixed, not yours to choose. Start every phase, and every
+subagent a phase starts (including phase A's workers and lead), as its own subagent or session on that model.
+
+| Phase | Model ID | Effort |
+| --- | --- | --- |
+| A, research | `claude-haiku-5-5` | high |
+| B, verification | `claude-haiku-5-5` | high |
+| C, model update | `claude-opus-5-6` | high |
+| D, writing | `claude-sonnet-5-6` | high |
+
 Every phase also reads `prompts/shared/reader_and_dimensions.md`. Each phase's prompt says
 "start a fresh conversation". If you can run each phase in its own subagent or fresh context, do so, passing it only
 the phase prompt and the date, so that verification is independent of the research it checks. If you cannot, run the
@@ -50,9 +60,9 @@ seven drafts.
 
 After phase D, run `uv run weekly-ai-briefing lexicon
 editions/markdown_format/<date>-claude.md` to add the edition's new names to the pronouncer lexicon.
-Then record how long each phase took, and the model that did it (ID with effort suffix), with
-`uv run weekly-ai-briefing metrics <date> --phase <letter> --minutes <m> --model <model-id:effort>` once per
-phase, which also writes `state/runs/<date>/metrics.md`.
+Then record how long each phase took with
+`uv run weekly-ai-briefing metrics <date> --phase <letter> --minutes <m>` once per phase. It also records the
+phase's model from the table above and writes `state/runs/<date>/metrics.md`.
 
 ## When finished
 

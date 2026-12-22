@@ -7,7 +7,7 @@ in an agent harness.
 
 Run it as `uv run weekly-ai-briefing metrics`:
     metrics 2026-11-28                                                          # write metrics.md
-    metrics 2026-11-28 --phase A --minutes 108 --model <model-id:effort>
+    metrics 2026-11-28 --phase A --minutes 108
     metrics --history                                                           # one line per run
 """
 
@@ -18,7 +18,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any, TypedDict
 
-from weekly_ai_briefing.config import MARKDOWN_FOLDER, STATE_FOLDER
+from weekly_ai_briefing.config import MARKDOWN_FOLDER, PHASE_MODELS, STATE_FOLDER
 from weekly_ai_briefing.edition.checks import spoken_words
 
 DIMENSION_TAGS = (
@@ -71,23 +71,17 @@ def load_usage(date: str) -> dict[str, PhaseUsage]:
 def record_usage(
     date: str,
     phase: str,
-    minutes: float | None = None,
-    model: str | None = None,
+    minutes: float,
 ) -> None:
     """Adds one phase's minutes to the run's usage file, adding to any earlier figures.
 
-    `model` is the exact model ID with its effort suffix (such as anthropic/claude-haiku-5-5:high) of the model that did
-    the phase's work; a second, different ID is listed after the first.
+    The phase's model is the one config.PHASE_MODELS assigns it, with its effort (such as claude-haiku-5-5:high).
     """
     usage = load_usage(date)
     entry = usage.setdefault(phase, {})
-    if minutes is not None:
-        entry["minutes"] = round(entry.get("minutes", 0) + minutes, 1)
-    if model is not None:
-        models = [name for name in entry.get("model", "").split(", ") if name]
-        if model not in models:
-            models.append(model)
-        entry["model"] = ", ".join(models)
+    entry["minutes"] = round(entry.get("minutes", 0) + minutes, 1)
+    model, effort = PHASE_MODELS[phase]
+    entry["model"] = f"{model}:{effort}"
     path = usage_path(date)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(usage, indent=2, sort_keys=True) + "\n", encoding="utf-8")

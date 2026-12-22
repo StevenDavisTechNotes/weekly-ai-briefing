@@ -58,19 +58,17 @@ def test_metrics_count_the_run_files(run: Path):
 def test_usage_adds_up_and_lands_in_the_metrics_file(run: Path):
     r.record_usage(DATE, "A", minutes=10)
     r.record_usage(DATE, "A", minutes=2.5)
-    assert r.load_usage(DATE) == {"A": {"minutes": 12.5}}
+    assert r.load_usage(DATE) == {"A": {"minutes": 12.5, "model": "claude-haiku-5-5:high"}}
     text = r.write_metrics(DATE).read_text(encoding="utf-8")
     assert "- Verdicts: confirmed 1, corrected 1, " not in text
     assert "- Verdicts: confirmed 1, corrected 1." in text
-    assert "| A | 12 |  |" in text
+    assert "| A | 12 | claude-haiku-5-5:high |" in text
 
 
-def test_usage_records_each_model_once(run: Path):
-    r.record_usage(DATE, "B", minutes=1, model="m-one")
-    r.record_usage(DATE, "B", minutes=1, model="m-one")
-    r.record_usage(DATE, "B", minutes=1, model="m-two")
-    assert r.load_usage(DATE)["B"] == {"minutes": 3, "model": "m-one, m-two"}
-    assert "| B | 3 | m-one, m-two |" in r.write_metrics(DATE).read_text(encoding="utf-8")
+def test_usage_records_the_phases_configured_model(run: Path):
+    r.record_usage(DATE, "C", minutes=1)
+    assert r.load_usage(DATE)["C"] == {"minutes": 1, "model": "claude-opus-5-6:high"}
+    assert "| C | 1 | claude-opus-5-6:high |" in r.write_metrics(DATE).read_text(encoding="utf-8")
 
 
 def test_history_has_a_line_per_run(run: Path):

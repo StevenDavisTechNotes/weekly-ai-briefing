@@ -67,7 +67,7 @@ def test_build_request_stops_when_an_input_is_missing(repo: Path):
 def test_run_phase_writes_the_edition(repo: Path, monkeypatch: pytest.MonkeyPatch):
     name = f"editions/markdown_format/{DATE}-claude.md"
     reply = f"=== BEGIN {name} ===\n## Orientation\n\nIntro.\n\n{BOTTOM_MATTER}=== END {name} ===\n"
-    monkeypatch.setattr(g, "send", lambda client, system, messages, tools, **_: reply)
+    monkeypatch.setattr(g, "send", lambda client, system, messages, tools, model, effort, **_: reply)
     g.run_phase(client=None, letter="D", date=DATE)  # ty: ignore[invalid-argument-type]
     written = (repo / name).read_text(encoding="utf-8")
     assert written.startswith("## Orientation\n\nIntro.\n")
@@ -75,7 +75,7 @@ def test_run_phase_writes_the_edition(repo: Path, monkeypatch: pytest.MonkeyPatc
 
 
 def test_run_phase_saves_the_reply_when_files_are_missing(repo: Path, monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.setattr(g, "send", lambda client, system, messages, tools, **_: "no files here")
+    monkeypatch.setattr(g, "send", lambda client, system, messages, tools, model, effort, **_: "no files here")
     with pytest.raises(SystemExit, match="phase_D_reply.md"):
         g.run_phase(client=None, letter="D", date=DATE)  # ty: ignore[invalid-argument-type]
     assert (repo / "state" / "runs" / DATE / "phase_D_reply.md").read_text(encoding="utf-8") == "no files here"
@@ -118,7 +118,7 @@ def test_phase_a_runs_seven_dimension_workers_then_a_merging_lead(repo: Path, mo
     name = f"state/runs/{DATE}/fact_sheet.md"
     requests: list[str] = []
 
-    def fake_send(client, system, messages, tools, **_):
+    def fake_send(client, system, messages, tools, model, effort, **_):
         content = messages[0]["content"]
         requests.append(content)
         if "You are the lead" in content:
@@ -145,7 +145,7 @@ def test_single_research_sends_one_request(repo: Path, monkeypatch: pytest.Monke
     monkeypatch.setattr(
         g,
         "send",
-        lambda client, system, messages, tools, **_: (
+        lambda client, system, messages, tools, model, effort, **_: (
             requests.append(messages[0]["content"]) or f"=== BEGIN {name} ===\n# Fact sheet\n=== END {name} ===\n"
         ),
     )
@@ -168,7 +168,7 @@ def test_phase_c_saves_its_starting_point_and_reruns_from_it(repo: Path, monkeyp
     monkeypatch.setattr(
         g,
         "send",
-        lambda client, system, messages, tools, **_: requests.append(messages[0]["content"]) or reply,
+        lambda client, system, messages, tools, model, effort, **_: requests.append(messages[0]["content"]) or reply,
     )
 
     g.run_phase(client=None, letter="C", date=DATE)  # ty: ignore[invalid-argument-type]
@@ -194,7 +194,7 @@ def test_phase_b_request_carries_the_whole_sheet_counts(repo: Path, monkeypatch:
     monkeypatch.setattr(
         g,
         "send",
-        lambda client, system, messages, tools, **_: (
+        lambda client, system, messages, tools, model, effort, **_: (
             requests.append(messages[0]["content"])
             or f"=== BEGIN {name} ===\n## Verdicts\n\n- F-01: confirmed.\n- F-02: dropped.\n=== END {name} ===\n"
         ),

@@ -1,5 +1,5 @@
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 if TYPE_CHECKING:
     from anthropic.types import ToolUnionParam
@@ -24,8 +24,14 @@ STATEMENT_OF_INTENT = "statement_of_intent.md"
 EDITION_PREFIX = "ai-outlook-briefing-"  # an edition's mp3 folder and GitHub release tag: <prefix><date>
 
 # --- Briefing generation (generation/phases.py) ---
-MODEL = "claude-opus-5-5"
-EFFORT = "medium"
+type Effort = Literal["low", "medium", "high", "xhigh", "max"]
+# Model and effort for each phase. prompts/manual_trigger.md repeats this table; keep the two in step.
+PHASE_MODELS: dict[str, tuple[str, Effort]] = {
+    "A": ("claude-haiku-5-5", "high"),
+    "B": ("claude-haiku-5-5", "high"),
+    "C": ("claude-opus-5-6", "high"),
+    "D": ("claude-sonnet-5-6", "high"),
+}
 MAX_TOKENS: int = 128000
 MAX_CONTINUATIONS: int = 10  # per request: pause_turn resumes + max_tokens continues
 # Each phase is one long streamed call, so a dropped connection or an

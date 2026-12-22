@@ -24,11 +24,10 @@ from anthropic.types import Message, MessageParam, ThinkingConfigAdaptiveParam, 
 from weekly_ai_briefing.config import (
     BRIEFING_PATTERN,
     EDITIONS_FOLDER,
-    EFFORT,
     MARKDOWN_FOLDER,
     MAX_CONTINUATIONS,
     MAX_TOKENS,
-    MODEL,
+    PHASE_MODELS,
     PROMPT_FOLDER,
     PRONOUNCER_LEXICON,
     REPO_ROOT,
@@ -38,6 +37,7 @@ from weekly_ai_briefing.config import (
     STREAM_RETRY_BASE_SECONDS,
     TRANSIENT_ERROR_TYPES,
     VERIFICATION_TOOLS,
+    Effort,
 )
 from weekly_ai_briefing.edition.bottom_matter import format_bottom_matter, split_bottom_matter
 from weekly_ai_briefing.edition.checks import DIMENSIONS, check_edition, parts
@@ -254,7 +254,7 @@ LEAD_PREFACE = (
 )
 
 
-def research_drafts(client: Anthropic, date: str) -> list[tuple[str, str]]:
+def research_drafts(client: Anthropic, date: str, model: str, effort: Effort) -> list[tuple[str, str]]:
     """Runs the seven dimension workers at once, keeping each draft on disk so that a rerun reuses it."""
     prompt = PHASES["A"].prompt.read_text(encoding="utf-8")
 
@@ -262,7 +262,7 @@ def research_drafts(client: Anthropic, date: str) -> list[tuple[str, str]]:
         path = draft_path(date, number)
         if not path.is_file():
             request: MessageParam = {"role": "user", "content": build_worker_request(date, number)}
-            text = send(client, prompt, [request], RESEARCH_TOOLS, cache_date=date)
+            text = send(client, prompt, [request], RESEARCH_TOOLS, model, effort, cache_date=date)
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text.rstrip() + "\n", encoding="utf-8")
             print(f"  wrote {relative(path)}")
@@ -335,6 +335,8 @@ def stream_message(
     system_prompt: str,
     messages: list[MessageParam],
     tools: list[ToolUnionParam],
+    model: str,
+    effort: Effort,
 ) -> Message:
     """Streams one request, retrying transient failures with backoff."""
     for attempt in range(STREAM_RETRIES + 1):
@@ -342,8 +344,8 @@ def stream_message(
             with client.messages.stream(
                 max_tokens=MAX_TOKENS,
                 messages=messages,
-                model=MODEL,
-                output_config={"effort": EFFORT},
+                model=model,
+                output_config={"effort": effort},
                 system=system_prompt,
                 thinking=ThinkingConfigAdaptiveParam(
                     type="adaptive",
@@ -366,6 +368,8 @@ def send(
     system_prompt: str,
     messages: list[MessageParam],
     tools: list[ToolUnionParam],
+    model: str,
+    effort: Effort,
     cache_date: str | None = None,
 ) -> str:
     """Sends the conversation and returns the assistant's complete text reply.
@@ -378,7 +382,7 @@ def send(
     text_parts: list[str] = []
 
     for _ in range(MAX_CONTINUATIONS + 1):
-        response = stream_message(client, system_prompt, messages, tools)
+        response = stream_message(client, system_prompt, messages, tools, model, effort)
         if cache_date is not None:
             save_fetch_results(cache_date, response.content)
 
@@ -421,9 +425,10 @@ def run_phase(
     phase = PHASES[letter]
     print(f"Phase {letter} ({phase.name})...")
     started = time.monotonic()
+    model, effort = PHASE_MODELS[letter]
     if letter == "A" and parallel_research:
         check_inputs(phase, date)
-        request = build_request(phase, date, research_drafts(client, date), LEAD_PREFACE)
+        request = build_request(phase, date, research_drafts(client, date, model, effort), LEAD_PREFACE)
     else:
         extra = (
             [("whole-sheet counts, computed by script from the fact sheet", sheet_counts(date))]
@@ -436,6 +441,8 @@ def run_phase(
         phase.prompt.read_text(encoding="utf-8"),
         [{"role": "user", "content": request}],
         phase.tools,
+        model,
+        effort,
         cache_date=date if letter == "A" else None,  # only research's reads are kept
     )
 
@@ -448,7 +455,7 @@ def run_phase(
         raw.write_text(reply, encoding="utf-8")
         raise SystemExit(f"Phase {letter}: {error}. The full reply is saved in {raw}") from error
 
-    record_usage(date, letter, (time.monotonic() - started) / 60, model=f"{MODEL}:{EFFORT}")
+    record_usage(date, letter, (time.monotonic() - started) / 60)
     for name, text in files.items():
         path = expected[name]
         if path == edition_path(date):
