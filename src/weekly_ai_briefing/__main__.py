@@ -491,6 +491,16 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub.add_argument("date", type=iso_date, help="edition date, YYYY-MM-DD")
 
+    sub = command("checklist", checklist, "write the week's list of sources research must open")
+    sub.add_argument("date", type=iso_date, help="edition date, YYYY-MM-DD")
+
+    sub = command(
+        "check-edition-review",
+        check_edition_review,
+        "check that every difference from the record is settled",
+    )
+    sub.add_argument("date", type=iso_date, help="edition date, YYYY-MM-DD")
+
     sub = command("trend", trend, "week-by-week state table rows or watching list from the index")
     sub.add_argument("name", nargs="?", help="part of a row name (or of a watching bullet, with --watching)")
     sub.add_argument("--watching", action="store_true", help="show watching-list bullets instead of table rows")
