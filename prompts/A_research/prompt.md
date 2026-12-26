@@ -133,6 +133,11 @@ Likewise, do not call a refutation test "met" or "live" unless the fact meets th
   fact rests on, and of any article whose figures you record; excerpts lose the context, caveats and exact figures
   that the later phases need. Use excerpts only to find documents. When a document cannot be fetched, say so in
   the fact's "Read" field.
+- Spend the full reads where they matter. A fact that is a surprise, contradicts a claim, gives a reading of a claim's
+  test, or carries a label other than level only may end up behind a signal or a change to the model, and there it
+  needs a "full document" read or an independent second source: one that did not take the figure from the first. If you
+  cannot read its source in full, search for a second one and name it in the Source field after the first, with its
+  URL, and say in Read what each source carries.
 - Use digests and newsletters only to find stories; cite the article or document they point to.
 - For what AI is doing to issuers' business models, search the week's SEC filings, earnings-call transcripts and
   shareholder letters directly; these primary disclosures carry measured effects that press coverage often skips.
@@ -146,9 +151,11 @@ Likewise, do not call a refutation test "met" or "live" unless the fact meets th
   If you stopped early, read through search excerpts or a reader's summary, or saved only the passages you relied
   on, write "passages only" (you read the document but cached part) or "excerpt only" (you did not read the
   document), never "full document".
-- If you can run local commands and a PDF, Word or other document will not read in full through web fetch,
-  download it into `source_document_cache/<date>/` and convert it locally, with `uv run markitdown <file>` or
-  with pypdf (both are in this repository's environment). Keep any script you write in a separate folder.
+- If you can run local commands, open each web page or PDF with `uv run weekly-ai-briefing fetch <date> <url>`. It
+  saves the full text in `source_document_cache/<date>/` in the form described below and prints the file's name; then
+  read that file, in ranges if it is long. If it reports an error, read the URL with your web tool instead and save the
+  text by hand. For a Word or other document it cannot convert, download the file into that folder and use
+  `uv run markitdown <file>`. Keep any script you write in a separate folder.
 - For an arXiv paper, read the full text, not the abstract page: the HTML version at `arxiv.org/html/<id>` when
   it exists, otherwise the PDF. Mark the fact "excerpt only" if you could read only the abstract.
 - If you can write local files, keep a copy of every source a fact rests on, as you read it, in
@@ -158,8 +165,8 @@ Likewise, do not call a refutation test "met" or "live" unless the fact meets th
   on. Create the file before you write the fact. Facts that rest on the same source name the same file; never save a
   second file for a URL you have already saved. Verification uses the copy to tell a page that changed after you
   read it from a misreading. The folder is not committed and is deleted after the edition is published, so it is
-  never a source to cite. Before you finish, if you can run commands, run
-  `uv run weekly-ai-briefing sources --check <date>` and fix every problem it prints.
+  never a source to cite. Before the fact sheet is finished, whoever writes it runs
+  `uv run weekly-ai-briefing sources --check <date>`, if able to run commands, and fixes every problem it prints.
 
 ## Fact sheet format
 
@@ -224,15 +231,37 @@ of the seven dimensions, all running at once, and you as the lead.
   dimension. Each worker researches only its own dimension, and tests the claims, rows and watching items that
   bear on it (by a claim's "Dimensions" field, or by the claims a row informs). An item that bears on several
   dimensions is tested by each of them; the lead merges the results.
-- A worker returns, in its reply, its facts in the fact sheet format, numbered D<n>-01, D<n>-02 and so on, where
-  `<n>` is its dimension's number; a model-check line for each item it tested; and its research limits. It writes no
-  file.
+- A worker's draft has three parts, `## Facts`, `## Model check` and `## Research limits`: its facts in the fact sheet
+  format, numbered D<n>-01, D<n>-02 and so on, where `<n>` is its dimension's number; a model-check line for each item
+  it tested, starting with the claim id, the watching item's id or the row's name; and its research limits. Aim for 11
+  to 15 facts.
+- A worker that can write files writes its draft to `state/runs/<date>/research_drafts/D<n>.md` and no other file but
+  its source copies. It starts the file with the three headings and adds each fact, model-check line and limit as soon
+  as it has it, so that an interruption loses nothing. When done it runs, if it can run commands:
+  - `uv run weekly-ai-briefing check-draft <date> state/runs/<date>/research_drafts/D<n>.md`, and fixes every problem.
+    A note is a judgment call: test the rows it names that your dimension can speak to.
+  - `uv run weekly-ai-briefing check-quotes <date> state/runs/<date>/research_drafts/D<n>.md`, and checks each
+    quotation or figure it lists against the source. Correct what is wrong; leave what is right, since the script
+    misses some wordings. Never change a quotation only to satisfy it.
+
+  Its reply is then a report of at most 150 words: the draft's path, the number of facts, whether `check-draft`
+  passed, and what it could not do. It does not repeat the draft.
+- A worker that cannot write files returns its draft, complete, as its reply.
 - The lead then works in this order, and when it can write files it writes the merged fact sheet to
-  `state/runs/<date>/fact_sheet.md` after step 1, so that the file exists before the searches in steps 2 and 3, and
-  rewrites it after each later step.
+  `state/runs/<date>/fact_sheet.md` in step 1, so that the file exists before the searches in steps 2 and 3, and
+  updates it in each later step. The sheet is long: edit the part a step changes rather than rewriting the file, and
+  read it in ranges.
   1. Merge: remove duplicate facts, keeping the one with the better source; renumber them F-01, F-02 and so on;
      combine the model-check lines so that every claim, row and watching item has one line; combine the research
-     limits. Do no searching in this step.
+     limits. Do no searching in this step. If the drafts are files and you can run commands, let the script do it:
+     - Run `uv run weekly-ai-briefing merge-drafts <date> --index`, which lists every fact in one line. Read the full
+       text only of facts that may report the same event.
+     - Write `state/runs/<date>/research_drafts/duplicates.json`, one entry for each fact to leave out:
+       `{"D3-04": "D7-02", "D5-09": null}` drops D3-04 in favor of D7-02 and drops D5-09 as noise.
+     - Run `uv run weekly-ai-briefing merge-drafts <date>`. It writes the fact sheet, renumbered, with references
+       updated. It joins what the drafts said about each item on one Model check line, separated by "||": condense
+       each into a single reading. It names any item no draft tested: test it. Place what matters from
+       `research_drafts/unplaced_notes.md`, if it wrote one, in the Model check or Research limits.
   2. Coverage check: write the "Coverage check" section as described above, one line for every development in
      the other models' briefings, searching for each one the merged facts do not cover.
   3. Linked chains: group the merged facts by shared mechanism, actor or asset across dimensions, since no single
@@ -240,5 +269,8 @@ of the seven dimensions, all running at once, and you as the lead.
      search once for each chain's missing link; add a link you find as a fact.
   4. Change types: run the change-type check on every merged fact, striking any label whose clause is missing or
      does not hold.
+  5. If you can run commands, run `uv run weekly-ai-briefing check-draft <date> state/runs/<date>/fact_sheet.md` and
+     fix every problem. Then reply with a report of at most 150 words: the path, the number of facts, how many were
+     left out in the merge, and what could not be done.
 
 If you cannot hand work to parallel workers, do the research yourself, one dimension after another.

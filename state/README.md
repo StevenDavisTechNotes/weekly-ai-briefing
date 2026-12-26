@@ -9,17 +9,24 @@ it reads and writes. Git history of this folder is the history of the model.
 | `current_model.md` | bootstrap, then phase C each week | The mental model: a small set of claims, each with what would show it wrong, plus a watching list |
 | `state_table.md` | bootstrap, then phase C each week | About 12 to 15 state variables with direction and regime, and the definition of each |
 | `runs/<date>/fact_sheet.md` | phase A | The week's facts, one entry per fact, with source and source type |
-| `runs/<date>/research_drafts/D<n>.md` | phase A, API route only | Each dimension worker's draft, before the lead merges them |
+| `runs/<date>/research_drafts/D<n>.md` | phase A | Each dimension worker's draft, before the lead merges them |
+| `runs/<date>/research_drafts/duplicates.json` | phase A's lead | The draft facts to leave out: each id with the id kept instead, or null for noise; `merge-drafts` reads it |
+| `runs/<date>/research_drafts/unplaced_notes.md` | `weekly-ai-briefing merge-drafts` | Model-check lines of the drafts that are about no single claim, row or watching item |
+| `runs/<date>/verification_drafts/V<n>.md` | phase B, with parallel verifiers | Each verifier's verdicts, corrections and flags for its slice, before `merge-verdicts` joins them |
 | `runs/<date>/verification.md` | phase B | A verdict on every fact, from re-reading its source, a correction block for each corrected fact, and fixes to the fact sheet's lead-written sections |
 | `runs/<date>/verified_facts.md` | `weekly-ai-briefing verified`, after phase B | The fact sheet with each verdict added, dropped facts removed and every correction applied; phases C and D read it instead of the fact sheet, which is never edited after phase A |
+| `runs/<date>/second_sources.md` | phase B, after phase C, when needed | Second sources for facts phase C relies on that were not read in full |
 | `runs/<date>/change_log.md` | phase C | What changed in the model and table this week, and why |
 | `runs/<date>/current_model_before.md`, `runs/<date>/state_table_before.md` | phase C, on its first run | The model and table as they stood before this week's update; a rerun of phase C starts from them |
 | `runs/<date>/metrics.md`, `runs/<date>/phase_usage.json` | `weekly-ai-briefing metrics`, after each phase | Counts of facts, verdicts, change types, source types, read types, site concentration and coverage lines, and minutes and model ID with effort suffix per phase |
+| `evidence/<date>.jsonl`, `evidence/legs.json` | phase C, recorder and update | The evidence ledger: what each edition's facts say for and against each claim; see "Evidence ledger" below |
+| `evidence/left_out/<date>.jsonl` | phase C, recorder and update | Facts that name a claim but are no evidence on it, each with the reason |
+| `evidence/second_readings/<date>.jsonl` | phase C, second reader | A second, blind judgment of a sample of the edition's facts; the files named by claim are samples of the backfill of 2026-12-26 |
 | `background.md` | background seeding once, then phase C each week | The earlier stories the model rests on, so a new fact can be read as the next step of one |
 | `pronouncers.md` | `weekly-ai-briefing lexicon`, after phase D | One IPA per name; phase D reads it so names sound the same every week |
 
-Phase A also keeps a copy of each source it reads in `source_document_cache/<date>/` at the repository root. That
-folder is not part of the state: git ignores it, and publishing deletes all but the two newest dates.
+Phase A also keeps a copy of each source it reads in `source_document_cache/<date>/` at the repository root, and phase
+B its own live copies in the `verification` folder inside it. That folder is not part of the state: git ignores it, and publishing deletes all but the two newest dates.
 
 `<date>` is the publication date of the edition, in YYYY-MM-DD form. The briefing itself, written by phase D,
 goes to `editions/markdown_format/<date>-claude.md` as before.
@@ -137,6 +144,32 @@ before the research window. It goes back only as far as needed to explain a mech
 most 12 stories, about 150 words each besides the sources. Story ids are never reused. The file is background: a
 milestone is never cited as this week's evidence.
 
+## Evidence ledger
+
+It covers every claim, from the first edition on. `evidence/<edition date>.jsonl` holds one JSON object to a line. Lines
+of earlier editions are never changed, only superseded; an edition's own lines may be corrected until they are
+committed. A fact has one entry for each leg it is evidence on. The rules for judging are in
+`prompts/C_model_update/evidence.md`. The fields:
+
+- `claim`, and `leg`: a claim id, and one of the names `evidence/legs.json` gives the separate things it rests on, or `test`
+  for a reading of the claim's own test.
+- `ref`: `F-nn`, a fact of that date's run (an older run's fact has its date in front, `2026-12-05/F-37`), or `E-nn`, evidence taken from the text of an edition older than the runs.
+- `stance`: `supports`, `contradicts` or `mixed`, judged against the claim's wording when the entry was written.
+- `weight`: `strong`, `moderate` or `weak`: how much likelier the fact is if the leg is true than if it is false, and
+  how good its source is. A fact that would be as likely either way is not evidence and gets no entry.
+- `event`: the underlying event, contract, dataset or decision. Reports of one event share a name and count once.
+- `text`: one sentence that makes sense years later without the fact. `source`: a URL, or the outlet's name.
+- `supersedes`, optional: the ids (`<claim>/<date>/<ref>/<leg>`) of entries this one shows to have been wrong.
+
+The commands, each with `--help`:
+
+- `dossier M-08` prints a claim's evidence at a readable length: the latest readings of its test, then a selection with
+  places reserved for evidence against it, for each leg and for each month.
+- `search-facts "<query>" --outside M-08` finds facts of any run not yet linked to the claim.
+- `check-evidence` checks the entries, that every claim has legs, that every fact naming a claim is recorded or left out
+  with a reason, and that no committed line was changed.
+- `sample-evidence <date>` and `compare-evidence <date>` serve the second reader.
+
 ## Specification standard
 
 Any checkable statement in these files (a claim's "would be wrong if", a row's measure, a regime's criteria) is
@@ -162,6 +195,8 @@ secondhand.
 - Time a phase from its first subagent start to its output file being written; a restart after a rate limit or failure is not part of the phase time: subtract the wait.
 - Subagent outputs read through `agent://` may begin with a byte-order mark: strip it (open with encoding `utf-8-sig`) before matching lines that start with "- F-".
 - If a subagent fails with a rate-limit error (429), write to the same agent to restart it after the retry-after period rather than respawning, and say so in the run's notes.
-- Models by phase are set in `PHASE_MODELS` in `src/weekly_ai_briefing/config.py` (and the table in `prompts/manual_trigger.md`). Start each phase's subagents with that model and effort. In omp, use the agents in `.omp/agents/` (`briefing-a-research` and so on), which fix both; `agent://<id>/model` accepts only agent kinds such as `task:high`, not a model ID. See "Running the phases in omp" in the root `README.md`. Haiku produced weaker phase C and D results in the 2026-12-05 run (see `state/runs/2026-12-05/phaseC_haiku` and `state/runs/2026-12-05/phaseD_run1_C_haiku_D_haiku`), so it is used only for A and B.
+- Models by phase are set in `PHASE_MODELS` in `src/weekly_ai_briefing/config.py` (and the table in `prompts/manual_trigger.md`). Start each phase's subagents with that model and effort. In omp, use the agents in `.omp/agents/` (`briefing-a-research` and so on), which fix both; `agent://<id>/model` accepts only agent kinds such as `task:high`, not a model ID. See "Running the phases in omp" in the root `README.md`. Haiku produced weaker phase C and D results in the 2026-12-05 run (see `state/runs/2026-12-05/phaseC_haiku` and `state/runs/2026-12-05/phaseD_run1_C_haiku_D_haiku`), and its small context left phase A's research incomplete in the 2026-12-26 run, so no phase uses it now.
+- Sessions hand each other files, not text. Judge a session by its output file, never by its reply or exit code: a session can stop early and still look finished. "Checking what a subagent did" in `prompts/manual_trigger.md` says what to run and when.
+- The mechanical steps are commands, each printing only counts and problems: `fetch` (save a source's full text), `check-draft` (gaps and format of the drafts or the fact sheet), `merge-drafts`, `check-quotes` (quotations and figures missing from the saved sources) and `merge-verdicts`. Do not write scripts for these in a run; if one falls short, say so in the run's report so that it can be fixed here.
 - After phase A, run `uv run weekly-ai-briefing sources --check <date>`; it lists Read fields without a valid status, named cache files that are missing, and two cache files for one URL.
-- For phase B with parallel verifiers, give each a slice of about 20 consecutive facts for verdicts only; the lead runs the whole-sheet pass after merging (see the prompt).
+- For phase B with parallel verifiers, give each a number and a slice of about 20 consecutive facts for verdicts only; the lead merges them with `merge-verdicts` and then runs the whole-sheet pass (see the prompt).

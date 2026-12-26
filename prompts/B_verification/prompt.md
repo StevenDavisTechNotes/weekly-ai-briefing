@@ -20,9 +20,12 @@ For every fact in the fact sheet:
 
 1. Open the cited source and read it again, in full rather than through search excerpts. Do not judge from memory
    or from the fact sheet's wording.
-   If you can run local commands and a PDF, Word or other document will not read in full through web fetch,
-   download it into its own new folder and convert it locally, with `uv run markitdown <file>` or with pypdf (both are
-   in this repository's environment). Keep any script you write in a separate folder.
+   If you can run local commands, open each web page or PDF with
+   `uv run weekly-ai-briefing fetch <date> <url> --verification`. It downloads the live source, saves its full text in
+   `source_document_cache/<date>/verification/`, apart from the copies research read, and prints the file's name; then
+   read that file. If it reports an error, read the URL with your web tool instead. For a Word or other document it
+   cannot convert, download the file into that folder and use `uv run markitdown <file>`. Keep any script you write in
+   a separate folder.
    For an arXiv paper, read the full text at `arxiv.org/html/<id>` when it exists, otherwise the PDF, not just the
    abstract page.
 2. Check that the source says what the fact says, including every figure, unit and date.
@@ -32,6 +35,10 @@ For every fact in the fact sheet:
    Start from the fact's "Source text" quotations: find each in the live source and compare wording, figure, unit
    and date. A quotation that is not in the source, or that the source words differently, makes the fact corrected
    or unconfirmed. Then check what the quotations do not cover.
+   If you can run commands, first save your facts' sources with `fetch`, then run
+   `uv run weekly-ai-briefing check-quotes <date> --facts <first>-<last>`. It lists quotations and figures that the
+   saved copies do not contain; look at those first. It only sorts your work: a listed item may be right in other
+   words, and an unlisted one may still be misread, so every fact still gets the full check.
    A figure the fact states but its cited sources do not carry may still stand if `state/background.md` or
    `state/current_model.md` records it with a primary source from an earlier verified edition (for example a
    price set at an offering, or a cap published in an official parameters document). Open that source, confirm the
@@ -42,6 +49,11 @@ For every fact in the fact sheet:
 3. Check that the source type is right. A fact known only through a digest, a re-report or social media is
    secondhand, whatever outlet it names.
 4. Where a figure matters to the model, look for a second, independent source or the primary document.
+   Always do so for a fact not read in full that is a surprise, contradicts a claim, gives a reading of a claim's test or
+   has a label other than level only: read its source in full yourself, or find an independent source that did not take
+   the figure from the first. If you read it in full, correct its Read field to "full document" by a correction block,
+   which here is allowed with that field alone and makes the verdict "corrected". If you find a second source, end the
+   verdict line with "Second source: <outlet, date, URL>".
    Check that a fact's "Inference" line is marked as inferred and rests only on the fact's own figures; flag an
    inference written as if it were reported.
 5. Give one verdict:
@@ -101,13 +113,26 @@ or doubled Model check line is a section correction) and run it again.
 
 ## Splitting the work
 
-If you can hand work to parallel workers, give each a slice of about 20 consecutive facts. A worker follows "What to
-do" for its own facts only and returns their verdict lines in the Verdicts format, a correction block (as in
-"Corrections") for each fact it corrects, and a one-line flag for any fact whose change type or source type looks
-wrong. It makes no count and no statement about the sheet as a whole. The lead puts the verdict lines in fact order
-into `state/runs/<date>/verification.md`, and the correction blocks in fact order under `## Fact corrections`, and
-only then does the whole-sheet pass above itself, including the lead-written sections, and runs the `verified`
-command.
+If you can hand work to parallel workers, give each a slice of about 20 consecutive facts and a number. A worker
+follows "What to do" for its own facts only. Its draft has the parts `## Verdicts`, with one line for each of its facts
+in the Verdicts format; `## Fact corrections`, with a block (as in "Corrections") for each fact it corrects; and
+`## Flags`, with one line for any fact whose change type or source type looks wrong. It makes no count and no statement
+about the sheet as a whole.
+
+- A worker that can write files writes its draft to `state/runs/<date>/verification_drafts/V<n>.md`, where `<n>` is
+  its number, adding each verdict as it reaches it. Before it finishes, it checks that every fact of its slice has
+  exactly one verdict and every corrected fact a correction block. Its reply is a report of at most 150 words: the
+  path, the count of each verdict, and what it could not do. It does not repeat the draft.
+- A worker that cannot write files returns its draft, complete, as its reply.
+
+The lead puts the verdict lines in fact order into `state/runs/<date>/verification.md`, and the correction blocks in
+fact order under `## Fact corrections`. If the drafts are files and it can run commands, the lead runs
+`uv run weekly-ai-briefing merge-verdicts <date>`, which does this and copies the source-mix counts. It writes nothing,
+and names the fact, when a verdict is missing or given twice, a corrected fact has no correction block, or a
+correction does not apply: settle each in the drafts, opening the source when the answer is not in them, and run it
+again. Only then does the lead do the whole-sheet pass above itself, including the lead-written sections, adding to the
+merged file, and run the `verified` command. Its reply is a report of at most 150 words: the path, the count of each
+verdict, and what could not be done.
 
 ## Verification file format
 
@@ -147,5 +172,13 @@ anything else phase C should know.
 ```
 
 Leave out `## Fact corrections` or `## Section corrections` when there is nothing to put in it.
+
+## Second sources after phase C
+
+Phase C may name facts it relies on that are still short of that standard. If your assignment gives you such facts, do
+only this: for each, read the source in full or look for an independent second source, with at least three searches,
+and write one line to `state/runs/<date>/second_sources.md`: `- F-nn: full document, read <time>, supports the fact as
+written`, `- F-nn: second source: <outlet, date, URL>: what it states`, or `- F-nn: none found: <what you tried>`. If
+the source does not support the fact, say so. Change no other file.
 
 Do not add new facts, write analysis, or edit the fact sheet.

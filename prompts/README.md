@@ -7,7 +7,7 @@ to the next; the mutable state lives in `state/` at the repository root (see `st
 |---|---|---|---|
 | A, research | `A_research/prompt.md` | current model, state table | `state/runs/<date>/fact_sheet.md` |
 | B, verification | `B_verification/prompt.md` | current model, fact sheet | `state/runs/<date>/verification.md`, then by script `state/runs/<date>/verified_facts.md` (fact sheet with verdicts and corrections applied) |
-| C, model update | `C_model_update/prompt.md` | current model, state table, verified facts, verification | `state/runs/<date>/change_log.md`, revised `state/current_model.md` and `state/state_table.md` |
+| C, model update | `C_model_update/prompt.md` | current model, state table, verified facts, verification, evidence ledger | `state/evidence/<date>.jsonl` and its companions (`C_model_update/evidence.md`), `state/runs/<date>/change_log.md`, revised `state/current_model.md` and `state/state_table.md` |
 | D, writing | `D_writing/prompt.md` | revised model and table, change log, verified facts, verification | `editions/markdown_format/<date>-claude.md` |
 
 Every phase also reads `shared/reader_and_dimensions.md`. `<date>` is the edition's publication date.
@@ -19,10 +19,12 @@ research it checks. The phases run end to end with no pause for review. The chan
 file stay in `state/runs/<date>/` for the reader to inspect afterwards.
 
 Any harness that can read and write the repository's files works. Give it the phase prompt and the date; the prompt
-lists the files to read and write. Two ready-made ways:
+lists the files to read and write. Three ready-made ways:
 
 - Claude Code: `/briefing-A-research <date>`, then `/briefing-B-verification <date>`, `/briefing-C-model-update
   <date>` and `/briefing-D-writing <date>`, each in a new session (commands in `.claude/commands/`).
+- Any harness with subagents, such as omp: paste `manual_trigger.md`. It runs all four phases, splits A and B among
+  parallel subagents that hand over drafts as files, and checks each draft by script before the next step.
 - The Claude API, without an agent harness: `uv run weekly-ai-briefing generate` runs all
   four phases for today's date, each as a separate request, and writes the output files. Pass phase letters and
   `--date` to run part of it, for example `D` alone to rewrite the briefing from existing phase outputs.

@@ -22,9 +22,12 @@ Pipeline entry points:
   line; `weekly_ai_briefing/__main__.py` only parses arguments and calls the library. Commands: `preflight` (before a run
   in the omp harness: each phase agent gets its model and effort), `generate` (phases A–D
   via the Claude API), `check`, `voice [--section N] [--no-check]`, `email`, `blogger`, `site`, `release`, `metrics`, `verified`,
-  `sources`, `lexicon`, `mispronunciations`, and the history commands `reindex` (rebuild `state/history.sqlite` from
-  every edition), `search "<FTS5 query>"` and `trend [row] [--watching]` (week-by-week state table rows and watching
-  list) and `claims [id or name]` (status of each claim, watching item and story across runs' change logs); `--help` lists each one's options.
+  `sources`, `lexicon`, `mispronunciations`, the harness-run commands `fetch`, `check-draft`, `merge-drafts`,
+  `check-quotes`, `merge-verdicts` and `check-standard` (used by phase A to C sessions, as their prompts say), and the history commands
+  `reindex` (rebuild `state/history.sqlite` from every edition), `search "<FTS5 query>"` and `trend [row] [--watching]` (week-by-week state table rows and watching
+  list) and `claims [id or name]` (status of each claim, watching item and story across runs' change logs), and the
+  evidence ledger's `dossier <claim>`, `search-facts "<FTS5 query>"`, `check-evidence`, `sample-evidence` and
+  `compare-evidence` (used by phase C); `--help` lists each one's options.
 - `uv run weekly-ai-briefing release` — full publish flow, in order: pytest, edition rule check, voice generation
   (mp3s), Blogger conversion, `site` (upload mp3s as release assets, rebuild pages),
   git add/commit/push, wait for GitHub Pages (up to 10 min), email, history index update for the new edition,
@@ -36,7 +39,9 @@ Pipeline entry points:
   each importing only the ones listed before it: `pronunciation/` (`{Name|IPA}` markup, lexicon); `edition/` (file
   names, sections, bottom matter, rule checks); `audio/` (speech text, Kokoro, ffmpeg, Whisper, speech check,
   voicing, mispronunciation report); `rendering/` (markdown to HTML, Jinja2 `html_templates/`); `generation/` (the
-  phase driver `phases`, `preflight`, `run_metrics`, `source_cache`, `verified_facts`); `history/` (SQLite full-text `index` of the editions and
+  phase driver `phases`, `preflight`, `run_metrics`, `source_cache`, `verified_facts`); `harness/` (mechanical steps for
+  runs in an agent harness: `fetching`, `drafts`, `merging`, `quotes`, `verdicts`, `standard`); `history/` (SQLite full-text `index` of the editions,
+  `facts` of the runs, the `evidence` ledger, its `second_reading` and
   `trend` timelines; derived, rebuildable); `publishing/` (Pages `site`, GitHub `releases`, `blogger`, `mail`, the
   `pipeline` behind `release`).
 - `prompts/` — phase prompts (`A_research`, `B_verification`, `C_model_update`, `D_writing`,
@@ -50,7 +55,7 @@ Pipeline entry points:
 - `source_document_cache/` — gitignored cache of sources read by phase A.
 - `state/history.sqlite` — gitignored search index built by `reindex`; never the source of truth.
 - `models/` — Kokoro model files, not in git (see README for download).
-- `tests/` — pytest, one `test_<module>.py` per module. `documents/` — design notes (`model_selection.md`).
+- `tests/` — pytest, one `test_<module>.py` per module; those of `harness/` are in `tests/harness/`. `documents/` — design notes (`model_selection.md`).
 
 ## Conventions and gotchas
 

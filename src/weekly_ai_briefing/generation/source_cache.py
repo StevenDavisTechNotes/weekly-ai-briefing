@@ -75,6 +75,19 @@ def normalized_url(url: str) -> str:
     return url.strip().lower().split("#")[0].removesuffix("/")
 
 
+def url_of(path: Path) -> str | None:
+    """The normalized URL a cache file's first line names, or None when it names none."""
+    with path.open("rb") as file:
+        first = file.readline().decode("utf-8-sig", errors="replace")
+    return normalized_url(first[5:]) if first.startswith("URL: ") else None
+
+
+def copies_of(url: str, folder: Path) -> list[Path]:
+    """The cache files directly in the folder that hold this URL."""
+    wanted = normalized_url(url)
+    return [path for path in sorted(folder.glob("*.md")) if url_of(path) == wanted]
+
+
 def check(date: str, fact_sheet: Path | None = None) -> list[str]:
     """Problems between a fact sheet's Read fields and the cache folder; none when they agree.
 
@@ -99,10 +112,8 @@ def check(date: str, fact_sheet: Path | None = None) -> list[str]:
         problems += [f"{fact}: cache file {name} not found" for name in names if not (folder / name).is_file()]
     by_url: dict[str, list[str]] = {}
     for path in sorted(folder.glob("*.md")) if folder.is_dir() else []:
-        with path.open("rb") as file:
-            first = file.readline().decode("utf-8", errors="replace")
-        if first.startswith("URL: "):
-            by_url.setdefault(normalized_url(first[5:]), []).append(path.name)
+        if url := url_of(path):
+            by_url.setdefault(url, []).append(path.name)
         else:
             problems.append(f'{path.name}: first line must be "URL: <url>"')
     problems += [

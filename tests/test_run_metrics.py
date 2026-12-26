@@ -2,6 +2,7 @@ from pathlib import Path
 
 import pytest
 
+from weekly_ai_briefing.config import PHASE_MODELS
 from weekly_ai_briefing.generation import run_metrics as r
 
 DATE = "2026-11-28"
@@ -58,11 +59,11 @@ def test_metrics_count_the_run_files(run: Path):
 def test_usage_adds_up_and_lands_in_the_metrics_file(run: Path):
     r.record_usage(DATE, "A", minutes=10)
     r.record_usage(DATE, "A", minutes=2.5)
-    assert r.load_usage(DATE) == {"A": {"minutes": 12.5, "model": "claude-haiku-5-5:high"}}
+    assert r.load_usage(DATE) == {"A": {"minutes": 12.5, "model": ":".join(PHASE_MODELS["A"])}}
     text = r.write_metrics(DATE).read_text(encoding="utf-8")
     assert "- Verdicts: confirmed 1, corrected 1, " not in text
     assert "- Verdicts: confirmed 1, corrected 1." in text
-    assert "| A | 12 | claude-haiku-5-5:high |" in text
+    assert f"| A | 12 | {':'.join(PHASE_MODELS['A'])} |" in text
 
 
 def test_usage_records_the_phases_configured_model(run: Path):

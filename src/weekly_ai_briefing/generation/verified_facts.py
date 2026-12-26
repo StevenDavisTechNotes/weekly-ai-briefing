@@ -49,6 +49,8 @@ def blocks(text: str) -> dict[str, str]:
 def field_spans(text: str) -> list[tuple[str, int, int]]:
     """Each `- Name: text` field of text as (name, start, end), the field running to the next field."""
     starts = list(FIELD_LINE.finditer(text))
+    if not starts:
+        return []
     ends = [start.start() for start in starts[1:]] + [len(text.rstrip())]
     return [(start["name"], start.start(), end) for start, end in zip(starts, ends, strict=True)]
 

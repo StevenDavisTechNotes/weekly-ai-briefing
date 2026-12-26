@@ -20,6 +20,34 @@ Write:
 - `state/state_table.md`, revised in place
 - `state/background.md`, revised in place
 
+## The evidence ledger comes first
+
+Skip this section if you can run no commands. Phase C is three sessions in order: the recorder, the second reader and
+the update. The first two follow `prompts/C_model_update/evidence.md` and write only files in `state/evidence/`; the rest
+of this prompt is for the update session. If your assignment names no role, you are the update session. If no recorder
+has run (`uv run weekly-ai-briefing check-evidence` lists this edition's facts as neither recorded nor left out), do the
+recorder's part yourself first, and say in the change log that no second reader checked it.
+
+As the update session, before step 1 below:
+
+1. Settle the second reading. Run `uv run weekly-ai-briefing compare-evidence <date>`, read each listed fact, and decide
+   by the rules in `evidence.md`. Correct this edition's lines in `state/evidence/<date>.jsonl` and
+   `state/evidence/left_out/<date>.jsonl` where the second reader is right. If the readers differ on more than a third of
+   the sample, reread all of this edition's entries, not only the sample. Give the counts in the change log.
+2. Run `uv run weekly-ai-briefing dossier <claim>` for every claim that got an entry this week, and read it before you
+   judge the claim. It holds evidence from every month, including evidence against the claim that the model's own text
+   may lack. Judge by the strength of the evidence, never by the counts, and bring into the claim's text what changes
+   how it should be read.
+3. When you add a claim, reword one or change its legs, update `state/evidence/legs.json`: add legs, but never delete or
+   rename one that has entries. Then search earlier facts with
+   `uv run weekly-ai-briefing search-facts "<query>" --outside <claim>` in several wordings, and add entries for what
+   bears on it, with the older date in the ref, such as `2026-12-05/F-37`. If the new wording turns an old entry's
+   stance around, add an entry that supersedes it.
+4. When everything is written, run `uv run weekly-ai-briefing check-evidence` and
+   `uv run weekly-ai-briefing check-standard <date>`. Fix every problem except facts honestly listed as short.
+
+The ledger does not replace the evidence in `current_model.md` yet: keep writing it as described below.
+
 ## Starting point
 
 This phase revises the model in place, so a second run must not apply this week's changes on top of the first.
@@ -55,6 +83,13 @@ change log readable on its own, since the reader may read it afterwards.
   dimension or decision, or explain earlier observations the old model could not. The next feature in a product
   lineage (which vendor leads, model tiers, version numbering) does not qualify by itself. "Benchmark scores
   depend heavily on the harness" is an example that qualified: it changed how every later benchmark is read.
+- Evidence standard. A fact may support one of the five signals, a claim revision, a new claim or a regime change only if
+  it was read in full (its Read field begins "full document") or has an independent second source, one that did not
+  take the figure from the first. The verdict lines in `verification.md` name the second sources found. List every
+  such fact in the change log's "Evidence standard" section. Do not choose a weaker fact to avoid a gap: list the fact as
+  "short", and the run will look for a second source before phase D. If `state/runs/<date>/second_sources.md` exists,
+  that search is done: update the lines from it, and where none was found, choose another fact for the signal or
+  withdraw the change, and say so.
 - Modest complexity. Prefer revising or merging a claim to adding one. Keep at most 12 claims, 8 watching items
   and 15 table rows.
 - Evidence for every leg. A claim rests on one or more separate legs, such as a mechanism, a kind of evidence or a
@@ -116,6 +151,19 @@ Edition: YYYY-MM-DD.
 - M-xx Name: holds, strengthened, weakened, revised, or retired. One to three sentences on why, citing fact ids.
   For a revision, quote the old claim.
 - New claim M-xx Name: the qualification reason, citing fact ids.
+
+## Evidence standard
+
+One line for each fact behind a signal, a claim revision, a new claim or a regime change, in one of these shapes:
+
+- F-xx: signal 1: full document
+- F-xx: M-06 revision: second source: outlet, date, URL
+- F-xx: signal 3: short: what could not be read, and what was tried
+
+## Evidence ledger
+
+- Entries added, facts left out, facts read twice, and how many the two readers judged differently, with what was changed.
+- Evidence from an earlier edition that a dossier brought back into a judgment, or "none".
 
 ## Watching list changes
 

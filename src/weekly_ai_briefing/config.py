@@ -15,6 +15,7 @@ PROMPT_FOLDER = REPO_ROOT / "prompts"
 STATE_FOLDER = Path("state")  # the mutable briefing state: current model, state table, per-run files
 SOURCE_CACHE_FOLDER = Path("source_document_cache")  # copies of the sources phase A read, one folder per date
 RUNS_FOLDER = STATE_FOLDER / "runs"  # one folder per edition date: fact sheet, verification, change log
+EVIDENCE_FOLDER = STATE_FOLDER / "evidence"  # the evidence ledger: what each edition's facts say about each claim
 HISTORY_DB = STATE_FOLDER / "history.sqlite"  # search index of the editions; derived, gitignored, rebuilt by `reindex`
 PRONOUNCER_LEXICON = STATE_FOLDER / "pronouncers.md"  # one IPA per name, reused by every edition
 SOURCE_CACHE_KEEP = 2  # publishing deletes all but this many of the newest date folders
@@ -28,8 +29,8 @@ type Effort = Literal["low", "medium", "high", "xhigh", "max"]
 # Model and effort for each phase. prompts/manual_trigger.md and .omp/agents/ repeat them; `preflight` and the tests
 # check that they agree.
 PHASE_MODELS: dict[str, tuple[str, Effort]] = {
-    "A": ("claude-haiku-5-5", "high"),
-    "B": ("claude-haiku-5-5", "high"),
+    "A": ("claude-sonnet-5-6", "high"),
+    "B": ("claude-opus-5-6", "high"),
     "C": ("claude-opus-5-6", "high"),
     "D": ("claude-sonnet-5-6", "high"),
 }

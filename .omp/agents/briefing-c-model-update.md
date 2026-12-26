@@ -3,7 +3,7 @@
 # PHASE_MODELS in src/weekly_ai_briefing/config.py. omp needs this copy to start a subagent on a fixed model;
 # `weekly-ai-briefing generate` (the Anthropic API) reads config.py and does not use this file.
 name: briefing-c-model-update
-description: Weekly briefing phase C (model update). Give the edition date; phase B must have written verified_facts.md.
+description: Weekly briefing phase C (model update), as the evidence recorder, the second reader or the update. Give the edition date and the role; phase B must have written verified_facts.md.
 model: anthropic/claude-opus-5-6
 thinking-level: high
 tools: read, bash, write, edit, grep, glob
@@ -12,8 +12,14 @@ memory: false
 read-summarize: false
 ---
 
-Do phase C of the weekly briefing for the edition date in your assignment. Follow `prompts/C_model_update/prompt.md`
-exactly, reading every file it lists in full, with `<date>` set to that date.
+Do phase C of the weekly briefing for the edition date and role in your assignment, with `<date>` set to that date:
+
+- recorder, or second reader: follow that role's part of `prompts/C_model_update/evidence.md` exactly, and read only the
+  files it allows. Do nothing of the other roles.
+- update, or no role named: follow `prompts/C_model_update/prompt.md` exactly, reading every file it lists in full.
+
+The recorder and the update are done when `uv run weekly-ai-briefing check-evidence` passes. Reply with a report of at
+most 150 words: the files written, the claims and rows changed, and what could not be done.
 
 Work autonomously and ask nothing. Do not commit, push or publish, and do not edit the prompt files. A message without a
 tool call ends your session, so do not send a status note partway: finish the assignment, check that your output is

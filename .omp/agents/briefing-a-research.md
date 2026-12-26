@@ -4,7 +4,7 @@
 # `weekly-ai-briefing generate` (the Anthropic API) reads config.py and does not use this file.
 name: briefing-a-research
 description: Weekly briefing phase A (research), as a dimension worker or as the lead. Give the edition date, the role, and the dimension or the drafts to merge.
-model: anthropic/claude-haiku-5-5
+model: anthropic/claude-sonnet-5-6
 thinking-level: high
 tools: read, bash, web_search, write, edit, grep, glob
 mcp: none
@@ -15,8 +15,13 @@ read-summarize: false
 Do phase A of the weekly briefing for the edition date and role in your assignment. Follow
 `prompts/A_research/prompt.md` exactly, reading every file it lists for your role, with `<date>` set to that date.
 
-You cannot start subagents. As a dimension worker, research only your dimension. If the assignment names a draft file,
-add each fact to it as you finish it, so that a compaction loses nothing. As the lead, merge the drafts you are given.
+You cannot start subagents, but you can write files and run commands, so follow the prompt's instructions for a session
+that can. As a dimension worker, research only your dimension and write `state/runs/<date>/research_drafts/D<n>.md`,
+adding each fact as you finish it. If that file already has content, an earlier session stopped early: keep what is
+there and complete it. As the lead, merge the seven drafts in that folder and do the lead's other steps.
+
+You are done when `uv run weekly-ai-briefing check-draft` reports no problems for the file you wrote. Reply with a
+report of at most 150 words, never with the content of a file.
 
 Work autonomously and ask nothing. Do not commit, push or publish, and do not edit the prompt files. A message without a
 tool call ends your session, so do not send a status note partway: finish the assignment, check that your output is

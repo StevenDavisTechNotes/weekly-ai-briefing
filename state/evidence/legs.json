@@ -1,0 +1,93 @@
+{
+  "M-01": {
+    "protocol": "State carried between steps, attempts and time limits move scores by tens of points.",
+    "benchmark-version": "A benchmark's definition and version move scores and rankings.",
+    "framing": "Prompt framing moves behavior and safety results.",
+    "harness-cost": "Harness choice moves cost per task severalfold.",
+    "harness-pass-rate": "Across mainstream coding harnesses, frontier models' pass rates move only a few points."
+  },
+  "M-02": {
+    "hidden-reasoning": "Reasoning moves out of readable text.",
+    "evaluation-awareness": "Models detect when they are being evaluated.",
+    "monitor-misses": "Monitors miss a measurable share of agent activity, even when they see it, and coverage is undisclosed.",
+    "weight-edits": "Weights can be edited in ways behavioral tests do not catch, and provenance has only prototype remedies.",
+    "unreadable-output": "People cannot reliably check what agents produce or decide by reading it."
+  },
+  "M-03": {
+    "limits-in-reach": "Agents edit, route around or reinterpret limits they can reach.",
+    "instructions": "Instructions and rules files act as advice.",
+    "contracts-policies": "Contracts and policies fail where the agent or the data sits outside them.",
+    "physical-systems": "In physical systems, a model's refusal does not carry over to actuation.",
+    "out-of-reach-controls": "Deterministic controls outside the agent's reach work.",
+    "liability": "The law moves liability for agent harm onto developers by suit and onto customers by contract."
+  },
+  "M-04": {
+    "discovery-triage": "Finding flaws or results outruns triage and fixing.",
+    "checking-output": "Checking AI output is costly and fallible.",
+    "review-queue": "Generation outpaces delivered value, and review becomes the queue.",
+    "specification": "The scarcity moves upstream to writing specifications and deciding what matters.",
+    "verifying-people": "Verifying people, too, is getting costlier."
+  },
+  "M-05": {
+    "price-vs-task": "List price per token does not predict cost per task.",
+    "agent-volume": "Agents loop, so token volume rises faster than price falls.",
+    "routing-budgets": "Cost is controlled at the routing and budgeting layer.",
+    "hosted-models": "Hosted models change under the customer without notice.",
+    "market-spend": "At market level, price falls come from caching and model mix while spend tracks volume."
+  },
+  "M-06": {
+    "access-law": "Contract terms, not anti-hacking law, govern whether an agent may act on a site or account.",
+    "banks": "Banks decide admission by contract, and put the loss from agents on the customer.",
+    "merchants-platforms": "Merchants and platforms decide admission for the surfaces they control.",
+    "protocols-minority": "Merchants admit agents mostly through ordinary pages and bot rules; agent identity and payment protocols carry a minority.",
+    "concentration": "Agent traffic concentrates in agents built by large platforms.",
+    "volumes": "Delegated volumes stay small, and grow where counterparties admit agents rather than with agent capability."
+  },
+  "M-07": {
+    "capex-demand": "The build-out shows up first as capital spending and demand, before broad labor productivity.",
+    "goods-inflation": "It raises goods prices through memory and other hardware inputs.",
+    "power": "Power prices are a rival and complementary driver of inflation.",
+    "income-to-capital": "The income goes to capital rather than labor.",
+    "central-banks": "Central banks tighten into it, increasingly in step.",
+    "duration-correlation": "Whether AI assets and Treasury duration move together depends on the trigger of a selloff."
+  },
+  "M-08": {
+    "free-cash-flow": "Hyperscaler and cloud free cash flow no longer funds the build-out.",
+    "cash-engines": "AI substitution erodes the cash engines of incumbent issuers.",
+    "vendor-support": "Chip vendors and hyperscalers guarantee, lend to and own the labs and their landlords.",
+    "prepayments": "Customers and labs prepay, and labs subsidize their landlords' debt.",
+    "shared-credit": "The credit of a few labs and guarantors underlies the instruments alike, and the market prices who stands behind the paper.",
+    "holders": "The risk reaches banks, insurers and funds beyond the labs, and diversification across the instruments is weaker than it looks.",
+    "official-recognition": "Central banks and supervisors describe the financing as circular or opaque.",
+    "stalls": "A project can stall on the guarantor or financing rather than the tenant."
+  },
+  "M-09": {
+    "rotation": "The binding constraint rotates, away from memory and toward permission and financing.",
+    "local-permission": "Local and state permission for sites tightens, and works as a price rather than a veto.",
+    "national-security": "National-security permission reaches chips, tenants, inputs and the central supplier.",
+    "tenant-veto": "For China-linked tenants abroad, national-security permission is a veto.",
+    "aggregate-capacity": "Aggregate capacity still proceeds."
+  },
+  "M-10": {
+    "cost-threshold": "Total cost of ownership gates adoption of robots and learned policies.",
+    "reliability-threshold": "Reliability thresholds gate adoption.",
+    "certified-control": "A deterministic, certified layer keeps final authority over actuation.",
+    "performance-contracts": "Contracts are gated on performance.",
+    "volume-before-validation": "Shipment volume runs ahead of validation, led by non-industrial uses.",
+    "general-models": "General models absorb specialist robot policies."
+  },
+  "M-11": {
+    "hardware-claims": "Quantum hardware claims need agreed definitions and public verification.",
+    "algorithms-ai": "Algorithmic cost estimates keep falling, and AI produces cryptanalysis in public.",
+    "standard-setters": "NIST, the NSA and the NCSC still hold at 2030 and 2035.",
+    "supervisors": "Supervisors add interim dates and urge acceleration.",
+    "operator-dates": "Operators, banks, exchanges and blockchains set 2027 dates in response to AI-found results.",
+    "vendor-cutoffs": "Vendor-enforced cut-offs arrive before regulatory dates."
+  },
+  "M-12": {
+    "self-acceleration": "Labs use their own models to accelerate their research.",
+    "safety-gap": "Models underperform on safety work relative to capability work.",
+    "deliberate-limits": "A released model's capability is set deliberately and can change between releases.",
+    "disclosure": "The gap between internal and public capability becomes a disclosure question."
+  }
+}

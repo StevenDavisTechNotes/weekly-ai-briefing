@@ -26,7 +26,7 @@ reading every file it lists, with `<date>` set to the edition date.
 | --- | --- | --- |
 | A, research | `prompts/A_research/prompt.md` | `state/runs/<date>/fact_sheet.md` |
 | B, verification | `prompts/B_verification/prompt.md` | `state/runs/<date>/verification.md`, then `uv run weekly-ai-briefing verified <date>` builds `state/runs/<date>/verified_facts.md`, which phases C and D read in place of the fact sheet |
-| C, model update | `prompts/C_model_update/prompt.md` | `state/runs/<date>/change_log.md`, revised `state/current_model.md`, `state/state_table.md` and `state/background.md`, and on its first run the `_before.md` copies of all three in `state/runs/<date>/` |
+| C, model update | `prompts/C_model_update/prompt.md` | `state/runs/<date>/change_log.md`, revised `state/current_model.md`, `state/state_table.md` and `state/background.md`, and on its first run the `_before.md` copies of all three in `state/runs/<date>/`; and this edition's files in `state/evidence/` |
 | D, writing | `prompts/D_writing/prompt.md` | `editions/markdown_format/<date>-claude.md`; then `state/pronouncers.md` gains its new names by script |
 
 Run each phase on the model and effort below; they are fixed, not yours to choose. Start every phase, and every
@@ -36,8 +36,8 @@ model and effort, and a subagent started without a name runs on another model.
 
 | Phase | Model ID | Effort | omp agent |
 | --- | --- | --- | --- |
-| A, research | `claude-haiku-5-5` | high | `briefing-a-research` |
-| B, verification | `claude-haiku-5-5` | high | `briefing-b-verification` |
+| A, research | `claude-sonnet-5-6` | high | `briefing-a-research` |
+| B, verification | `claude-opus-5-6` | high | `briefing-b-verification` |
 | C, model update | `claude-opus-5-6` | high | `briefing-c-model-update` |
 | D, writing | `claude-sonnet-5-6` | high | `briefing-d-writing` |
 
@@ -48,8 +48,34 @@ phases one after another here, and in phase B re-open every source rather than r
 
 Phase A's prompt splits its research across seven dimension workers and a lead ("Splitting the work by
 dimension"). If a subagent cannot start subagents of its own, start the seven workers yourself, in parallel, each
-with the phase A prompt, the date and its dimension, and then start the lead with the prompt, the date and the
-seven drafts.
+with the phase A prompt, the date and its dimension, and then start the lead with the prompt and the date; it finds the
+drafts in `state/runs/<date>/research_drafts/`. Do the same in phase B: one verifier for each slice of about 20 facts,
+with the slice and a number, and then the lead.
+
+Run phase C as three subagents, one after another, each with the date and its role: the recorder, the second reader and
+the update. The first two follow `prompts/C_model_update/evidence.md`, the last `prompts/C_model_update/prompt.md`.
+
+### Checking what a subagent did
+
+Subagents hand each other files, and reply to you only with a short report. A subagent can stop early and still look
+finished, so judge its work by its output, never by its reply:
+
+- After the phase A workers finish, run `uv run weekly-ai-briefing check-draft <date>`. For each draft with problems,
+  send its worker the printed lines and have it finish; in omp, write them to `agent://<id>`. If it cannot be resumed,
+  start a new worker on the same draft file. Do this at most twice for a draft, then go on and tell the lead what is
+  missing. Notes need no action.
+- After the phase A lead finishes, run `uv run weekly-ai-briefing check-draft <date>
+  state/runs/<date>/fact_sheet.md`, and handle problems the same way.
+- After the verifiers finish, start the lead. `merge-verdicts`, which the lead runs, names any fact without a verdict.
+- After the phase B lead finishes, `uv run weekly-ai-briefing verified <date>` must run without an error.
+- After phase C's recorder and again after its update, `uv run weekly-ai-briefing check-evidence` must pass. After the
+  second reader, `uv run weekly-ai-briefing compare-evidence <date>` must run; its differences are for the update to settle.
+- After phase C's update, run `uv run weekly-ai-briefing check-standard <date>`. If it lists facts as short, start one
+  phase B subagent with those fact ids and the "Second sources after phase C" part of the phase B prompt, then have the
+  update session finish from `state/runs/<date>/second_sources.md`. Phase D starts only when `check-standard` passes.
+
+Do not print drafts, the fact sheet or other long files into your own conversation, and do not repeat their content in
+an assignment: name the path. Open a passage only when a check names it.
 
 ## Rules for the whole run
 
@@ -58,8 +84,9 @@ seven drafts.
   be read, make the most reasonable choice, record it in the place the phase prompt provides (research limits,
   verification flags, the change log, or the Source Notes), and keep going.
 - Do not skip a phase or merge phases. Each phase must write its output file before the next begins.
-- Do not edit the prompt files. Write only the files named above, plus the source copies that phase A keeps in
-  `source_document_cache/<date>/`, which git ignores.
+- Do not edit the prompt files. Write only the files named above, the drafts in `state/runs/<date>/research_drafts/`
+  and `state/runs/<date>/verification_drafts/`, and the source copies in `source_document_cache/<date>/`, which git
+  ignores.
 - Do not commit, push or publish. Only the markdown edition and the files under `state/` are produced.
 - The final edition must meet the length, structure, citation, number and metadata-block rules in
   `D_writing/prompt.md`. Before finishing, check the edition file against them: the seven dimensions and other
