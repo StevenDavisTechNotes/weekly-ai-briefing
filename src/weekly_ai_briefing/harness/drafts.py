@@ -23,6 +23,7 @@ from weekly_ai_briefing.generation.verified_facts import (
     part,
     tracked_items,
 )
+from weekly_ai_briefing.harness.checklist import ANY_WORKER, entries, result_problems
 
 FACT_FIELDS = (
     "Fact",
@@ -207,6 +208,7 @@ def check_draft(path: Path, date: str) -> Report:
     problems += [
         f"{fact.id}: ids here start with D{number}-" for fact in facts if not fact.id.startswith(f"D{number}-")
     ]
+    problems += result_problems(draft=text, expected=entries(date=date, title=DIMENSIONS[number - 1]))
     model, table = state_texts()
     tested = {item for _, items in model_lines(text, tracked_items(model, table)) for item in items}
     claims, rows = assigned_items(number=number, model=model, table=table)
@@ -237,6 +239,11 @@ def check_sheet(path: Path, date: str) -> Report:
     return Report(problems=problems, notes=notes)
 
 
+def present_checklists(drafts: list[str]) -> list[str]:
+    """The drafts' Checklist parts as the lines of one part."""
+    return ["## Checklist", *(part(text, "Checklist") for text in drafts)]
+
+
 def check_all_drafts(date: str) -> dict[str, Report]:
     """Checks the seven drafts, and that together they test every item of the model."""
     folder = drafts_folder(date)
@@ -250,11 +257,12 @@ def check_all_drafts(date: str) -> dict[str, Report]:
     items = tracked_items(*state_texts())
     present = [read_clean(path) for path in paths if path.is_file()]
     tested = {item for text in present for _, found in model_lines(text, items) for item in found}
+    problems = []
     if untested := [item for item in items if item not in tested]:
-        reports["all drafts"] = Report(
-            problems=[f"no draft has a Model check line for: {', '.join(untested)}"],
-            notes=[],
-        )
+        problems.append(f"no draft has a Model check line for: {', '.join(untested)}")
+    problems += result_problems(draft="\n".join(present_checklists(present)), expected=entries(date, title=ANY_WORKER))
+    if problems:
+        reports["all drafts"] = Report(problems=problems, notes=[])
     return reports
 
 

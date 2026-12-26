@@ -105,6 +105,8 @@ Paste this into a new session once part 2's edition passes `check` and its debri
 | Drafts | checked by hand | `check-draft`, at most two resumes |
 | Merging | improvised scripts | `merge-drafts`, `merge-verdicts` |
 | Quotations and figures | verifiers only | `check-quotes` first |
+| Sources to open | left to each worker | generated checklist, enforced |
+| Finished edition | read by the orchestrator | compared with the record by a fresh Opus session |
 | Evidence for signals and revisions | no rule | full read or independent second source |
 | Phase C | one session | recorder, second reader, update, with dossiers |
 | Orchestrator | printed drafts and files | reads reports of at most 150 words |
@@ -239,21 +241,20 @@ This is not a clean model comparison: Christmas week was quiet, and the orchestr
   start of a run, not in the middle, and record which one ran.
 - Done when: phase B runs on another vendor's model, or a run shows that Opus is independent enough.
 
-### 9. Check the finished edition against the verified facts
+### 9. Check the finished edition against the verified facts (built, not yet used in a run)
 
-- After phase D, a fresh session compares every figure, date, attribution and caveat in the edition with
-  `verified_facts.md` and the flags in `verification.md`, and lists differences for correction.
-- The 2026-12-26 edition got a read-through by the orchestrator and a script that only tested whether each number
-  appears somewhere in the verified facts or the model.
-- Done when: the check runs before every release and its findings are kept in the run folder.
+- After phase D, a fresh Opus session compares every statement with a figure, date, name, attribution or cause with the
+  record (`prompts/D_writing/edition_check.md`), and the writer settles each difference.
+- `check-edition-review` finds parts nobody compared and differences left open; the findings stay in the run folder.
+- Done when: a run ends with it passing. To do after that: make `release` require it.
 
 ## Priority 3: better coverage
 
-### 10. Start research from a fixed checklist
+### 10. Start research from a fixed checklist (built, not yet used in a run)
 
-- Generate it each week from the claims' "check each week" lines, the test calendar, scheduled data releases, and the
-  major labs' system-card and safety pages.
-- Every entry ends as read, nothing new, or could not be opened.
+- `checklist` writes the week's sources from `prompts/A_research/standing_sources.md`, the claims' "check each week"
+  lines, the rows' measures and tests due within four weeks, each assigned to one worker.
+- `check-draft` fails a draft that does not report each of its entries as read, nothing new, or could not be opened.
 - Done when: the share of the other briefing's developments already found rises above the 14 of 61 of 2026-12-19.
 
 ### 11. Hold the fact target

@@ -16,6 +16,8 @@ Do phase D of the weekly briefing for the edition date in your assignment. Follo
 reading every file it lists in full, with `<date>` set to that date. Before you finish, run
 `uv run weekly-ai-briefing check editions/markdown_format/<date>-claude.md` and fix everything it reports.
 
+If your assignment is to settle the edition check, follow only the last part of `prompts/D_writing/edition_check.md`.
+
 Reply with a report of at most 150 words: the path, the word count, the result of the check, and what could not be done.
 
 Work autonomously and ask nothing. Do not commit, push or publish, and do not edit the prompt files. A message without a

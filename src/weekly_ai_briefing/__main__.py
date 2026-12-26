@@ -214,6 +214,23 @@ def merge_verdicts(args: argparse.Namespace) -> int:
     return 0
 
 
+def checklist(args: argparse.Namespace) -> None:
+    from weekly_ai_briefing.harness.checklist import write_checklist
+
+    path, count = write_checklist(args.date)
+    print(f"wrote {path.as_posix()}: {count} entries")
+
+
+def check_edition_review(args: argparse.Namespace) -> int:
+    from weekly_ai_briefing.harness.edition_review import check_review
+
+    count, problems = check_review(args.date)
+    for problem in problems:
+        print(f"  - {problem}")
+    print(f"{count} difference(s) found; {f'{len(problems)} problem(s)' if problems else 'passed'}")
+    return 1 if problems else 0
+
+
 def check_standard(args: argparse.Namespace) -> int:
     from weekly_ai_briefing.harness.standard import check_standard as find_shortfalls
 

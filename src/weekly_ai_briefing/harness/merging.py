@@ -18,6 +18,7 @@ from pathlib import Path
 from weekly_ai_briefing.edition.checks import DIMENSIONS
 from weekly_ai_briefing.generation.run_metrics import SOURCE_URL
 from weekly_ai_briefing.generation.verified_facts import part, tracked_items
+from weekly_ai_briefing.harness.checklist import unopened
 from weekly_ai_briefing.harness.drafts import (
     DraftFact,
     drafts_folder,
@@ -105,6 +106,7 @@ def merge(date: str, drafts: dict[str, str], duplicates: dict[str, str | None], 
                 unplaced.append(note)
     checks = [f"- {item}: {' || '.join(notes)}" for item, notes in said.items() if notes]
     limits = [renumbered(part(text, "Research limits")).strip() for text in drafts.values()]
+    limits += [line for text in drafts.values() for line in unopened(draft=text, date=date)]
     day = datetime.date.fromisoformat(date)
     window = f"{day - datetime.timedelta(days=7)} to {day - datetime.timedelta(days=1)}"
     sections = [

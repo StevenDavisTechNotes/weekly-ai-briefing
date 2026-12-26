@@ -9,6 +9,8 @@ it reads and writes. Git history of this folder is the history of the model.
 | `current_model.md` | bootstrap, then phase C each week | The mental model: a small set of claims, each with what would show it wrong, plus a watching list |
 | `state_table.md` | bootstrap, then phase C each week | About 12 to 15 state variables with direction and regime, and the definition of each |
 | `runs/<date>/fact_sheet.md` | phase A | The week's facts, one entry per fact, with source and source type |
+| `runs/<date>/checklist.md` | `weekly-ai-briefing checklist`, before phase A | The sources research must open, from `prompts/A_research/standing_sources.md`, the claims, the rows and the calendar |
+| `runs/<date>/edition_check.md` | phase D's checker, then its writer | Differences between the finished edition and the record, and how each was settled |
 | `runs/<date>/research_drafts/D<n>.md` | phase A | Each dimension worker's draft, before the lead merges them |
 | `runs/<date>/research_drafts/duplicates.json` | phase A's lead | The draft facts to leave out: each id with the id kept instead, or null for noise; `merge-drafts` reads it |
 | `runs/<date>/research_drafts/unplaced_notes.md` | `weekly-ai-briefing merge-drafts` | Model-check lines of the drafts that are about no single claim, row or watching item |

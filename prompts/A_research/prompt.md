@@ -9,6 +9,7 @@ Read first:
 - `state/current_model.md`
 - `state/state_table.md`
 - `state/background.md`, if it exists: the earlier stories the model rests on
+- `state/runs/<date>/checklist.md`, if it exists: the sources to open this week, each assigned to a dimension
 - `editions/<model>_version/<date>-<model>.md` for each model that has one this week, such as
   `editions/gemini_version/<date>-gemini.md`: briefings other models wrote
   for the same week. They are comparative and not authoritative.
@@ -37,6 +38,14 @@ Research has two jobs, and both matter.
    fault lines. Record "no material evidence" for a claim or row when you looked and found nothing.
    Open every source in each claim's "check each week" line and each row's measure directly, rather than relying
    on search to surface them, and say in the model check whether it showed a reading of the test.
+   The checklist, when there is one, lists these sources and the standing ones. Open every entry of your dimension before
+   searching freely, look at what it published in the window, and record what matters as facts. Report each in the draft's
+   `## Checklist` part, in one of these shapes:
+   - `- C-07: read: D1-03, D1-05`, the facts it gave;
+   - `- C-07: nothing new: <its latest item and date>`, when you opened it and nothing in the window mattered;
+   - `- C-07: could not be opened: <what you tried>`.
+   An entry that names several publishers is done when each was opened; say so for any that was not. An entry under "Any
+   dimension" belongs to whichever worker's dimension it is nearest to.
 2. Find surprises. Search each of the seven dimensions for developments that the current model did not expect.
    A surprise matters when it is unexpected and would change how the reader reasons or decides, not when it is
    loud. Corporate deal noise, routine partnerships, generic fundraising rounds and consensus rehash are not
@@ -231,12 +240,13 @@ of the seven dimensions, all running at once, and you as the lead.
   dimension. Each worker researches only its own dimension, and tests the claims, rows and watching items that
   bear on it (by a claim's "Dimensions" field, or by the claims a row informs). An item that bears on several
   dimensions is tested by each of them; the lead merges the results.
-- A worker's draft has three parts, `## Facts`, `## Model check` and `## Research limits`: its facts in the fact sheet
+- A worker's draft has the parts `## Checklist`, when the run has a checklist, `## Facts`, `## Model check` and
+  `## Research limits`: its facts in the fact sheet
   format, numbered D<n>-01, D<n>-02 and so on, where `<n>` is its dimension's number; a model-check line for each item
   it tested, starting with the claim id, the watching item's id or the row's name; and its research limits. Aim for 11
   to 15 facts.
 - A worker that can write files writes its draft to `state/runs/<date>/research_drafts/D<n>.md` and no other file but
-  its source copies. It starts the file with the three headings and adds each fact, model-check line and limit as soon
+  its source copies. It starts the file with the headings and adds each checklist result, fact, model-check line and limit as soon
   as it has it, so that an interruption loses nothing. When done it runs, if it can run commands:
   - `uv run weekly-ai-briefing check-draft <date> state/runs/<date>/research_drafts/D<n>.md`, and fixes every problem.
     A note is a judgment call: test the rows it names that your dimension can speak to.

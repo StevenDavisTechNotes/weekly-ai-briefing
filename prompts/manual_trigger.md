@@ -46,6 +46,8 @@ Every phase also reads `prompts/shared/reader_and_dimensions.md`. Each phase's p
 the phase prompt and the date, so that verification is independent of the research it checks. If you cannot, run the
 phases one after another here, and in phase B re-open every source rather than relying on what you remember of phase A.
 
+Before phase A, run `uv run weekly-ai-briefing checklist <date>`, which writes the sources each worker must open.
+
 Phase A's prompt splits its research across seven dimension workers and a lead ("Splitting the work by
 dimension"). If a subagent cannot start subagents of its own, start the seven workers yourself, in parallel, each
 with the phase A prompt, the date and its dimension, and then start the lead with the prompt and the date; it finds the
@@ -73,6 +75,9 @@ finished, so judge its work by its output, never by its reply:
 - After phase C's update, run `uv run weekly-ai-briefing check-standard <date>`. If it lists facts as short, start one
   phase B subagent with those fact ids and the "Second sources after phase C" part of the phase B prompt, then have the
   update session finish from `state/runs/<date>/second_sources.md`. Phase D starts only when `check-standard` passes.
+- After phase D has written the edition, start a fresh phase B subagent for the edition check, with the date and
+  `prompts/D_writing/edition_check.md`. Then have the phase D session, or a new one, settle the differences by the last part of that
+  file. The edition is finished when `uv run weekly-ai-briefing check-edition-review <date>` and the `check` below pass.
 
 Do not print drafts, the fact sheet or other long files into your own conversation, and do not repeat their content in
 an assignment: name the path. Open a passage only when a check names it.
@@ -94,7 +99,7 @@ an assignment: name the path. Open a passage only when a check names it.
   YAML block with exactly its five keys. Run `uv run weekly-ai-briefing check
   editions/markdown_format/<date>-claude.md` and fix everything it reports.
 
-After phase D, run `uv run weekly-ai-briefing lexicon
+After the edition check is settled, run `uv run weekly-ai-briefing lexicon
 editions/markdown_format/<date>-claude.md` to add the edition's new names to the pronouncer lexicon.
 Then record how long each phase took with
 `uv run weekly-ai-briefing metrics <date> --phase <letter> --minutes <m>` once per phase. It also records the

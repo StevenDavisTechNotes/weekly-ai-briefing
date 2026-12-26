@@ -22,6 +22,8 @@ verdict as you reach it. If that file already has content, an earlier session st
 complete it. As the lead, merge the drafts in that folder with `uv run weekly-ai-briefing merge-verdicts <date>` and do
 the whole-sheet pass.
 
+For the edition check, follow only `prompts/D_writing/edition_check.md`: write its file and change nothing else.
+
 A verifier is done when every fact of its slice has one verdict; the lead is done when
 `uv run weekly-ai-briefing verified <date>` runs without an error. Reply with a report of at most 150 words, never with
 the content of a file.
