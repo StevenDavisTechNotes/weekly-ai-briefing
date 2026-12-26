@@ -11,6 +11,7 @@ entry, edit its IPA here; later editions follow it.
 | AeiROBOT | ˈeɪ ɹˈoʊbɑːt | 2026-12-12 |
 | AGCO | ˈæɡkoʊ | 2026-12-12 |
 | AgiBot | ˈeɪdʒiːbɑːt | 2026-12-12 |
+| AI Hulud | ˈeɪ ˈaɪ huːlˈuːd | 2026-12-26 |
 | Algorithmiq | ˌælɡəɹˈɪðmɪk | 2026-12-19 |
 | Alpöge | ɑːlpˈɜːɡeɪ | 2026-11-28 |
 | Alsobrooks | ˈɔːlsoʊbɹʊks | 2026-11-21 |
@@ -25,12 +26,15 @@ entry, edit its IPA here; later editions follow it.
 | Bonta | bˈɑːntə | 2026-11-21 |
 | Cenotian | sɛnˈoʊʃən | 2026-12-05 |
 | Cerebras | sˌɛɹəbɹˈæs | 2026-11-21 |
+| Chosun Ilbo | tʃoʊsˈʌn ˈɪlboʊ | 2026-12-26 |
 | cited | sˈaɪtɪd | 2026-12-06 |
 | citing | sˈaɪtɪŋ | 2026-12-06 |
 | Corvex | kˈɔːɹvɛks | 2026-12-19 |
 | Coweta | koʊˈiːtə | 2026-11-28 |
 | Doosan | dˈuːsɑːn | 2026-12-19 |
 | Dragos | dɹˈɑːɡoʊs | 2026-11-21 |
+| Endava | ɛndˈɑːvə | 2026-12-26 |
+| Erebor | ˈɛɹəbɔːɹ | 2026-12-26 |
 | Euler | ˈɔɪlɚ | 2026-11-28 |
 | FlashProve | flˈæʃpɹuːv | 2026-12-19 |
 | Floquet | flˈoʊkeɪ | 2026-12-05 |
@@ -39,6 +43,7 @@ entry, edit its IPA here; later editions follow it.
 | Gallego | ɡɑːlˈeɪɡoʊ | 2026-12-12 |
 | Goolsbee | ɡˈuːlzbi | 2026-12-19 |
 | Hechinger | hˈɛkɪŋɚ | 2026-12-19 |
+| Hochul | hˈoʊkəl | 2026-12-26 |
 | Huang | hwˈɑːŋ | 2026-12-05 |
 | Ipsos | ˈɪpsoʊs | 2026-12-12 |
 | Jakub Pachocki | jˈɑːkʊb pɑːhˈɔtski | 2026-11-28 |
@@ -56,6 +61,7 @@ entry, edit its IPA here; later editions follow it.
 | Maia | mˈaɪə | 2026-11-21 |
 | Maksym Radziwill | mˈæksɪm ɹˈædʒɪwɪl | 2026-11-28 |
 | Mathlib | mˈæθlɪb | 2026-11-28 |
+| Max Planck | mˈæks plˈɑːŋk | 2026-12-26 |
 | Megaspeed | mˈɛɡəspiːd | 2026-12-19 |
 | Mellum | mˈɛləm | 2026-11-28 |
 | METR | mˈiːɾɚ | 2026-12-06 |
@@ -82,6 +88,9 @@ entry, edit its IPA here; later editions follow it.
 | RIKEN | ɹˈiːkɛn | 2026-11-21 |
 | Ruhr | ɹˈʊɚ | 2026-12-19 |
 | Runta | ɹˈʌntə | 2026-11-21 |
+| San Luis Obispo | sæn lˈuːɪs oʊbˈɪspoʊ | 2026-12-26 |
+| Savva | sˈɑːvə | 2026-12-26 |
+| Schaeffler | ʃˈɛflɚ | 2026-12-26 |
 | Shirudo | ʃɪɹˈuːdoʊ | 2026-11-28 |
 | Skild | skˈɪld | 2026-12-12 |
 | Strada | stɹˈɑːdə | 2026-12-19 |
@@ -98,6 +107,7 @@ entry, edit its IPA here; later editions follow it.
 | Waystone | wˈeɪstoʊn | 2026-12-19 |
 | Woori | wˈʊɹi | 2026-12-19 |
 | Wuille | wˈiːleɪ | 2026-12-19 |
+| Xinhua | ʃˈɪnhwɑː | 2026-12-26 |
 | Yarin Gal | jˈɑːɹɪn ɡˈæl | 2026-11-28 |
 | Zhang | dʒˈɑːŋ | 2026-12-19 |
 | Zhipu | dʒˈiːpuː | 2026-12-19 |

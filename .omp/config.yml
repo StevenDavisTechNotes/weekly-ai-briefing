@@ -1,0 +1,6 @@
+# omp settings for this repository. They override the user's ~/.omp/agent/config.yml when omp starts in the repository
+# root, so a change made there for another project cannot lower the effort of a briefing run.
+# `uv run weekly-ai-briefing preflight` checks the settings that cannot be fixed here.
+task:
+  # The phases' effort is fixed (prompts/manual_trigger.md): a subagent keeps its own even when its session thinks less.
+  capEffortAtParent: false

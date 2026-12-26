@@ -10,6 +10,13 @@ Generate this week's AI Off-Consensus briefing edition, end to end and without s
 Today's date is the edition date, `<date>`, in YYYY-MM-DD form. The repository root is the `weekly_ai_briefing`
 folder; all paths below are relative to it.
 
+## Before you start
+
+If you are running in the omp harness, first run `uv run weekly-ai-briefing preflight` from the repository root. It
+checks that omp will start each phase on the right model and effort, and takes under a minute. If it fails, run it once
+more. If it fails again, stop: do not start phase A, do not change any settings, and reply with the problems it printed.
+This is the one exception to the rule below against pausing. In any other harness, skip this step.
+
 ## Process
 
 The briefing is produced in four phases, run in order. Each phase has a prompt file; read it and follow it exactly,
@@ -23,14 +30,16 @@ reading every file it lists, with `<date>` set to the edition date.
 | D, writing | `prompts/D_writing/prompt.md` | `editions/markdown_format/<date>-claude.md`; then `state/pronouncers.md` gains its new names by script |
 
 Run each phase on the model and effort below; they are fixed, not yours to choose. Start every phase, and every
-subagent a phase starts (including phase A's workers and lead), as its own subagent or session on that model.
+subagent a phase starts (including phase A's workers and lead), as its own subagent or session on that model. In omp,
+name the phase's agent from the last column for every subagent, workers, verifiers and leads included: it fixes the
+model and effort, and a subagent started without a name runs on another model.
 
-| Phase | Model ID | Effort |
-| --- | --- | --- |
-| A, research | `claude-haiku-5-5` | high |
-| B, verification | `claude-haiku-5-5` | high |
-| C, model update | `claude-opus-5-6` | high |
-| D, writing | `claude-sonnet-5-6` | high |
+| Phase | Model ID | Effort | omp agent |
+| --- | --- | --- | --- |
+| A, research | `claude-haiku-5-5` | high | `briefing-a-research` |
+| B, verification | `claude-haiku-5-5` | high | `briefing-b-verification` |
+| C, model update | `claude-opus-5-6` | high | `briefing-c-model-update` |
+| D, writing | `claude-sonnet-5-6` | high | `briefing-d-writing` |
 
 Every phase also reads `prompts/shared/reader_and_dimensions.md`. Each phase's prompt says
 "start a fresh conversation". If you can run each phase in its own subagent or fresh context, do so, passing it only
@@ -44,10 +53,10 @@ seven drafts.
 
 ## Rules for the whole run
 
-- Run autonomously from start to finish. Do not pause to ask me to check, confirm or approve anything between phases
-  or at the end, and do not ask questions. If something is ambiguous or a source cannot be read, make the most
-  reasonable choice, record it in the place the phase prompt provides (research limits, verification flags, the
-  change log, or the Source Notes), and keep going.
+- Once any preflight has passed, run autonomously from start to finish. Do not pause to ask me to check, confirm or
+  approve anything between phases or at the end, and do not ask questions. If something is ambiguous or a source cannot
+  be read, make the most reasonable choice, record it in the place the phase prompt provides (research limits,
+  verification flags, the change log, or the Source Notes), and keep going.
 - Do not skip a phase or merge phases. Each phase must write its output file before the next begins.
 - Do not edit the prompt files. Write only the files named above, plus the source copies that phase A keeps in
   `source_document_cache/<date>/`, which git ignores.

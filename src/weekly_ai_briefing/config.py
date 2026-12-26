@@ -25,12 +25,21 @@ EDITION_PREFIX = "ai-outlook-briefing-"  # an edition's mp3 folder and GitHub re
 
 # --- Briefing generation (generation/phases.py) ---
 type Effort = Literal["low", "medium", "high", "xhigh", "max"]
-# Model and effort for each phase. prompts/manual_trigger.md repeats this table; keep the two in step.
+# Model and effort for each phase. prompts/manual_trigger.md and .omp/agents/ repeat them; `preflight` and the tests
+# check that they agree.
 PHASE_MODELS: dict[str, tuple[str, Effort]] = {
     "A": ("claude-haiku-5-5", "high"),
     "B": ("claude-haiku-5-5", "high"),
     "C": ("claude-opus-5-6", "high"),
     "D": ("claude-sonnet-5-6", "high"),
+}
+TRIGGER_PROMPT = Path("prompts/manual_trigger.md")
+OMP_AGENT_FOLDER = Path(".omp/agents")
+OMP_AGENTS: dict[str, str] = {  # the agent that runs each phase in the omp harness
+    "A": "briefing-a-research",
+    "B": "briefing-b-verification",
+    "C": "briefing-c-model-update",
+    "D": "briefing-d-writing",
 }
 MAX_TOKENS: int = 128000
 MAX_CONTINUATIONS: int = 10  # per request: pause_turn resumes + max_tokens continues

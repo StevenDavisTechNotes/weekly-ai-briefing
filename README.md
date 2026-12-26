@@ -12,6 +12,48 @@ Each edition is produced in four phases (research, verification, model update, w
 conversation, by any agent harness or by `weekly-ai-briefing generate` through the Claude API. See [prompts/README.md](prompts/README.md) for
 the weekly run, and [state/README.md](state/README.md) for the mental model and state table the phases maintain.
 
+### Running the phases in omp
+
+This section is only for the omp agent harness. `weekly-ai-briefing generate` calls the Anthropic API with the models in
+`PHASE_MODELS` and needs none of it.
+
+omp starts a subagent that has no agent name on the model of its `task` role, whatever the session's own model is. The
+agents in `.omp/agents/` avoid that by fixing the model and effort of each phase: `briefing-a-research`,
+`briefing-b-verification`, `briefing-c-model-update` and `briefing-d-writing`. They come with the repository; a new
+machine also needs omp, an Anthropic login (`/login` in omp) and the settings below.
+
+- Start omp from the repository root, so that it finds the agents and `.omp/config.yml`. That file sets
+  `task.capEffortAtParent: false`; otherwise a subagent could not think harder than the session that started it.
+- Run `uv run weekly-ai-briefing preflight` before a run; `prompts/manual_trigger.md` does so first. It fails when a
+  user setting overrides or disables a phase agent, or when the files below disagree. Then it starts each agent with a
+  one-word task and checks the model and effort it used, which costs a few small requests.
+- Name the agent for every subagent. One started without a name runs on the `task` role's model, which cannot be right
+  for every phase.
+- When a phase's model changes, change it in `prompts/manual_trigger.md`, `src/weekly_ai_briefing/config.py` and
+  `.omp/agents/`. The preflight and `tests/test_preflight.py` fail if they differ.
+
+omp's own settings are per machine, in `~/.omp/agent/config.yml` (on Windows `C:\Users\<you>\.omp\agent\config.yml`).
+On a new machine, merge these keys into that file:
+
+```yaml
+modelRoles:
+  task: anthropic/claude-sonnet-5-6:high # subagents started without an agent name
+  default: anthropic/claude-sonnet-5-6
+  slow: anthropic/claude-opus-5-6
+  tiny: anthropic/claude-haiku-5-5:auto
+defaultThinkingLevel: high
+task:
+  # Optional: lets a session choose a model for each subagent. The phase agents do not need it.
+  perCallModel: "on"
+  perCallModelAllow:
+    - anthropic/claude-haiku-5-5
+    - anthropic/claude-opus-5-6
+    - anthropic/claude-sonnet-5-6
+```
+
+`perCallModelAllow` only narrows the choice: each model must also be the value of a role in that file. These settings
+apply to every project on the machine. A repository's `.omp/config.yml` cannot turn `perCallModel` on.
+
 ## Kokoro model files
 
 `weekly-ai-briefing voice` voices each section locally with [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx), so no

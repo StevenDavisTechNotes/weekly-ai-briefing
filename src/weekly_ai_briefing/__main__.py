@@ -38,6 +38,16 @@ def generate(args: argparse.Namespace) -> None:
     run_phases(sorted(set(args.phases)), args.date, parallel_research=not args.single_research)
 
 
+def preflight(args: argparse.Namespace) -> int:
+    from weekly_ai_briefing.generation.preflight import preflight as find_problems
+
+    problems = find_problems()
+    for problem in problems:
+        print(f"  - {problem}")
+    print(f"Preflight failed: {len(problems)} problem(s)." if problems else "Preflight passed.")
+    return 1 if problems else 0
+
+
 def check(args: argparse.Namespace) -> int:
     from weekly_ai_briefing.edition.checks import check_path
     from weekly_ai_briefing.edition.files import latest_briefing
@@ -221,6 +231,8 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="run phase A as one request instead of seven parallel dimension workers and a merging lead",
     )
+
+    command("preflight", preflight, "check that omp will run each phase on its own model and effort")
 
     sub = command("check", check, "check edition markdown against the phase D writing rules")
     sub.add_argument("paths", nargs="*", type=Path, help="edition markdown files")

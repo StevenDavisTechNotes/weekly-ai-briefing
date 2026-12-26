@@ -1,0 +1,21 @@
+---
+# Model and effort: check them against the table in prompts/manual_trigger.md, which is the reference, and against
+# PHASE_MODELS in src/weekly_ai_briefing/config.py. omp needs this copy to start a subagent on a fixed model;
+# `weekly-ai-briefing generate` (the Anthropic API) reads config.py and does not use this file.
+name: briefing-d-writing
+description: Weekly briefing phase D (writing). Give the edition date; phase C must have written the change log.
+model: anthropic/claude-sonnet-5-6
+thinking-level: high
+tools: read, bash, write, edit, grep, glob
+mcp: none
+memory: false
+read-summarize: false
+---
+
+Do phase D of the weekly briefing for the edition date in your assignment. Follow `prompts/D_writing/prompt.md` exactly,
+reading every file it lists in full, with `<date>` set to that date. Before you finish, run
+`uv run weekly-ai-briefing check editions/markdown_format/<date>-claude.md` and fix everything it reports.
+
+Work autonomously and ask nothing. Do not commit, push or publish, and do not edit the prompt files. A message without a
+tool call ends your session, so do not send a status note partway: finish the assignment, check that your output is
+complete, and only then reply. After a context compaction, re-read your assignment and your own draft, and continue.

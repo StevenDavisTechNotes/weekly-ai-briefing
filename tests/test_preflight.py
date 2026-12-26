@@ -1,0 +1,96 @@
+import json
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from weekly_ai_briefing import __main__ as cli
+from weekly_ai_briefing.config import OMP_AGENTS, PHASE_MODELS
+from weekly_ai_briefing.generation import preflight as p
+
+GOOD_SETTINGS: dict[str, Any] = {
+    "task.capEffortAtParent": False,
+    "task.agentModelOverrides": {"reviewer": "openai/other"},
+    "task.agentPrewalk": {"briefing-a-research": "off"},
+    "task.agentPrewalkAuto": {},
+    "task.disabledAgents": ["sonic"],
+}
+
+
+def good_runs() -> list[p.AgentRun]:
+    return [
+        p.AgentRun(agent=agent, model=p.expected_model(phase), effort=PHASE_MODELS[phase][1], error=None)
+        for phase, agent in OMP_AGENTS.items()
+    ]
+
+
+def test_repository_files_agree_on_models_and_agents() -> None:
+    assert list(OMP_AGENTS) == list(PHASE_MODELS)
+    assert p.file_problems() == []
+
+
+def test_a_model_changed_in_config_only_is_reported_for_both_files(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setitem(PHASE_MODELS, "A", ("claude-other", "high"))
+    problems = p.file_problems()
+    assert len(problems) == 2
+    assert "manual_trigger.md" in problems[0] and "briefing-a-research.md" in problems[1]
+
+
+def test_settings_for_other_agents_are_accepted() -> None:
+    assert p.setting_problems(GOOD_SETTINGS.__getitem__) == []
+
+
+@pytest.mark.parametrize(
+    ("key", "value"),
+    [
+        ("task.capEffortAtParent", True),
+        ("task.agentModelOverrides", {"briefing-c-model-update": "openai/other"}),
+        ("task.agentPrewalk", {"briefing-c-model-update": "@smol"}),
+        ("task.disabledAgents", ["briefing-c-model-update"]),
+    ],
+)
+def test_a_harmful_setting_is_named(key: str, value: Any) -> None:
+    (problem,) = p.setting_problems((GOOD_SETTINGS | {key: value}).__getitem__)
+    assert key in problem
+
+
+def test_agent_runs_are_judged_by_what_they_used() -> None:
+    runs = good_runs()
+    assert p.run_problems(runs) == []
+    capped = p.AgentRun(agent=runs[0].agent, model=runs[0].model, effort="low", error=None)
+    refused = p.AgentRun(agent=runs[1].agent, model=runs[1].model, effort="high", error="400 not supported")
+    problems = p.run_problems([capped, refused, runs[2]])
+    assert ["at low" in problems[0], "400 not supported" in problems[1], "did not start" in problems[2]] == [True] * 3
+
+
+def test_session_file_gives_the_effort_sent_not_the_one_configured(tmp_path: Path) -> None:
+    entries: list[dict[str, Any]] = [
+        {"type": "thinking_level_change", "thinkingLevel": "high"},
+        {"type": "session_init", "agent": "briefing-d-writing"},
+        {"type": "message", "message": {"role": "user", "content": []}},
+        {
+            "type": "message",
+            "message": {
+                "role": "assistant",
+                "provider": "anthropic",
+                "model": "claude-x",
+                "requestControls": {"effort": {"topLevel": "low"}},
+            },
+        },
+    ]
+    session = tmp_path / "s.jsonl"
+    session.write_text("\n".join(json.dumps(entry) for entry in entries), encoding="utf-8")
+    assert p.read_agent_run(session) == p.AgentRun("briefing-d-writing", "anthropic/claude-x", "low", None)
+
+
+def test_agents_are_not_started_when_a_setting_is_wrong(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    def not_expected() -> None:
+        raise AssertionError("the agents were started")
+
+    monkeypatch.setattr(p, "setting_problems", lambda: ["task.capEffortAtParent is true"])
+    monkeypatch.setattr(p, "probe_agents", not_expected)
+    assert cli.main(["preflight"]) == 1
+    assert "task.capEffortAtParent is true" in capsys.readouterr().out
