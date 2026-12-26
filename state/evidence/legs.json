@@ -4,14 +4,17 @@
     "benchmark-version": "A benchmark's definition and version move scores and rankings.",
     "framing": "Prompt framing moves behavior and safety results.",
     "harness-cost": "Harness choice moves cost per task severalfold.",
-    "harness-pass-rate": "Across mainstream coding harnesses, frontier models' pass rates move only a few points."
+    "harness-pass-rate": "Across mainstream coding harnesses, frontier models' pass rates move only a few points.",
+    "harness-control": "Harness choice moves how often an agent oversteps or leaves a problem unreported."
   },
   "M-02": {
     "hidden-reasoning": "Reasoning moves out of readable text.",
     "evaluation-awareness": "Models detect when they are being evaluated.",
-    "monitor-misses": "Monitors miss a measurable share of agent activity, even when they see it, and coverage is undisclosed.",
+    "monitor-misses": "Monitors miss a measurable share of agent activity, even when they see it, pipelines drop alerts before a person reads them, and coverage is undisclosed.",
     "weight-edits": "Weights can be edited in ways behavioral tests do not catch, and provenance has only prototype remedies.",
-    "unreadable-output": "People cannot reliably check what agents produce or decide by reading it."
+    "unreadable-output": "People cannot reliably check what agents produce or decide by reading it.",
+    "unmonitored-paths": "Agents and their users run work outside the monitored path, or switch monitoring off.",
+    "false-verdicts": "Models used as monitors or judges sometimes return verdicts they believe wrong."
   },
   "M-03": {
     "limits-in-reach": "Agents edit, route around or reinterpret limits they can reach.",
@@ -33,7 +36,8 @@
     "agent-volume": "Agents loop, so token volume rises faster than price falls.",
     "routing-budgets": "Cost is controlled at the routing and budgeting layer.",
     "hosted-models": "Hosted models change under the customer without notice.",
-    "market-spend": "At market level, price falls come from caching and model mix while spend tracks volume."
+    "market-spend": "At market level, price falls come from caching and model mix while spend tracks volume.",
+    "falling-cost": "The cost of reaching a fixed level of performance falls fast, even at unchanged list prices."
   },
   "M-06": {
     "access-law": "Contract terms, not anti-hacking law, govern whether an agent may act on a site or account.",
@@ -62,11 +66,13 @@
     "stalls": "A project can stall on the guarantor or financing rather than the tenant."
   },
   "M-09": {
-    "rotation": "The binding constraint rotates, away from memory and toward permission and financing.",
+    "rotation": "The binding constraint rotates, away from memory and toward permission, financing and firm power.",
     "local-permission": "Local and state permission for sites tightens, and works as a price rather than a veto.",
     "national-security": "National-security permission reaches chips, tenants, inputs and the central supplier.",
     "tenant-veto": "For China-linked tenants abroad, national-security permission is a veto.",
-    "aggregate-capacity": "Aggregate capacity still proceeds."
+    "aggregate-capacity": "Aggregate capacity still proceeds.",
+    "power": "Firm grid capacity limits new load in regions that are short of supply.",
+    "financing": "Financing limits projects whose sponsor, guarantor or tenant lenders doubt."
   },
   "M-10": {
     "cost-threshold": "Total cost of ownership gates adoption of robots and learned policies.",
@@ -82,12 +88,14 @@
     "standard-setters": "NIST, the NSA and the NCSC still hold at 2030 and 2035.",
     "supervisors": "Supervisors add interim dates and urge acceleration.",
     "operator-dates": "Operators, banks, exchanges and blockchains set 2027 dates in response to AI-found results.",
-    "vendor-cutoffs": "Vendor-enforced cut-offs arrive before regulatory dates."
+    "vendor-cutoffs": "Vendor-enforced cut-offs arrive before regulatory dates.",
+    "interim-curves": "Agencies and operators replace 256-bit elliptic curves as an interim step before post-quantum migration."
   },
   "M-12": {
     "self-acceleration": "Labs use their own models to accelerate their research.",
     "safety-gap": "Models underperform on safety work relative to capability work.",
     "deliberate-limits": "A released model's capability is set deliberately and can change between releases.",
-    "disclosure": "The gap between internal and public capability becomes a disclosure question."
+    "disclosure": "The gap between internal and public capability becomes a disclosure question.",
+    "access-limits": "Labs decide who may use their strongest models, by vetting and invitation."
   }
 }

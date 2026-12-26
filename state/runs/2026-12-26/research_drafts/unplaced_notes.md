@@ -1,0 +1,2 @@
+- [D3] B-11: F-38, F-39, F-40, F-50 are the next steps of the story.
+- [D3] B-10: F-43 (no oversight figure; redirect safeguards only).

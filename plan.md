@@ -10,6 +10,10 @@ have been tried on that week's drafts, not yet in a full run.
 
 ## Rerun of the 2026-12-26 edition
 
+**Done 2026-12-26.** The rerun took 94 minutes and about $114, against about $17 for the first run. Three blind readers preferred it, and
+it is the published edition. Results and the merged suggestions are in `documents/debriefs/2026-12-26.md`; the next work is
+chosen from that list, not from the priorities below. The text that follows is kept as the record of how it was done.
+
 Too much has changed since the first run to leave its edition as the starting point for next week: models for phases A
 and B, the harness commands, the evidence standard and the ledger. The edition was never released, so it can be
 replaced. Three parts, each started by one paste and then unattended. Approving the start of part 1 also approves the
@@ -150,7 +154,7 @@ This is not a clean model comparison: Christmas week was quiet, and the orchestr
 
 ## Priority 1: before the next run
 
-### 1. Move phase A to a model with room to work (done 2026-12-26, not yet used in a run)
+### 1. Move phase A to a model with room to work (done; the rerun read 63 percent of facts in full in 31 minutes)
 
 - Phase A now runs on `claude-sonnet-5-6`, high, in `PHASE_MODELS`, `prompts/manual_trigger.md` and
   `.omp/agents/briefing-a-research.md`.
@@ -241,7 +245,7 @@ This is not a clean model comparison: Christmas week was quiet, and the orchestr
   start of a run, not in the middle, and record which one ran.
 - Done when: phase B runs on another vendor's model, or a run shows that Opus is independent enough.
 
-### 9. Check the finished edition against the verified facts (built, not yet used in a run)
+### 9. Check the finished edition against the verified facts (used in the rerun: 18 differences corrected)
 
 - After phase D, a fresh Opus session compares every statement with a figure, date, name, attribution or cause with the
   record (`prompts/D_writing/edition_check.md`), and the writer settles each difference.
@@ -250,7 +254,7 @@ This is not a clean model comparison: Christmas week was quiet, and the orchestr
 
 ## Priority 3: better coverage
 
-### 10. Start research from a fixed checklist (built, not yet used in a run)
+### 10. Start research from a fixed checklist (used in the rerun; its effect on coverage is not shown)
 
 - `checklist` writes the week's sources from `prompts/A_research/standing_sources.md`, the claims' "check each week"
   lines, the rows' measures and tests due within four weeks, each assigned to one worker.
@@ -265,7 +269,6 @@ This is not a clean model comparison: Christmas week was quiet, and the orchestr
 
 ## Suggested order
 
-1. Commit the current work, then carry out the rerun of the 2026-12-26 edition above.
-2. Choose which edition to publish, and decide on the merged suggestions.
-3. Run the 2027-01-02 edition with what was accepted, and compare its `metrics.md` with the table above.
-4. Choose the Priority 2 work from what those runs show.
+1. Decide the four suggestions marked for the owner in `documents/debriefs/2026-12-26.md`: 1, 2, 4 and 7.
+2. Build suggestions 3, 5, 6, 8, 9 and 10 before the 2027-01-02 edition.
+3. Run that edition, and compare its cost, full reads and revisions with the table in the debrief.
