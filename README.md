@@ -19,7 +19,8 @@ This section is only for the omp agent harness. `weekly-ai-briefing generate` ca
 
 omp starts a subagent that has no agent name on the model of its `task` role, whatever the session's own model is. The
 agents in `.omp/agents/` avoid that by fixing the model and effort of each phase: `briefing-a-research`,
-`briefing-b-verification`, `briefing-c-model-update` and `briefing-d-writing`. They come with the repository; a new
+`briefing-b-verifier` (phase B's slices),
+`briefing-b-verification` (its lead), `briefing-c-model-update` and `briefing-d-writing`. They come with the repository; a new
 machine also needs omp, an Anthropic login (`/login` in omp) and the settings below.
 
 - Start omp from the repository root, so that it finds the agents and `.omp/config.yml`. That file sets

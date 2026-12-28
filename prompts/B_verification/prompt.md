@@ -62,6 +62,9 @@ For every fact in the fact sheet:
      correction block (see "Corrections"). Use it only when a figure, date, quote or headline claim in the fact is
      wrong or unsupported. A caveat, a missing detail, a source-type label or other context that does not change
      what the briefing may say is not a correction: give "confirmed" and put the note after it.
+     This covers every field, not only "Fact" and "Figures". A statement in the heading, "Expected vs. happened",
+     "Consequence" or "Inference" that the source contradicts, or states less firmly or more narrowly than the fact
+     does, is a correction, not a note: if your note says a line is wrong or too strong, the verdict is "corrected".
    - unconfirmed: the source could not be read, or it does not clearly support the fact. The fact may be
      mentioned only with that caveat and its figures may not be used.
    - dropped: the source contradicts the fact, or the fact is noise under the research rules.

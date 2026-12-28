@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from weekly_ai_briefing.config import OMP_AGENT_FOLDER, OMP_AGENTS, PHASE_MODELS, TRIGGER_PROMPT
+from weekly_ai_briefing.config import OMP_AGENT_FOLDER, OMP_AGENTS, OMP_HELPERS, PHASE_MODELS, TRIGGER_PROMPT
 
 PROVIDER = "anthropic"
 OMP_TIMEOUT_SECONDS = 180
@@ -42,26 +42,30 @@ class AgentRun:
     error: str | None
 
 
-def expected_model(phase: str) -> str:
-    return f"{PROVIDER}/{PHASE_MODELS[phase][0]}"
+def agent_table() -> list[tuple[str, str, str, str]]:
+    """Every agent a run starts, as (label, agent, model, effort): the phases', then their helpers."""
+    return [(phase, agent, *PHASE_MODELS[phase]) for phase, agent in OMP_AGENTS.items()] + list(OMP_HELPERS)
+
+
+def agent_names() -> list[str]:
+    return [agent for _, agent, _, _ in agent_table()]
 
 
 def file_problems() -> list[str]:
     """Differences between config.py, the table in the manual trigger prompt and the agent files."""
     trigger = TRIGGER_PROMPT.read_text(encoding="utf-8")
     problems: list[str] = []
-    for phase, agent in OMP_AGENTS.items():
-        model, effort = PHASE_MODELS[phase]
-        row = re.search(rf"^\| {phase}, [^|]+\| `(claude-[^`]+)` \| (\w+) \| `([^`]+)` \|$", trigger, re.MULTILINE)
+    for label, agent, model, effort in agent_table():
+        row = re.search(rf"^\| {label}, [^|]+\| `(claude-[^`]+)` \| (\w+) \| `([^`]+)` \|$", trigger, re.MULTILINE)
         if row is None or row.groups() != (model, effort, agent):
             found = " ".join(row.groups()) if row else "no row"
-            problems.append(f"{TRIGGER_PROMPT}: phase {phase} is {found}; config.py has {model} {effort} {agent}")
+            problems.append(f"{TRIGGER_PROMPT}: phase {label} is {found}; config.py has {model} {effort} {agent}")
         path = OMP_AGENT_FOLDER / f"{agent}.md"
         if not path.is_file():
             problems.append(f"{path} is missing")
             continue
         fields = dict(AGENT_FIELD.findall(path.read_text(encoding="utf-8")))
-        expected = {"name": agent, "model": expected_model(phase), "thinking-level": effort}
+        expected = {"name": agent, "model": f"{PROVIDER}/{model}", "thinking-level": effort}
         problems += [
             f"{path}: {name} is {fields.get(name)}; it should be {value}"
             for name, value in expected.items()
@@ -105,13 +109,13 @@ def setting_problems(setting: Callable[[str], Any] = omp_setting) -> list[str]:
         entries = setting(key)
         problems += [
             f"{key} sets {agent} to {entries[agent]}; remove that entry from ~/.omp/agent/config.yml"
-            for agent in OMP_AGENTS.values()
+            for agent in agent_names()
             if entries.get(agent, "off") != "off"
         ]
     disabled = setting("task.disabledAgents")
     problems += [
         f"task.disabledAgents lists {agent}; remove it from ~/.omp/agent/config.yml"
-        for agent in OMP_AGENTS.values()
+        for agent in agent_names()
         if agent in disabled
     ]
     return problems
@@ -151,7 +155,7 @@ def probe_agents() -> tuple[list[AgentRun], str]:
                 folder,
                 "--tools",
                 "task,wait",
-                PROBE_PROMPT.format(agents=", ".join(OMP_AGENTS.values())),
+                PROBE_PROMPT.format(agents=", ".join(agent_names())),
             ],
         )
         runs = [read_agent_run(path) for path in sorted(Path(folder).rglob("*.jsonl"))]
@@ -161,11 +165,11 @@ def probe_agents() -> tuple[list[AgentRun], str]:
 def run_problems(runs: Sequence[AgentRun]) -> list[str]:
     """Phase agents that did not run, or ran on another model or effort than their phase's."""
     problems: list[str] = []
-    for phase, agent in OMP_AGENTS.items():
+    for _, agent, model, effort in agent_table():
         own = [run for run in runs if run.agent == agent]
         if not own:
             problems.append(f"{agent} did not start")
-        expected = (expected_model(phase), PHASE_MODELS[phase][1])
+        expected = (f"{PROVIDER}/{model}", effort)
         for run in own:
             if run.error:
                 problems.append(f"{agent} failed on {run.model}: {run.error}")

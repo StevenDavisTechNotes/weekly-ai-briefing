@@ -38,6 +38,7 @@ model and effort, and a subagent started without a name runs on another model.
 | --- | --- | --- | --- |
 | A, research | `claude-sonnet-5-6` | high | `briefing-a-research` |
 | B, verification | `claude-opus-5-6` | high | `briefing-b-verification` |
+| B verifiers, one per slice | `claude-sonnet-5-6` | high | `briefing-b-verifier` |
 | C, model update | `claude-opus-5-6` | high | `briefing-c-model-update` |
 | D, writing | `claude-sonnet-5-6` | high | `briefing-d-writing` |
 
@@ -55,8 +56,9 @@ drafts in `state/runs/<date>/research_drafts/`. Name the seven workers `Research
 
 A trial for the edition of 2027-01-02 only; in later editions, give no state pack. Before the workers start, run
 `uv run weekly-ai-briefing state-pack <date> 3` and `uv run weekly-ai-briefing state-pack <date> 5`, and tell only the
-workers of dimensions 3 and 5 to read their pack, `state/runs/<date>/research_drafts/state_D<n>.md`. Do the same in phase B: one verifier for each slice of about 20 facts,
-with the slice and a number, and then the lead.
+workers of dimensions 3 and 5 to read their pack, `state/runs/<date>/research_drafts/state_D<n>.md`. Do the same in phase B: one `briefing-b-verifier` for each slice of about
+20 facts, with the slice and a number, and then the lead, `briefing-b-verification`. The lead, the second sources and
+the edition check below all use `briefing-b-verification`.
 
 Run phase C as three subagents, one after another, each with the date and its role: the recorder, the second reader and
 the update. The first two follow `prompts/C_model_update/evidence.md`, the last `prompts/C_model_update/prompt.md`.

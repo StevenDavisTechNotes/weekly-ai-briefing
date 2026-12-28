@@ -42,6 +42,11 @@ OMP_AGENTS: dict[str, str] = {  # the agent that runs each phase in the omp harn
     "C": "briefing-c-model-update",
     "D": "briefing-d-writing",
 }
+# Helpers on their own model in omp, apart from the phase's own agent: label, agent, model, effort. Phase B's slice
+# verifiers check facts; its agent in OMP_AGENTS is the lead, and also does second sources and the edition check.
+OMP_HELPERS: tuple[tuple[str, str, str, Effort], ...] = (
+    ("B verifiers", "briefing-b-verifier", "claude-sonnet-5-6", "high"),
+)
 MAX_TOKENS: int = 128000
 MAX_CONTINUATIONS: int = 10  # per request: pause_turn resumes + max_tokens continues
 # Each phase is one long streamed call, so a dropped connection or an

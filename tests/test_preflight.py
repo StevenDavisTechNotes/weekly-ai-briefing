@@ -5,7 +5,7 @@ from typing import Any
 import pytest
 
 from weekly_ai_briefing import __main__ as cli
-from weekly_ai_briefing.config import OMP_AGENTS, PHASE_MODELS
+from weekly_ai_briefing.config import OMP_AGENTS, OMP_HELPERS, PHASE_MODELS
 from weekly_ai_briefing.generation import preflight as p
 
 GOOD_SETTINGS: dict[str, Any] = {
@@ -19,14 +19,23 @@ GOOD_SETTINGS: dict[str, Any] = {
 
 def good_runs() -> list[p.AgentRun]:
     return [
-        p.AgentRun(agent=agent, model=p.expected_model(phase), effort=PHASE_MODELS[phase][1], error=None)
-        for phase, agent in OMP_AGENTS.items()
+        p.AgentRun(agent=agent, model=f"{p.PROVIDER}/{model}", effort=effort, error=None)
+        for _, agent, model, effort in p.agent_table()
     ]
 
 
 def test_repository_files_agree_on_models_and_agents() -> None:
     assert list(OMP_AGENTS) == list(PHASE_MODELS)
     assert p.file_problems() == []
+    assert {agent for _, agent, _, _ in OMP_HELPERS} <= set(p.agent_names())
+
+
+def test_a_helper_on_another_model_than_config_says_is_reported() -> None:
+    runs = good_runs()
+    helper = runs[-1]
+    runs[-1] = p.AgentRun(agent=helper.agent, model="anthropic/claude-other", effort=helper.effort, error=None)
+    (problem,) = p.run_problems(runs)
+    assert helper.agent in problem and "claude-other" in problem
 
 
 def test_a_model_changed_in_config_only_is_reported_for_both_files(monkeypatch: pytest.MonkeyPatch) -> None:

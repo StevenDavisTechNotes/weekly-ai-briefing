@@ -243,6 +243,32 @@ This is not a clean model comparison: Christmas week was quiet, and the orchestr
   offer its successor, GPT-6.1 Terra, on 2026-12-26. Look again with `omp models openai-codex`.
 - That step needs a change first: the preflight and its test assume Anthropic models. Choose any fallback model at the
   start of a run, not in the middle, and record which one ran.
+- Tried 2026-12-27 and 28, outside omp, with `agy` at high effort, on the rerun's fact sheet in a scratch copy
+  without Opus's verdicts. Phase B stays on Opus.
+  - `gemini-4-neon-high`: 17 minutes. It corrected 12 of 131 facts against Opus's 55, all among Opus's. Of the 43 it
+    passed that Opus corrected, 6 changed only the Read field; two fresh Sonnet sessions judged the other 37: 14 real
+    errors, 21 harmless fixes, 2 where Opus was wrong. One run used about 87 percent of the five-hour quota and 23
+    percent of the weekly one.
+  - `gemini-4-carbon-high`: quality untested. It used the whole five-hour quota and 28 percent of the weekly one in 6
+    minutes and wrote no verdict. Stopped as too expensive.
+  - Untested idea: Neon checks every fact and Opus rechecks only signals, claim tests and facts labelled above
+    "level only". A serious error in an ordinary fact would still get through.
+- Tried 2026-12-28: Sonnet on two slices (F-58 to F-76 and F-96 to F-114) of the same sheet, chosen as hard ones,
+  holding 9 of the errors found above.
+
+  | | Sonnet | Sonnet, new sentence | Opus |
+  |---|---|---|---|
+  | Of the 9 errors, corrected | 3 | 9 | 9 |
+  | Cost of the two slices | $4.60 | $7.25 | not measured |
+
+  The sentence says that an analysis line that is wrong or too strong is a correction. With it Sonnet also made nine
+  corrections Opus had not; an Opus session judged them 2 real errors, 6 harmless fixes and 1 wrong. Sonnet also caught
+  that Buffalo's halt covers only 20 MW or more, which Opus had missed; the edition was corrected. One run, and Opus
+  never had the sentence.
+- Adopted 2026-12-28: the sentence is in the phase B prompt, the slice verifiers are `briefing-b-verifier` on
+  `claude-sonnet-5-6`, high (`OMP_HELPERS` in `config.py`), and the lead stays on Opus. Seven slices would cost about
+  $25, against about $41 for phase B all on Opus; the saving is not yet measured. `generate` still runs all of phase B
+  on Opus. To compare after 2027-01-02: phase B's cost, and errors that the edition check or a reader finds.
 - Done when: phase B runs on another vendor's model, or a run shows that Opus is independent enough.
 
 ### 9. Check the finished edition against the verified facts (used in the rerun: 18 differences corrected)
@@ -267,10 +293,16 @@ This is not a clean model comparison: Christmas week was quiet, and the orchestr
   `check-draft` notes a sheet over the target.
 - Done when: the merged sheet is within the target and no dimension was padded to reach its floor.
 
+## Small gap in the ledger
+
+An entry can be superseded only by one with another id (claim, date, fact and leg), so a wrong entry cannot be replaced
+for the same week's fact. On 2026-12-28 the Buffalo entry (M-09, F-74) was edited in place instead. To fix: give a
+replacement entry its own id.
+
 ## Suggested order
 
 Suggestions 1 to 6 and 8 to 13 of `documents/debriefs/2026-12-26.md` were built on 2026-12-27 and have not yet been used
-in a run. Suggestion 7 was not adopted: the owner has another idea for verification.
+in a run. Suggestion 7 was tried and adopted on 2026-12-28 (item 8).
 
 1. Run the 2027-01-02 edition, and compare its cost, full reads and revisions with the table in the debrief.
 2. Judge the trial of smaller state packs (suggestion 12) from omp's session files and the two drafts: cost, largest

@@ -18,7 +18,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any, TypedDict
 
-from weekly_ai_briefing.config import MARKDOWN_FOLDER, PHASE_MODELS, STATE_FOLDER
+from weekly_ai_briefing.config import MARKDOWN_FOLDER, OMP_HELPERS, PHASE_MODELS, STATE_FOLDER
 from weekly_ai_briefing.edition.checks import spoken_words
 
 DIMENSION_TAGS = (
@@ -81,7 +81,8 @@ def record_usage(
     entry = usage.setdefault(phase, {})
     entry["minutes"] = round(entry.get("minutes", 0) + minutes, 1)
     model, effort = PHASE_MODELS[phase]
-    entry["model"] = f"{model}:{effort}"
+    helpers = [f"{m}:{e} {label}" for label, _, m, e in OMP_HELPERS if label.startswith(f"{phase} ")]
+    entry["model"] = ", ".join([f"{model}:{effort}", *helpers])
     path = usage_path(date)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(usage, indent=2, sort_keys=True) + "\n", encoding="utf-8")
