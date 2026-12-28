@@ -24,6 +24,9 @@ ANY_WORKER = "Any dimension"
 ENTRY = re.compile(r"^- (C-\d+): (.+)$", re.MULTILINE)
 RESULT = re.compile(r"^- (C-\d+): (read|nothing new|could not be opened)\b:?[ \t]*(.*)$", re.MULTILINE)
 CALENDAR_ROW = re.compile(r"^\| (\d{4}-\d{2}-\d{2}) \| ([MW]-\d+) ([^|]*)\| ([^|]*)\|", re.MULTILINE)
+TEST_ENTRY = re.compile(r"M-\d+: |Due ")  # an entry that reads a claim's test or a calendar date
+SAYS_NOTHING_CHANGED = re.compile(r"nothing new|unchanged", re.IGNORECASE)
+QUOTATION = re.compile(r'["\u201c][^"\u201c\u201d]{8,}["\u201d]')
 SEPARATOR = re.compile(r";\s+(?![^()]*\))")  # not inside parentheses
 
 
@@ -115,6 +118,19 @@ def result_problems(draft: str, expected: dict[str, str]) -> list[str]:
         problems.append(f"Checklist has no result for: {', '.join(missing)}")
     if empty := [name for name, (_, detail) in results.items() if not detail.strip()]:
         problems.append(f"Checklist results without the facts, latest item or attempts: {', '.join(empty)}")
+    unquoted = [
+        name
+        for name, (status, detail) in results.items()
+        if TEST_ENTRY.match(expected.get(name, ""))
+        and status != "could not be opened"
+        and (status == "nothing new" or SAYS_NOTHING_CHANGED.search(detail))
+        and not QUOTATION.search(detail)
+    ]
+    if unquoted:
+        problems.append(
+            "Checklist results on a claim's test that say nothing changed without quoting the source: "
+            + ", ".join(unquoted),
+        )
     return problems
 
 

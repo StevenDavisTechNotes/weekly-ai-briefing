@@ -37,13 +37,18 @@ Research has two jobs, and both matter.
    evidence for and against it. Look hardest for evidence against: the model improves where reality shows its
    fault lines. Record "no material evidence" for a claim or row when you looked and found nothing.
    Open every source in each claim's "check each week" line and each row's measure directly, rather than relying
-   on search to surface them, and say in the model check whether it showed a reading of the test.
+   on search to surface them, and say in the model check whether it showed a reading of the test. For each entry under
+   "Proposed revisions" in the model, look for evidence that would confirm or defeat it, and report it in that claim's
+   Model check line.
    The checklist, when there is one, lists these sources and the standing ones. Open every entry of your dimension before
    searching freely, look at what it published in the window, and record what matters as facts. Report each in the draft's
    `## Checklist` part, in one of these shapes:
    - `- C-07: read: D1-03, D1-05`, the facts it gave;
    - `- C-07: nothing new: <its latest item and date>`, when you opened it and nothing in the window mattered;
    - `- C-07: could not be opened: <what you tried>`.
+   For an entry that starts with a claim id or `Due`, `nothing new` quotes the source's current wording or figure on the
+   point the test names, for each publisher found unchanged, also in an entry reported as `read`. Reading an unchanged
+   document is a reading of the test: if its wording bears on the test and the model does not have it, record a fact.
    An entry that names several publishers is done when each was opened; say so for any that was not. An entry under "Any
    dimension" belongs to whichever worker's dimension it is nearest to.
 2. Find surprises. Search each of the seven dimensions for developments that the current model did not expect.
@@ -196,7 +201,8 @@ Edition: YYYY-MM-DD. Window: YYYY-MM-DD to YYYY-MM-DD.
 - Read: begins with exactly one of "full document", "passages only", "excerpt only" or "not read"; then "; fetched
   <time>"; then "; cache <file name>" (several names separated by ", "; "cache automatic" if you cannot write local
   files; omitted for "not read"); then any caveat, such as the reason the full document could not be read.
-- Bears on: model claim ids, state-table rows, watching items, or "new".
+- Bears on: model claim ids, state-table rows, watching items, or "new"; write `M-08 (test)` when the fact gives a
+  reading of that claim's test.
 - Change type: new trend, acceleration, deceleration, reversal, or level only; any label but level only is followed by ": " and its test clause (see the change-type rules).
 - Expected vs. happened: one sentence on what the model would have predicted and how this differs.
 - Consequence: one sentence on what it would change for the reader if it holds.
@@ -226,7 +232,7 @@ of their floor, and expected developments looked for and not found.
 In the heading, `[Dimension]` is one of `[AI Technology]`, `[Quantum]`, `[Enterprise]`, `[Physical AI]`,
 `[Human and Machine Agency]`, `[Economic]` or `[Financial Services]`, for the dimension the fact mainly serves.
 
-Number facts F-01, F-02 and so on in the order found. Aim for 75 to 100 facts, with at least 8 in each of the seven
+Number facts F-01, F-02 and so on in the order found. Aim for 75 to 90 facts, never more than 100, with at least 8 in each of the seven
 dimensions, so that the extra search goes to the thin dimensions rather than the busy ones. Do not reach a number
 with filler: a dimension that cannot reach its floor without routine deals, level-only updates or consensus rehash
 stops short, and the research limits say so. Completeness on the model check matters more than volume. Do not write analysis or prose for the briefing in this phase.
@@ -244,18 +250,23 @@ of the seven dimensions, all running at once, and you as the lead.
   `## Research limits`: its facts in the fact sheet
   format, numbered D<n>-01, D<n>-02 and so on, where `<n>` is its dimension's number; a model-check line for each item
   it tested, starting with the claim id, the watching item's id or the row's name; and its research limits. Aim for 11
-  to 15 facts.
+  to 15 facts, never more.
 - A worker that can write files writes its draft to `state/runs/<date>/research_drafts/D<n>.md` and no other file but
   its source copies. It starts the file with the headings and adds each checklist result, fact, model-check line and limit as soon
-  as it has it, so that an interruption loses nothing. When done it runs, if it can run commands:
+  as it has it, so that an interruption loses nothing. Write the first fact as soon as it is found, before opening the
+  next source. When done it runs, if it can run commands:
   - `uv run weekly-ai-briefing check-draft <date> state/runs/<date>/research_drafts/D<n>.md`, and fixes every problem.
     A note is a judgment call: test the rows it names that your dimension can speak to.
+  - `uv run weekly-ai-briefing sources --check <date> state/runs/<date>/research_drafts/D<n>.md`, and fixes every
+    problem.
   - `uv run weekly-ai-briefing check-quotes <date> state/runs/<date>/research_drafts/D<n>.md`, and checks each
     quotation or figure it lists against the source. Correct what is wrong; leave what is right, since the script
     misses some wordings. Never change a quotation only to satisfy it.
 
   Its reply is then a report of at most 150 words: the draft's path, the number of facts, whether `check-draft`
   passed, and what it could not do. It does not repeat the draft.
+- If the assignment names a state pack, the worker reads it in place of `current_model.md`, `state_table.md` and
+  `background.md`, and searches those files only for a named item.
 - A worker that cannot write files returns its draft, complete, as its reply.
 - The lead then works in this order, and when it can write files it writes the merged fact sheet to
   `state/runs/<date>/fact_sheet.md` in step 1, so that the file exists before the searches in steps 2 and 3, and
@@ -263,11 +274,12 @@ of the seven dimensions, all running at once, and you as the lead.
   read it in ranges.
   1. Merge: remove duplicate facts, keeping the one with the better source; renumber them F-01, F-02 and so on;
      combine the model-check lines so that every claim, row and watching item has one line; combine the research
-     limits. Do no searching in this step. If the drafts are files and you can run commands, let the script do it:
+     limits. Cut the facts to 90 or fewer in this step, leaving room for those added in steps 2 and 3: cut first the
+     level-only facts that read no test and are not the only evidence on a claim. Do no searching in this step. If the drafts are files and you can run commands, let the script do it:
      - Run `uv run weekly-ai-briefing merge-drafts <date> --index`, which lists every fact in one line. Read the full
        text only of facts that may report the same event.
      - Write `state/runs/<date>/research_drafts/duplicates.json`, one entry for each fact to leave out:
-       `{"D3-04": "D7-02", "D5-09": null}` drops D3-04 in favor of D7-02 and drops D5-09 as noise.
+       `{"D3-04": "D7-02", "D5-09": null}` drops D3-04 in favor of D7-02 and drops D5-09 as noise or as cut.
      - Run `uv run weekly-ai-briefing merge-drafts <date>`. It writes the fact sheet, renumbered, with references
        updated. It joins what the drafts said about each item on one Model check line, separated by "||": condense
        each into a single reading. It names any item no draft tested: test it. Place what matters from

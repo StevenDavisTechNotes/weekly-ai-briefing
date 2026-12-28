@@ -116,22 +116,42 @@ def dimension_of(tag: str) -> str:
     return next((name for name in DIMENSION_TAGS if tag.lower().startswith(name.lower())), tag)
 
 
-def metrics(date: str) -> dict[str, Any]:
+def label_only_corrections(verification: str) -> tuple[int, int]:
+    """Of the corrected facts, how many changed only their Read or Source type field, and how many there are."""
+    # Imported here because verified_facts imports this module.
+    from weekly_ai_briefing.generation.verified_facts import fact_corrections
+
+    corrected = fact_corrections(verification).values()
+    return sum({name for name, _ in fields} <= {"Read", "Source type"} for fields in corrected), len(corrected)
+
+
+def read_text(path: Path) -> str:
+    return path.read_text(encoding="utf-8") if path.is_file() else ""
+
+
+def metrics(date: str, corrected: bool = True) -> dict[str, Any]:
+    """Counts from the run's files. Facts are described as corrected once verified_facts.md exists.
+
+    `corrected=False` describes the fact sheet as research wrote it, which is what verification is given.
+    """
     run = runs_folder() / date
-    fact_sheet = (run / "fact_sheet.md").read_text(encoding="utf-8") if (run / "fact_sheet.md").is_file() else ""
-    verification = (run / "verification.md").read_text(encoding="utf-8") if (run / "verification.md").is_file() else ""
+    fact_sheet = read_text(run / "fact_sheet.md")
+    counted = (read_text(run / "verified_facts.md") if corrected else "") or fact_sheet
+    verification = read_text(run / "verification.md")
     edition = MARKDOWN_FOLDER / f"{date}-claude.md"
-    tags = [match["tag"] or "untagged" for match in FACT.finditer(fact_sheet)]
-    reads = field_values(fact_sheet, "Read")
+    tags = [match["tag"] or "untagged" for match in FACT.finditer(counted)]
+    reads = field_values(counted, "Read")
     return {
-        "facts": len(tags),
+        "facts": len(FACT.findall(fact_sheet)),
+        "kept": len(tags),
+        "label_only": label_only_corrections(verification),
         "dimensions": Counter(dimension_of(tag) for tag in tags),
         "verdicts": Counter(match["verdict"] for match in VERDICT.finditer(verification)),
-        "change_types": Counter(first_match(value, CHANGE_TYPES) for value in field_values(fact_sheet, "Change type")),
-        "source_types": Counter(source_type_of(value) for value in field_values(fact_sheet, "Source type")),
+        "change_types": Counter(first_match(value, CHANGE_TYPES) for value in field_values(counted, "Change type")),
+        "source_types": Counter(source_type_of(value) for value in field_values(counted, "Source type")),
         "read_types": Counter(first_match(value, READ_TYPES) for value in reads),
-        "sites": site_counts(fact_sheet),
-        "coverage": coverage_counts(fact_sheet),
+        "sites": site_counts(counted),
+        "coverage": coverage_counts(counted),
         "full_reads": sum(1 for value in reads if value.startswith("full")),
         "spoken_words": spoken_words(edition.read_text(encoding="utf-8")) if edition.is_file() else None,
         "usage": load_usage(date),
@@ -145,7 +165,7 @@ def counts(counter: Counter[str], order: Sequence[str]) -> str:
 
 def count_lines(m: dict[str, Any]) -> list[str]:
     """The whole-sheet counts as bullet lines, for metrics.md and for verification."""
-    big_sites = ", ".join(f"{site} {n}" for site, n in m["sites"].most_common() if n * 10 > m["facts"]) or "none"
+    big_sites = ", ".join(f"{site} {n}" for site, n in m["sites"].most_common() if n * 10 > m["kept"]) or "none"
     return [
         f"- Change types: {counts(m['change_types'], CHANGE_TYPES)}.",
         f"- Source types: {counts(m['source_types'], SOURCE_TYPES)}.",
@@ -156,18 +176,21 @@ def count_lines(m: dict[str, Any]) -> list[str]:
 
 
 def sheet_counts(date: str) -> str:
-    return "\n".join(count_lines(metrics(date)))
+    return "\n".join(count_lines(metrics(date, corrected=False)))
 
 
 def format_metrics(date: str, m: dict[str, Any]) -> str:
+    found = f"{m['facts']}" if m["kept"] == m["facts"] else f"{m['facts']} found, {m['kept']} kept"
+    label_only, corrected = m["label_only"]
     lines = [
         "# Run metrics",
         "",
         f"Edition: {date}.",
         "",
-        f"- Facts: {m['facts']}, of which {m['full_reads']} read in full.",
+        f"- Facts: {found}, of which {m['full_reads']} read in full.",
         f"- By dimension: {counts(m['dimensions'], DIMENSION_TAGS)}.",
         f"- Verdicts: {counts(m['verdicts'], VERDICTS)}.",
+        *([f"- Corrected only in Read or Source type: {label_only} of {corrected}."] if corrected else []),
         *count_lines(m),
         f"- Spoken words in the edition: {m['spoken_words']:,}."
         if m["spoken_words"] is not None

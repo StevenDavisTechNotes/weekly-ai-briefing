@@ -6,12 +6,14 @@ engine, Whisper, the Claude API client) are imported by the command that needs t
 
 import argparse
 import datetime
+import os
+import re
 import sqlite3
 import sys
 from collections.abc import Callable, Sequence
 from pathlib import Path
 
-from weekly_ai_briefing.config import HISTORY_DB, MARKDOWN_FOLDER, SOURCE_CACHE_KEEP
+from weekly_ai_briefing.config import HISTORY_DB, MARKDOWN_FOLDER, REPO_ROOT, SOURCE_CACHE_KEEP
 
 PHASE_LETTERS = ["A", "B", "C", "D"]  # the phases of generation.phases.PHASES, which is slow to import
 
@@ -23,12 +25,11 @@ def iso_date(value: str) -> str:
 
 
 def number_range(value: str) -> range:
-    """Fact numbers such as "21-40" or "7", both ends included."""
-    first, _, last = value.partition("-")
-    try:
-        return range(int(first), int(last or first) + 1)
-    except ValueError:
-        raise argparse.ArgumentTypeError(f"{value!r} is not a range of fact numbers such as 21-40") from None
+    """Fact numbers such as "21-40", "7" or "F-21-F-40", both ends included."""
+    found = re.fullmatch(r"(?:(?:F|D[1-7])-)?(\d+)(?:-(?:(?:F|D[1-7])-)?(\d+))?", value)
+    if found is None:
+        raise argparse.ArgumentTypeError(f"{value!r} is not a range of fact numbers such as 21-40")
+    return range(int(found[1]), int(found[2] or found[1]) + 1)
 
 
 def add_section_option(parser: argparse.ArgumentParser) -> None:
@@ -133,8 +134,9 @@ def sources(args: argparse.Namespace) -> int:
     from weekly_ai_briefing.generation.source_cache import prune_and_report
 
     if args.check:
-        problems = check_sources(args.check)
-        print("\n".join(problems) if problems else "Source cache is consistent with the fact sheet.")
+        problems = check_sources(args.check, fact_sheet=args.file)
+        checked = args.file.name if args.file else "the fact sheet"
+        print("\n".join(problems) if problems else f"Source cache is consistent with {checked}.")
         return 1 if problems else 0
     prune_and_report(args.keep)
     return 0
@@ -155,12 +157,18 @@ def mispronunciations(args: argparse.Namespace) -> None:
 def fetch(args: argparse.Namespace) -> None:
     from weekly_ai_briefing.harness.fetching import fetch as save
 
+    # A session that runs this inside the cache folder would otherwise start a second cache there.
+    if Path.cwd().is_relative_to(REPO_ROOT):
+        os.chdir(REPO_ROOT)
     print(save(date=args.date, url=args.url, verification=args.verification))
 
 
 def check_draft(args: argparse.Namespace) -> int:
-    from weekly_ai_briefing.harness.drafts import check_files
+    from weekly_ai_briefing.harness.drafts import check_files, progress
 
+    if args.progress:
+        print("\n".join(progress(args.date)))
+        return 0
     reports = check_files(date=args.date, paths=args.files)
     for name, report in reports.items():
         print(f"{name}: {f'{len(report.problems)} problem(s)' if report.problems else 'passed'}")
@@ -191,14 +199,16 @@ def check_quotes(args: argparse.Namespace) -> None:
     from weekly_ai_briefing.harness.quotes import check_quotes as compare
 
     count, findings = compare(date=args.date, path=args.file, numbers=args.facts)
-    print(f"{count} facts checked, {len(findings)} to look at first")
+    uncopied = [finding.id for finding in findings if finding.no_copy]
+    head = f"{count} facts checked, {len(findings) - len(uncopied)} to look at first"
+    print(f"{head}, {len(uncopied)} without a saved copy" if uncopied else head)
     for finding in findings:
-        if finding.no_copy:
-            print(f"{finding.id}: no saved copy of its source")
         for quote in finding.quotes:
             print(f"{finding.id}: quotation not found: {quote[:100]}")
         if finding.figures:
             print(f"{finding.id}: figures not found: {'; '.join(finding.figures)}")
+    if uncopied:
+        print(f"no saved copy of the source: {', '.join(uncopied)}")
 
 
 def merge_verdicts(args: argparse.Namespace) -> int:
@@ -214,6 +224,13 @@ def merge_verdicts(args: argparse.Namespace) -> int:
     return 0
 
 
+def state_pack(args: argparse.Namespace) -> None:
+    from weekly_ai_briefing.harness.state_pack import write_pack
+
+    path, words = write_pack(date=args.date, number=args.dimension)
+    print(f"wrote {path.as_posix()}: {words:,} words")
+
+
 def checklist(args: argparse.Namespace) -> None:
     from weekly_ai_briefing.harness.checklist import write_checklist
 
@@ -224,11 +241,19 @@ def checklist(args: argparse.Namespace) -> None:
 def check_edition_review(args: argparse.Namespace) -> int:
     from weekly_ai_briefing.harness.edition_review import check_review
 
-    count, problems = check_review(args.date)
+    statements, differences, problems = check_review(args.date)
     for problem in problems:
         print(f"  - {problem}")
-    print(f"{count} difference(s) found; {f'{len(problems)} problem(s)' if problems else 'passed'}")
+    result = f"{len(problems)} problem(s)" if problems else "passed"
+    print(f"{statements} statements compared, {differences} difference(s) found; {result}")
     return 1 if problems else 0
+
+
+def thin_reads(args: argparse.Namespace) -> None:
+    from weekly_ai_briefing.harness.standard import thin_facts
+
+    lines = thin_facts(args.date)
+    print("\n".join([*lines, f"{len(lines)} to read in full"]) if lines else "none")
 
 
 def check_standard(args: argparse.Namespace) -> int:
@@ -449,6 +474,7 @@ def build_parser() -> argparse.ArgumentParser:
         help=f"delete all but the newest {SOURCE_CACHE_KEEP} date folders",
     )
     what.add_argument("--check", metavar="DATE", help="compare the date's fact sheet Read fields with its cache folder")
+    sub.add_argument("file", nargs="?", type=Path, help="with --check, a research draft instead of the fact sheet")
     sub.add_argument("--keep", type=int, default=SOURCE_CACHE_KEEP, help="date folders to keep, with --prune")
 
     command("reindex", reindex, f"rebuild the edition search index {HISTORY_DB} from every edition")
@@ -469,6 +495,7 @@ def build_parser() -> argparse.ArgumentParser:
     sub = command("check-draft", check_draft, "check research drafts, or the merged fact sheet, for gaps and format")
     sub.add_argument("date", type=iso_date, help="edition date, YYYY-MM-DD")
     sub.add_argument("files", nargs="*", type=Path, help="D<n>.md or fact_sheet.md; default all seven drafts")
+    sub.add_argument("--progress", action="store_true", help="only say how much each worker has written so far")
 
     sub = command("merge-drafts", merge_drafts, "merge the seven research drafts into the fact sheet")
     sub.add_argument("date", type=iso_date, help="edition date, YYYY-MM-DD")
@@ -490,6 +517,13 @@ def build_parser() -> argparse.ArgumentParser:
         "check that the signals' facts were read in full or have a second source",
     )
     sub.add_argument("date", type=iso_date, help="edition date, YYYY-MM-DD")
+
+    sub = command("thin-reads", thin_reads, "list the facts likely to matter that have not been read in full")
+    sub.add_argument("date", type=iso_date, help="edition date, YYYY-MM-DD")
+
+    sub = command("state-pack", state_pack, "write one research worker's smaller copy of the model and state")
+    sub.add_argument("date", type=iso_date, help="edition date, YYYY-MM-DD")
+    sub.add_argument("dimension", type=int, choices=range(1, 8), help="the worker's dimension, 1 to 7")
 
     sub = command("checklist", checklist, "write the week's list of sources research must open")
     sub.add_argument("date", type=iso_date, help="edition date, YYYY-MM-DD")

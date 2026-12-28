@@ -10,8 +10,9 @@ it reads and writes. Git history of this folder is the history of the model.
 | `state_table.md` | bootstrap, then phase C each week | About 12 to 15 state variables with direction and regime, and the definition of each |
 | `runs/<date>/fact_sheet.md` | phase A | The week's facts, one entry per fact, with source and source type |
 | `runs/<date>/checklist.md` | `weekly-ai-briefing checklist`, before phase A | The sources research must open, from `prompts/A_research/standing_sources.md`, the claims, the rows and the calendar |
-| `runs/<date>/edition_check.md` | phase D's checker, then its writer | Differences between the finished edition and the record, and how each was settled |
+| `runs/<date>/edition_check.md` | phase D's checker, then its writer | The statements compared with the record, the differences found, and how each was settled |
 | `runs/<date>/research_drafts/D<n>.md` | phase A | Each dimension worker's draft, before the lead merges them |
+| `runs/<date>/research_drafts/state_D<n>.md` | `weekly-ai-briefing state-pack`, before phase A | One worker's smaller copy of the model, state table and background, when the run gives it one |
 | `runs/<date>/research_drafts/duplicates.json` | phase A's lead | The draft facts to leave out: each id with the id kept instead, or null for noise; `merge-drafts` reads it |
 | `runs/<date>/research_drafts/unplaced_notes.md` | `weekly-ai-briefing merge-drafts` | Model-check lines of the drafts that are about no single claim, row or watching item |
 | `runs/<date>/verification_drafts/V<n>.md` | phase B, with parallel verifiers | Each verifier's verdicts, corrections and flags for its slice, before `merge-verdicts` joins them |
@@ -58,6 +59,10 @@ As of: YYYY-MM-DD
 - Check each week: the named pages, releases or series where a reading of that test would appear, so research can
   open each one directly.
 
+## Proposed revisions
+
+- M-xx Name. Proposed YYYY-MM-DD. The change, in one or two sentences. Rests on: <date>/F-nn. Confirmed by: what a later week would have to show.
+
 ## Watching
 
 - W-01 Name. Lane: fast or slow. Rank: n. First seen YYYY-MM-DD. Last evidence YYYY-MM-DD. What surprised us, and what evidence would promote it to a claim or drop it.
@@ -76,6 +81,10 @@ As of: YYYY-MM-DD
 
 The test calendar lists every dated claim test and every watching item with a dated promotion or drop rule,
 soonest first, with the due date taken from the item's own text. A claim or item with no date is not listed.
+
+"Proposed revisions" holds the changes phase C would make but has not adopted: at most two claims are revised in one
+edition unless a claim's own test was met. A later week's fact or an independent source adopts an entry; an entry
+lasts at most four weeks. Leave the part out when it is empty.
 
 Keep at most 12 claims and at most 8 watching items. Claim ids are never reused. Clear "Retired this quarter" at
 each quarterly review.
@@ -165,8 +174,8 @@ committed. A fact has one entry for each leg it is evidence on. The rules for ju
 
 The commands, each with `--help`:
 
-- `dossier M-08` prints a claim's evidence at a readable length: the latest readings of its test, then a selection with
-  places reserved for evidence against it, for each leg and for each month.
+- `dossier M-08` prints a claim's evidence at a readable length: every reading of its test that does not support it and
+  the latest that do, then a selection with places reserved for evidence against it, for each leg and for each month.
 - `search-facts "<query>" --outside M-08` finds facts of any run not yet linked to the claim.
 - `check-evidence` checks the entries, that every claim has legs, that every fact naming a claim is recorded or left out
   with a reason, and that no committed line was changed.
@@ -199,6 +208,6 @@ secondhand.
 - If a subagent fails with a rate-limit error (429), write to the same agent to restart it after the retry-after period rather than respawning, and say so in the run's notes.
 - Models by phase are set in `PHASE_MODELS` in `src/weekly_ai_briefing/config.py` (and the table in `prompts/manual_trigger.md`). Start each phase's subagents with that model and effort. In omp, use the agents in `.omp/agents/` (`briefing-a-research` and so on), which fix both; `agent://<id>/model` accepts only agent kinds such as `task:high`, not a model ID. See "Running the phases in omp" in the root `README.md`. Haiku produced weaker phase C and D results in the 2026-12-05 run (see `state/runs/2026-12-05/phaseC_haiku` and `state/runs/2026-12-05/phaseD_run1_C_haiku_D_haiku`), and its small context left phase A's research incomplete in the 2026-12-26 run, so no phase uses it now.
 - Sessions hand each other files, not text. Judge a session by its output file, never by its reply or exit code: a session can stop early and still look finished. "Checking what a subagent did" in `prompts/manual_trigger.md` says what to run and when.
-- The mechanical steps are commands, each printing only counts and problems: `fetch` (save a source's full text), `check-draft` (gaps and format of the drafts or the fact sheet), `merge-drafts`, `check-quotes` (quotations and figures missing from the saved sources) and `merge-verdicts`. Do not write scripts for these in a run; if one falls short, say so in the run's report so that it can be fixed here.
+- The mechanical steps are commands, each printing only counts and problems: `fetch` (save a source's full text), `check-draft` (gaps and format of the drafts or the fact sheet), `merge-drafts`, `check-quotes` (quotations and figures missing from the saved sources), `merge-verdicts`, `thin-reads` (facts likely to matter that nobody has read in full), `state-pack` (a smaller starting file for one research worker) and `check-draft --progress` (how much each worker has written). Do not write scripts for these in a run; if one falls short, say so in the run's report so that it can be fixed here.
 - After phase A, run `uv run weekly-ai-briefing sources --check <date>`; it lists Read fields without a valid status, named cache files that are missing, and two cache files for one URL.
 - For phase B with parallel verifiers, give each a number and a slice of about 20 consecutive facts for verdicts only; the lead merges them with `merge-verdicts` and then runs the whole-sheet pass (see the prompt).

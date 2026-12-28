@@ -360,9 +360,11 @@ def dossier(connection: sqlite3.Connection, claim: str, legs: dict[str, str], li
         "## Readings of the claim's test",
         "",
     ]
-    if len(readings) > TEST_READINGS_SHOWN:
-        lines.append(f"- {len(readings) - TEST_READINGS_SHOWN} older readings not shown.")
-    lines += [f"{item_line(item)} It {item.shown.stance} the claim." for item in readings[-TEST_READINGS_SHOWN:]]
+    latest_in_favor = [item for item in readings if item.is_support][-TEST_READINGS_SHOWN:]
+    shown_readings = [item for item in readings if not item.is_support or item in latest_in_favor]
+    if len(shown_readings) < len(readings):
+        lines.append(f"- {len(readings) - len(shown_readings)} older readings in the claim's favor not shown.")
+    lines += [f"{item_line(item)} It {item.shown.stance} the claim." for item in shown_readings]
     if not readings:
         lines.append("- None recorded.")
     lines += ["", "## Against the claim", ""]

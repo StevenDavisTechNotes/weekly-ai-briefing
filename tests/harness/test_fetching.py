@@ -3,6 +3,7 @@ from pathlib import Path
 import pytest
 from conftest import DATE, URL
 
+from weekly_ai_briefing import __main__ as cli
 from weekly_ai_briefing.generation import source_cache
 from weekly_ai_briefing.harness import fetching as f
 
@@ -28,6 +29,19 @@ def test_a_page_is_saved_in_the_cache_format(run: Path) -> None:
 
 def test_a_saved_page_is_not_downloaded_again(run: Path) -> None:
     assert f.fetch(date=DATE, url=URL, get=not_expected).endswith("report.md")
+
+
+def test_the_command_run_inside_the_cache_uses_the_repository_cache(
+    run: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    root = Path.cwd()
+    monkeypatch.setattr(cli, "REPO_ROOT", root)
+    monkeypatch.chdir(source_cache.cache_folder(DATE).resolve())
+    assert cli.main(["fetch", DATE, URL]) == 0
+    assert capsys.readouterr().out.startswith("already saved: ")
+    assert not (root / "source_document_cache" / DATE / "source_document_cache").exists()
 
 
 def test_verification_gets_its_own_copy_and_the_research_cache_stays_valid(run: Path) -> None:

@@ -122,7 +122,9 @@ def write_verification(date: str, force: bool = False) -> tuple[Path, MergedVerd
         sheet=read_clean(sheet_path(date)),
         texts={draft.name: read_clean(draft) for draft in verdict_drafts(date)},
         source_mix=[
-            line for line in count_lines(metrics(date)) if line.startswith(("- Source types", "- Sources over"))
+            line
+            for line in count_lines(metrics(date, corrected=False))
+            if line.startswith(("- Source types", "- Sources over"))
         ],
     )
     if not merged.problems:

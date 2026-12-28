@@ -238,3 +238,13 @@ def test_leaving_a_fact_out_later_withdraws_its_entry(ledger: Path, tmp_path: Pa
     (ledger / "left_out" / "2026-12-26.jsonl").write_text(json.dumps(withdrawn) + "\n", encoding="utf-8")
     index = e.open_index(db_path=tmp_path / "h.sqlite", folder=ledger, runs=tmp_path / "runs")
     assert [item.shown.ref for item in e.items_of(index, "M-01")] == ["E-02"]
+
+
+def test_an_old_reading_against_the_claim_is_not_hidden_by_newer_ones(ledger: Path, tmp_path: Path) -> None:
+    against = entry("2026-10-03", "E-01", leg="test", stance="contradicts", text="A bank opened payments.")
+    in_favor = [entry("2026-12-26", f"E-{n:02d}", leg="test") for n in range(2, 10)]
+    write(ledger, against, entry("2026-12-26", "E-20"), *in_favor)
+    index = e.open_index(db_path=tmp_path / "h.sqlite", folder=ledger, runs=tmp_path / "runs")
+    text = e.dossier(index, claim="M-01", legs=LEGS["M-01"], limit=5)
+    assert "A bank opened payments." in text
+    assert "- 2 older readings in the claim's favor not shown." in text

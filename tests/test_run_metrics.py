@@ -99,3 +99,16 @@ def test_source_types_read_types_sites_and_coverage_are_counted_over_the_whole_s
     assert "- Coverage check: found 1, added 1, unconfirmed 1." in text
     counts = r.sheet_counts(DATE).splitlines()
     assert len(counts) == 5 and counts[0] == "- Change types: level only 10." and all(line in text for line in counts)
+
+
+def test_facts_are_counted_as_corrected_once_verified_facts_exists(run: Path):
+    (run / "verified_facts.md").write_text(FACT_SHEET.split("### F-02")[0], encoding="utf-8")
+    (run / "verification.md").write_text(
+        VERIFICATION + "\n## Fact corrections\n\n### F-01\n- Read: passages only\n\n### F-02\n- Figures: 2\n",
+        encoding="utf-8",
+    )
+    text = r.format_metrics(DATE, r.metrics(DATE))
+    assert "- Facts: 2 found, 1 kept, of which 1 read in full." in text
+    assert "- By dimension: Financial Services 1." in text
+    assert "- Source types: primary 1." in text
+    assert "- Corrected only in Read or Source type: 1 of 2." in text

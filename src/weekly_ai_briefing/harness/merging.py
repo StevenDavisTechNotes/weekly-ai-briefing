@@ -138,7 +138,7 @@ def write_merged(date: str, force: bool = False) -> tuple[Path, Merged]:
         date=date,
         drafts=read_drafts(date),
         duplicates=read_duplicates(date),
-        items=tracked_items(*state_texts()),
+        items=tracked_items(*state_texts(date)),
     )
     path.write_text(merged.text, encoding="utf-8")
     notes = drafts_folder(date) / "unplaced_notes.md"

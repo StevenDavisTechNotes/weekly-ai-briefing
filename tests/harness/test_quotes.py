@@ -1,3 +1,6 @@
+import argparse
+
+# cspell:ignore cfar  (a \u escape run into the word after it)
 from pathlib import Path
 
 import pytest
@@ -30,6 +33,48 @@ def one(**changes: str) -> DraftFact:
 )
 def test_layout_markup_and_omissions_do_not_hide_a_quotation(quote: str, source: str) -> None:
     assert q.compare(fact=one(Source_text=f'"{quote}"'), source=source).quotes == []
+
+
+def test_a_straight_quotation_may_hold_curly_marks_and_the_text_between_two_is_none() -> None:
+    assert q.quotations('"an article on \u201cfar fewer people\u201d clicking through" (TechCrunch)') == [
+        "an article on \u201cfar fewer people\u201d clicking through",
+    ]
+    text = '(1) "Output rose to 1,250 units" (Outlet) (2) "and the plant will close"'
+    assert q.quotations(text) == ["Output rose to 1,250 units", "and the plant will close"]
+
+
+def test_a_link_in_a_quotation_is_read_as_its_text_and_a_url_keeps_its_comma() -> None:
+    quote = "rose in [Claude Opus](/results/opus) last week"
+    assert q.compare(fact=one(Source_text=f'"{quote}"'), source=f"It {quote}.").quotes == []
+    assert q.URL.findall("Outlet, https://x.org/a,_2026; https://x.org/b, and more") == [
+        "https://x.org/a,_2026",
+        "https://x.org/b",
+    ]
+
+
+def test_each_source_without_a_live_copy_is_read_from_research(run: Path) -> None:
+    cache = Path("source_document_cache") / DATE
+    other = "https://example.org/other"
+    (cache / "other.md").write_text(f"URL: {other}\n\nThe plant will close next year.\n", encoding="utf-8")
+    (cache / "verification").mkdir()
+    (cache / "verification" / "report.md").write_text(
+        f"URL: {URL}\n\nOutput rose to 1,250 units in November.\n",
+        encoding="utf-8",
+    )
+    source_text = '"Output rose to 1,250 units in November." "The plant will close next year."'
+    (run / "fact_sheet.md").write_text(
+        draft(fact("F-01", Source=f"Example, {URL}; Other, {other}", Source_text=source_text)),
+        encoding="utf-8",
+    )
+    assert q.check_quotes(DATE) == (1, [])
+
+
+def test_ids_may_be_given_with_their_prefix() -> None:
+    assert cli.number_range("F-21-F-40") == cli.number_range("F-21-40") == range(21, 41)
+    assert cli.number_range("D1-03-D1-05") == range(3, 6)
+    assert cli.number_range("7") == range(7, 8)
+    with pytest.raises(argparse.ArgumentTypeError):
+        cli.number_range("F-x")
 
 
 def test_a_reworded_quotation_and_a_changed_figure_are_found() -> None:

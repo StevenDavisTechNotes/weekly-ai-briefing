@@ -173,12 +173,22 @@ anything else phase C should know.
 
 Leave out `## Fact corrections` or `## Section corrections` when there is nothing to put in it.
 
-## Second sources after phase C
+## Second sources for facts that matter
 
-Phase C may name facts it relies on that are still short of that standard. If your assignment gives you such facts, do
-only this: for each, read the source in full or look for an independent second source, with at least three searches,
-and write one line to `state/runs/<date>/second_sources.md`: `- F-nn: full document, read <time>, supports the fact as
-written`, `- F-nn: second source: <outlet, date, URL>: what it states`, or `- F-nn: none found: <what you tried>`. If
-the source does not support the fact, say so. Change no other file.
+This part is for a session whose assignment gives it fact ids: after the lead has run, facts likely to matter that
+nobody has read in full (`uv run weekly-ai-briefing thin-reads <date>`), or after phase C, facts it relies on that are
+still short of its evidence standard. Do only this: for each, read the source in full or look for an independent second
+source, with at least three searches, and add one line to `state/runs/<date>/second_sources.md`, keeping earlier ones:
+`- F-nn: full document, read <time>, supports the fact as written`, `- F-nn: second source: <outlet, date, URL>: what
+it states`, or `- F-nn: none found: <what you tried>`. If the source does not support the fact, say so.
+
+Then update the record in `verification.md`:
+
+- after a full read, change the fact's verdict to "corrected" and give `- Read: full document; ...` in its block under
+  `## Fact corrections` (add the field to an existing block);
+- after finding a second source, end the fact's verdict line with `Second source: <outlet, date, URL>`;
+- where the source shows an error, correct those fields the same way.
+
+Run `uv run weekly-ai-briefing verified <date>`. Change no other file but `verification.md`.
 
 Do not add new facts, write analysis, or edit the fact sheet.

@@ -93,11 +93,13 @@ def check(date: str, fact_sheet: Path | None = None) -> list[str]:
 
     Each Read field must begin with a status. Facts that claim a read must name cache files that exist, unless the
     field says "cache automatic". Every cache file starts with its URL, and no two files hold the same URL.
+    For a research draft, D<n>.md, the last two rules apply only to the files it names: the folder is shared.
     """
     sheet = fact_sheet or STATE_FOLDER / "runs" / date / "fact_sheet.md"
     folder = cache_folder(date)
     problems = []
-    blocks = re.split(r"^### (F-\d+)\b", sheet.read_text(encoding="utf-8"), flags=re.MULTILINE)[1:]
+    blocks = re.split(r"^### ((?:F|D[1-7])-\d+)\b", sheet.read_text(encoding="utf-8"), flags=re.MULTILINE)[1:]
+    named: set[str] = set()
     for fact, block in zip(blocks[::2], blocks[1::2]):
         read = read_field(block)
         status = next((s for s in READ_STATUSES if read.lower().startswith(s)), None)
@@ -107,11 +109,15 @@ def check(date: str, fact_sheet: Path | None = None) -> list[str]:
         if "cache automatic" in read.lower():
             continue
         names = CACHE_NAME.findall(read)
+        named.update(names)
         if not names and status in ("full document", "passages only"):
             problems.append(f"{fact}: Read names no cache file")
         problems += [f"{fact}: cache file {name} not found" for name in names if not (folder / name).is_file()]
     by_url: dict[str, list[str]] = {}
-    for path in sorted(folder.glob("*.md")) if folder.is_dir() else []:
+    saved = sorted(folder.glob("*.md")) if folder.is_dir() else []
+    if re.fullmatch(r"D[1-7]\.md", sheet.name):
+        saved = [path for path in saved if path.name in named]
+    for path in saved:
         if url := url_of(path):
             by_url.setdefault(url, []).append(path.name)
         else:

@@ -110,6 +110,16 @@ def test_check_reports_invalid_read_missing_files_and_duplicate_urls(cache: Path
     ]
 
 
+def test_a_draft_is_checked_only_against_the_files_it_names(cache: Path, tmp_path: Path):
+    write_cache_file(cache, "a.md", "https://x.com/p")
+    write_cache_file(cache, "another-workers.md", None)
+    sheet = tmp_path / "D1.md"
+    sheet.write_text("### D1-01 [Quantum] ok\n\n- Read: full document; fetched t; cache a.md\n", encoding="utf-8")
+    assert c.check(DATE, sheet) == []
+    sheet.write_text("### D1-01 [Quantum] ok\n\n- Read: full document; fetched t; cache b.md\n", encoding="utf-8")
+    assert c.check(DATE, sheet) == ["D1-01: cache file b.md not found"]
+
+
 def test_check_is_clean_for_one_file_per_source(cache: Path, tmp_path: Path):
     write_cache_file(cache, "a.md", "https://x.com/p")
     sheet = tmp_path / "fact_sheet.md"

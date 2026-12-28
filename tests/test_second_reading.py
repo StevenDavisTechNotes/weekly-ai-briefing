@@ -77,3 +77,12 @@ def test_mixed_agrees_with_entries_on_both_sides() -> None:
     both = [entry(DATE, "F-01"), entry(DATE, "F-01", leg="volumes", stance="contradicts")]
     assert s.disagreements(readings=[reading("mixed", "moderate")], entries=both) == []
     assert s.disagreements(readings=[reading("mixed", "moderate")], entries=both[:1]) != []
+
+
+@pytest.mark.parametrize(("keys", "others", "expected"), [(10, 60, 10), (60, 60, 13), (60, 4, 16)])
+def test_the_draw_aims_at_test_readings_and_strong_entries(keys: int, others: int, expected: int) -> None:
+    strong = [entry(DATE, f"F-{n}", weight="strong") for n in range(100, 100 + keys // 2)]
+    tests = [entry(DATE, f"F-{n}", leg="test") for n in range(200, 200 + keys - keys // 2)]
+    plain = [entry(DATE, f"F-{n}") for n in range(300, 300 + others)]
+    units = s.draw(name=DATE, entries=[*strong, *tests, *plain], left_out=[left(n) for n in range(50, 60)], count=30)
+    assert sum(100 <= int(unit.fact.rpartition("-")[2]) < 300 for unit in units) == expected

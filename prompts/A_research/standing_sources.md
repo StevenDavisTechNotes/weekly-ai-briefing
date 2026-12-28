@@ -14,7 +14,8 @@ dimension that opens it. Name the publisher and the page, and what to look for; 
 
 ## Quantum Computing
 
-- arXiv quant-ph and the IACR ePrint archive for the window: error correction, advantage claims and their classical rebuttals, cryptanalysis.
+- arXiv quant-ph for the window: error correction, advantage claims and their classical rebuttals; not cryptanalysis papers.
+- Statements by NIST, NCSC, BSI and the Ethereum Foundation, and coverage in Quanta, The Record, BleepingComputer and Ars Technica: whether an AI-found attack was confirmed, improved or refuted.
 - IBM, Google Quantum AI, Quantinuum and IonQ: news and roadmap pages: hardware results with published data.
 - NIST, NSA, NCSC and BSI: post-quantum pages: dates, drafts and guidance.
 

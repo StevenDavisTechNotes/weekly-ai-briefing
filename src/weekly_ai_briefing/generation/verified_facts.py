@@ -166,12 +166,20 @@ def build(fact_sheet: str, verification: str, items: list[str] | None = None) ->
     return sheet
 
 
+def starting_state(date: str) -> tuple[Path, Path]:
+    """The model and state table as the week began: phase C's `_before` copies once it has run, else the current."""
+    run, state = runs_folder() / date, runs_folder().parent
+    model, table = (
+        before if (before := run / f"{name}_before.md").is_file() else state / f"{name}.md"
+        for name in ("current_model", "state_table")
+    )
+    return model, table
+
+
 def model_items(date: str) -> list[str] | None:
     """The items the week's research tested, from the pre-update copies when phase C has run; None without files."""
-    run, state = runs_folder() / date, runs_folder().parent
-    model = next((p for p in (run / "current_model_before.md", state / "current_model.md") if p.is_file()), None)
-    table = next((p for p in (run / "state_table_before.md", state / "state_table.md") if p.is_file()), None)
-    if model is None or table is None:
+    model, table = starting_state(date)
+    if not model.is_file() or not table.is_file():
         return None
     return tracked_items(model.read_text(encoding="utf-8"), table.read_text(encoding="utf-8"))
 

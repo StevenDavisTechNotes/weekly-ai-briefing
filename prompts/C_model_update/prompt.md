@@ -78,7 +78,14 @@ change log readable on its own, since the reader may read it afterwards.
 - Second derivative. What matters most is a change in a trend: a new trend, an acceleration, a deceleration or a
   reversal. A level that continues an expected trend updates the table's latest shift but not the model.
 - Persistence. A first-week surprise goes to the watching list. Promote it to a claim, or let it revise a claim,
-  only when a second week of evidence or two independent sources support it.
+  only when a second week of evidence or two independent sources support it. Evidence that a dossier brings back
+  counts as the second week only if it already showed the same change; older evidence on the topic does not.
+- Limit on revisions. At most two claims are revised in one edition, not counting a claim whose own test was met.
+  Choose them by surprise times consequence. Every other change of wording, mechanism, confidence or test that the
+  evidence suggests is recorded as a proposed revision, while the claim keeps its text and its status. A new test for
+  a claim whose deadline passed unmet (step 0) is not a revision, nor is correcting an error that leaves the meaning
+  as it was: keep the status and say what was corrected. A new claim is not counted, but must meet every rule for
+  one: do not write a revision as a new claim.
 - Qualification. A change to a claim, or a new claim, must change how the reader reasons across more than one
   dimension or decision, or explain earlier observations the old model could not. The next feature in a product
   lineage (which vendor leads, model tiers, version numbering) does not qualify by itself. "Benchmark scores
@@ -87,9 +94,10 @@ change log readable on its own, since the reader may read it afterwards.
   it was read in full (its Read field begins "full document") or has an independent second source, one that did not
   take the figure from the first. The verdict lines in `verification.md` name the second sources found. List every
   such fact in the change log's "Evidence standard" section. Do not choose a weaker fact to avoid a gap: list the fact as
-  "short", and the run will look for a second source before phase D. If `state/runs/<date>/second_sources.md` exists,
-  that search is done: update the lines from it, and where none was found, choose another fact for the signal or
-  withdraw the change, and say so.
+  "short", and the run will look for a second source before phase D. `state/runs/<date>/second_sources.md` may
+  already hold results from before this phase, and the verdict lines and Read fields include them. The search is over
+  only for a fact that has a line there: update its line from it, and where none was found, choose another fact for
+  the signal or withdraw the change, and say so.
 - Modest complexity. Prefer revising or merging a claim to adding one. Keep at most 12 claims, 8 watching items
   and 15 table rows.
 - Evidence for every leg. A claim rests on one or more separate legs, such as a mechanism, a kind of evidence or a
@@ -109,7 +117,9 @@ change log readable on its own, since the reader may read it afterwards.
    whose test was met is refuted (revise or retire it); a claim whose deadline passed with the test unmet is
    strengthened, and gets a new test with a later date; a watching item at its deadline is promoted or dropped.
    No entry may stay on the calendar past its date.
-1. For each claim, decide: holds, strengthened, weakened, revised, or retired. Retire a claim that was refuted, that
+1. First settle each entry under "Proposed revisions" in the model. Adopt it when a later week's fact or an
+   independent source supports it (it then counts towards the two), withdraw it when evidence speaks against it or
+   four weeks have passed without support, and otherwise keep it. Then, for each claim, decide: holds, strengthened, weakened, revised, or retired. Retire a claim that was refuted, that
    another claim absorbed, or that turned out to be churn. Apply "Evidence for every leg" to every claim you
    rewrite, including those that hold. Set "Last revised" to this edition's date only when the claim's wording,
    confidence or test changed. Change a claim's confidence (firm or provisional) only on evidence, and give the
@@ -150,15 +160,24 @@ Edition: YYYY-MM-DD.
 
 - M-xx Name: holds, strengthened, weakened, revised, or retired. One to three sentences on why, citing fact ids.
   For a revision, quote the old claim.
+- M-xx Name: revised, test met. The same, for a claim whose own test was met.
 - New claim M-xx Name: the qualification reason, citing fact ids.
+
+## Proposed revisions
+
+- M-xx Name: proposed, kept, adopted or withdrawn. The change, the fact ids behind it, and what would confirm it.
+
+(one bullet for each entry this week, or "- None.")
 
 ## Evidence standard
 
-One line for each fact behind a signal, a claim revision, a new claim or a regime change, in one of these shapes:
+One line for each fact behind a signal, a claim revision, a new claim or a regime change, and for every fact cited
+in the bullet of a revised or new claim, in one of these shapes:
 
 - F-xx: signal 1: full document
 - F-xx: M-06 revision: second source: outlet, date, URL
 - F-xx: signal 3: short: what could not be read, and what was tried
+- F-xx: M-06 revision: context: why the change does not rest on it
 
 ## Evidence ledger
 

@@ -269,6 +269,10 @@ This is not a clean model comparison: Christmas week was quiet, and the orchestr
 
 ## Suggested order
 
-1. Decide the four suggestions marked for the owner in `documents/debriefs/2026-12-26.md`: 1, 2, 4 and 7.
-2. Build suggestions 3, 5, 6, 8, 9 and 10 before the 2027-01-02 edition.
-3. Run that edition, and compare its cost, full reads and revisions with the table in the debrief.
+Suggestions 1 to 6 and 8 to 13 of `documents/debriefs/2026-12-26.md` were built on 2026-12-27 and have not yet been used
+in a run. Suggestion 7 was not adopted: the owner has another idea for verification.
+
+1. Run the 2027-01-02 edition, and compare its cost, full reads and revisions with the table in the debrief.
+2. Judge the trial of smaller state packs (suggestion 12) from omp's session files and the two drafts: cost, largest
+   context and full reads of `ResearchD3` and `ResearchD5` against 2026-12-26 (D3 about $4.95 and 523,000 tokens; D5
+   about $6.69 and 561,000 tokens), and against that week's change in the other five workers.

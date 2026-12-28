@@ -91,3 +91,36 @@ def test_the_command_fails_on_problems_only(run: Path, capsys: pytest.CaptureFix
     assert "note: 1 facts, under the floor of 8" in capsys.readouterr().out
     path.write_text("", encoding="utf-8")
     assert cli.main(["check-draft", DATE, str(path)]) == 1
+
+
+def test_a_draft_or_sheet_over_its_limit_is_a_problem(run: Path) -> None:
+    assert check(run, draft(*(fact(f"D1-{n:02d}") for n in range(1, 16)))).problems == []
+    (problem,) = check(run, draft(*(fact(f"D1-{n:02d}") for n in range(1, 17)))).problems
+    assert problem == "16 facts, over the limit of 15: drop the least consequential"
+    sheet = run / "fact_sheet.md"
+    for count, over in ((100, False), (101, True)):
+        sheet.write_text(draft(*(fact(f"F-{n:02d}") for n in range(1, count + 1))), encoding="utf-8")
+        problems = d.check_sheet(path=sheet, date=DATE).problems
+        assert any("over the limit of 100" in found for found in problems) == over
+
+
+def test_a_draft_is_checked_against_the_model_the_week_began_with(run: Path) -> None:
+    (run / "current_model_before.md").write_text(MODEL, encoding="utf-8")
+    claim = "### M-03 New claim\n\n- Dimensions: AI Technology.\n\n"
+    (run.parent.parent / "current_model.md").write_text(
+        MODEL.replace("## Watching", claim + "## Watching"),
+        encoding="utf-8",
+    )
+    assert check(run, draft(fact("D1-01"))).problems == []
+
+
+def test_progress_shows_what_each_worker_has_written(run: Path) -> None:
+    folder = run / "research_drafts"
+    (folder / "D1.md").write_text("## Checklist\n\n## Facts\n\n## Model check\n", encoding="utf-8")
+    text = "## Checklist\n\n- C-01: read: D2-01\n\n" + draft(fact("D2-01"))
+    (folder / "D2.md").write_text(text, encoding="utf-8")
+    assert d.progress(DATE)[:3] == [
+        "D1: not started",
+        "D2: 1 facts, 1 checklist results, 1 model-check lines",
+        "D3: not started",
+    ]

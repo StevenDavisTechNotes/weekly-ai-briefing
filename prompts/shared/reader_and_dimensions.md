@@ -35,6 +35,12 @@ Each dimension lists its subdimensions, followed by guidance on how to cover it.
    - AI for quantum and quantum for AI.
    - Post-quantum cryptography readiness.
 
+   Guidance: do not open, search for or save cryptanalysis papers, proofs or attack code, in any phase; a safety
+   filter can end the session. Learn whether an attack was confirmed, improved, refuted or withdrawn from standards
+   bodies and agencies (NIST, NSA, NCSC, BSI), published audits' summaries, affected operators (such as the Ethereum
+   Foundation) and established press. Attribute the finding to them, type a press account of a paper as secondhand,
+   and never describe a method.
+
 3. Enterprise AI Adoption: how enterprises build, buy, run and govern AI.
    Subdimensions:
    - Cloud versus edge inference economics.

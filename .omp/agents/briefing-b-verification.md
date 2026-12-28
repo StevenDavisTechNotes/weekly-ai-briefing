@@ -22,6 +22,8 @@ verdict as you reach it. If that file already has content, an earlier session st
 complete it. As the lead, merge the drafts in that folder with `uv run weekly-ai-briefing merge-verdicts <date>` and do
 the whole-sheet pass.
 
+For second sources, follow only the "Second sources for facts that matter" part of the phase B prompt.
+
 For the edition check, follow only `prompts/D_writing/edition_check.md`: write its file and change nothing else.
 
 A verifier is done when every fact of its slice has one verdict; the lead is done when

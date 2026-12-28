@@ -51,7 +51,11 @@ Before phase A, run `uv run weekly-ai-briefing checklist <date>`, which writes t
 Phase A's prompt splits its research across seven dimension workers and a lead ("Splitting the work by
 dimension"). If a subagent cannot start subagents of its own, start the seven workers yourself, in parallel, each
 with the phase A prompt, the date and its dimension, and then start the lead with the prompt and the date; it finds the
-drafts in `state/runs/<date>/research_drafts/`. Do the same in phase B: one verifier for each slice of about 20 facts,
+drafts in `state/runs/<date>/research_drafts/`. Name the seven workers `ResearchD1` to `ResearchD7`.
+
+A trial for the edition of 2027-01-02 only; in later editions, give no state pack. Before the workers start, run
+`uv run weekly-ai-briefing state-pack <date> 3` and `uv run weekly-ai-briefing state-pack <date> 5`, and tell only the
+workers of dimensions 3 and 5 to read their pack, `state/runs/<date>/research_drafts/state_D<n>.md`. Do the same in phase B: one verifier for each slice of about 20 facts,
 with the slice and a number, and then the lead.
 
 Run phase C as three subagents, one after another, each with the date and its role: the recorder, the second reader and
@@ -62,6 +66,9 @@ the update. The first two follow `prompts/C_model_update/evidence.md`, the last 
 Subagents hand each other files, and reply to you only with a short report. A subagent can stop early and still look
 finished, so judge its work by its output, never by its reply:
 
+- About five minutes after starting the phase A workers, run `uv run weekly-ai-briefing check-draft <date>
+  --progress`, and tell any worker with no facts to write down what it has before reading on. Do the same once more five
+  minutes later.
 - After the phase A workers finish, run `uv run weekly-ai-briefing check-draft <date>`. For each draft with problems,
   send its worker the printed lines and have it finish; in omp, write them to `agent://<id>`. If it cannot be resumed,
   start a new worker on the same draft file. Do this at most twice for a draft, then go on and tell the lead what is
@@ -70,11 +77,14 @@ finished, so judge its work by its output, never by its reply:
   state/runs/<date>/fact_sheet.md`, and handle problems the same way.
 - After the verifiers finish, start the lead. `merge-verdicts`, which the lead runs, names any fact without a verdict.
 - After the phase B lead finishes, `uv run weekly-ai-briefing verified <date>` must run without an error.
+- Then run `uv run weekly-ai-briefing thin-reads <date>`. If it lists facts, give those ids to a phase B subagent with
+  the "Second sources for facts that matter" part of the phase B prompt, at most 20 to a subagent, one subagent after
+  another since they share `verification.md`. Do this once, before phase C.
 - After phase C's recorder and again after its update, `uv run weekly-ai-briefing check-evidence` must pass. After the
   second reader, `uv run weekly-ai-briefing compare-evidence <date>` must run; its differences are for the update to settle.
 - After phase C's update, run `uv run weekly-ai-briefing check-standard <date>`. If it lists facts as short, start one
-  phase B subagent with those fact ids and the "Second sources after phase C" part of the phase B prompt, then have the
-  update session finish from `state/runs/<date>/second_sources.md`. Phase D starts only when `check-standard` passes.
+  phase B subagent with those fact ids and the "Second sources for facts that matter" part of the phase B prompt, then have the
+  update session finish from `state/runs/<date>/second_sources.md` and the rebuilt `verified_facts.md`. Phase D starts only when `check-standard` passes.
 - After phase D has written the edition, start a fresh phase B subagent for the edition check, with the date and
   `prompts/D_writing/edition_check.md`. Then have the phase D session, or a new one, settle the differences by the last part of that
   file. The edition is finished when `uv run weekly-ai-briefing check-edition-review <date>` and the `check` below pass.

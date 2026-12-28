@@ -23,7 +23,7 @@ Pipeline entry points:
   in the omp harness: each phase agent gets its model and effort), `generate` (phases A–D
   via the Claude API), `check`, `voice [--section N] [--no-check]`, `email`, `blogger`, `site`, `release`, `metrics`, `verified`,
   `sources`, `lexicon`, `mispronunciations`, the harness-run commands `fetch`, `check-draft`, `merge-drafts`,
-  `check-quotes`, `merge-verdicts`, `checklist`, `check-standard` and `check-edition-review` (used by phase A to D sessions, as their prompts say), and the history commands
+  `check-quotes`, `merge-verdicts`, `checklist`, `thin-reads`, `state-pack`, `check-standard` and `check-edition-review` (used by phase A to D sessions, as their prompts say), and the history commands
   `reindex` (rebuild `state/history.sqlite` from every edition), `search "<FTS5 query>"` and `trend [row] [--watching]` (week-by-week state table rows and watching
   list) and `claims [id or name]` (status of each claim, watching item and story across runs' change logs), and the
   evidence ledger's `dossier <claim>`, `search-facts "<FTS5 query>"`, `check-evidence`, `sample-evidence` and
@@ -41,7 +41,7 @@ Pipeline entry points:
   voicing, mispronunciation report); `rendering/` (markdown to HTML, Jinja2 `html_templates/`); `generation/` (the
   phase driver `phases`, `preflight`, `run_metrics`, `source_cache`, `verified_facts`); `harness/` (mechanical steps for
   runs in an agent harness: `fetching`, `drafts`, `merging`, `quotes`, `verdicts`, `standard`,
-  `checklist`, `edition_review`); `history/` (SQLite full-text `index` of the editions,
+  `checklist`, `state_pack`, `edition_review`); `history/` (SQLite full-text `index` of the editions,
   `facts` of the runs, the `evidence` ledger, its `second_reading` and
   `trend` timelines; derived, rebuildable); `publishing/` (Pages `site`, GitHub `releases`, `blogger`, `mail`, the
   `pipeline` behind `release`).

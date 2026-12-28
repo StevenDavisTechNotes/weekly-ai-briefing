@@ -58,6 +58,12 @@ Each dimension lists its subdimensions, followed by guidance on how to cover it.
    - AI for quantum and quantum for AI.
    - Post-quantum cryptography readiness.
 
+   Guidance: do not open, search for or save cryptanalysis papers, proofs or attack code, in any phase; a safety
+   filter can end the session. Learn whether an attack was confirmed, improved, refuted or withdrawn from standards
+   bodies and agencies (NIST, NSA, NCSC, BSI), published audits' summaries, affected operators (such as the Ethereum
+   Foundation) and established press. Attribute the finding to them, type a press account of a paper as secondhand,
+   and never describe a method.
+
 3. Enterprise AI Adoption: how enterprises build, buy, run and govern AI.
    Subdimensions:
    - Cloud versus edge inference economics.
@@ -240,23 +246,26 @@ gets one or two sentences saying so, not a recap of its baseline.
   paper title and identifier as the definition text, with the arXiv link as the URL.
 - Findings: For each finding with changes, give a summary followed by a First-Derivative Forward Extrapolation
   ("So-What?" analysis) as a separate paragraph, not a heading, that opens with a spoken cue such as
-  "Extrapolating forward," so listeners hear where the forecast begins. Say which part of the mental model the
-  finding bears on, and whether it is a new trend, an acceleration, a deceleration or a reversal.
+  "Extrapolating forward," so listeners hear where the forecast begins. Say in plain words which earlier view the
+  finding supports or upsets, and whether it is a new trend, an acceleration, a deceleration or a reversal.
 - Continuity: The reader listens over several hours, one part at a time. A brief reminder of a related story from
-  an earlier part, or of the idea in the model a finding bears on, helps them keep the thread; one or two
+  an earlier part, or of the earlier view a finding bears on, helps them keep the thread; one or two
   sentences is enough. Do not otherwise repeat material from earlier parts.
+- Say what changed in the world: before Strategic Mental Model Shifts, state what happened and what it changes for
+  the reader, without mentioning claim names, "the model" in the sense of the mental model, or other terms of the
+  briefing's own bookkeeping. "Model" for an AI model is fine.
 
 ---
 
 ## Orientation: The Five Signals That Matter This Week
 
 - Open with one sentence explaining that these are the week's five developments that most changed, or most
-  tested, the mental model.
+  tested, how we see the field.
 - Rank by surprise times consequence, not by size. A loud development that changes nothing in the model is noise;
   a quiet one that shows part of the model is wrong is signal.
 - Then give exactly five bullets, introduced as "First,", "Second,", and so on, most significant first.
 - Each bullet is one paragraph of three to five sentences: what happened, with its date, and what it changes or
-  tests in the model. Keep figures to the one or two that carry the point.
+  tests in the reader's picture. Keep figures to the one or two that carry the point.
 - These bullets preview the dimension sections, which expand on them; do not add separate "So-What?" analysis
   here.
 
@@ -273,6 +282,8 @@ change to the model is a valid outcome.
 - A first-week surprise goes on the watching list. Let it revise the model only when a second week of evidence or
   two independent sources support it.
 - Prefer revising or merging a claim to adding one.
+- Make at most two revisions a week unless a claim was shown wrong; say what else you would change once a later week
+  supports it.
 
 Write this part in this order:
 

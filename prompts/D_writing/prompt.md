@@ -63,8 +63,8 @@ as seven separate parts. Use `###` or lower for everything inside a part; never 
 ## Continuity for listeners
 
 The reader listens over several hours, one part at a time. A brief reminder of a related story from an earlier
-part, or of the model claim a finding bears on, helps them keep the thread; one or two sentences is enough. Refer
-to model claims by name, never by id. When a finding is the next step of a story in `state/background.md`, one
+part, or of the earlier view a finding bears on, helps them keep the thread; one or two sentences is enough. In
+Strategic Mental Model Shifts, refer to model claims by name, never by id. When a finding is the next step of a story in `state/background.md`, one
 sentence of that story's backstory helps a listener who did not follow it. That sentence is background: it
 carries no figure, and the finding itself still rests on this week's facts.
 
@@ -73,6 +73,14 @@ retell a story it led with unless this week brought something new on it, and the
 at most one sentence of reminder. Do not reuse its headline, its signal framing or its distinctive phrasing. It is
 not a source: take no fact or figure from it, and do not let it change the model, the table or the ranking of the
 five signals.
+
+## Say what changed in the world
+
+From the Orientation to the last dimension, state what happened and what it changes for the reader. Do not mention the
+briefing's own apparatus there: no claim names or ids, no "the model" in the sense of the mental model, and no legs,
+tests, rows, regimes, lanes, watching list or ledger. Where the earlier view matters, say it as a view of the world:
+not "the model had banks shedding this risk" but "until now banks seemed able to pass this risk on". "Model" for an
+AI model is fine. These terms belong in Strategic Mental Model Shifts.
 
 ## Core content and formatting rules
 
@@ -120,17 +128,17 @@ five signals.
     local commands.
 - Findings: For each finding with changes, give a summary followed by a First-Derivative Forward Extrapolation
   ("So-What?" analysis) as a separate paragraph, not a heading, that opens with a spoken cue such as
-  "Extrapolating forward," so listeners hear where the forecast begins. Say which model claim or table row the
-  finding bears on, and whether it is a new trend, an acceleration, a deceleration or a reversal.
+  "Extrapolating forward," so listeners hear where the forecast begins. Say in plain words which earlier view
+  the finding supports or upsets, and whether it is a new trend, an acceleration, a deceleration or a reversal.
 
 ## Orientation: The Five Signals That Matter This Week
 
 - Open with one sentence explaining that these are the week's five developments that most changed, or most
-  tested, the mental model.
+  tested, how we see the field.
 - Then give exactly five bullets, introduced as "First,", "Second,", and so on, in the order the change log
   ranks them.
 - Each bullet is one paragraph of three to five sentences: what happened, with its date, and what it changes or
-  tests in the model. Keep figures to the one or two that carry the point.
+  tests in the reader's picture. Keep figures to the one or two that carry the point.
 - These bullets preview the dimension sections, which expand on them; do not add separate "So-What?" analysis
   here.
 
@@ -139,7 +147,7 @@ five signals.
 Write this part from the change log, in this order:
 
 - `### What changed in the model`: the revised, new and retired claims, each with what reality showed and why the
-  old version no longer fits. If nothing changed, say so in one or two sentences; that is a valid week.
+  old version no longer fits. Then give each proposed revision in one sentence, as not yet adopted. If nothing changed, say so in one or two sentences; that is a valid week.
 - `### What continued`: the claims that held or strengthened, briefly. This subsection and the reminders in it may
   take at most half of this part.
 - `### Watching`: newly added, promoted or merged watching items, one sentence each, naming the lane.
@@ -154,6 +162,7 @@ Write this part from the change log, in this order:
 - List the sources as bullets grouped by topic. Within each bullet, name the outlet or author, what it covered, its
   date, and its source type (primary, wire or trade, analyst, or secondhand); mark older items as "for
   background". Cite arXiv papers by identifier. Do not include bare URLs.
+- When the edition covers cryptanalysis, say there that the papers were not read and whose account it rests on.
 - Follow with a "Discrepancies and limits noted during research" list, drawn from the research limits in `verified_facts.md`
   and the verification file: corrected figures, unconfirmed and single-source claims, sources that could not be
   read, and expected developments looked for and not found.

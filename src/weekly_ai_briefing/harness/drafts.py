@@ -21,9 +21,10 @@ from weekly_ai_briefing.generation.verified_facts import (
     field_spans,
     line_subjects,
     part,
+    starting_state,
     tracked_items,
 )
-from weekly_ai_briefing.harness.checklist import ANY_WORKER, entries, result_problems
+from weekly_ai_briefing.harness.checklist import ANY_WORKER, RESULT, entries, result_problems
 
 FACT_FIELDS = (
     "Fact",
@@ -41,7 +42,8 @@ FACT_FIELDS = (
 DRAFT_SECTIONS = ("Facts", "Model check", "Research limits")
 SHEET_SECTIONS = ("Facts", *SECTIONS)
 DRAFT_FACT_FLOOR = 8  # per dimension; the phase A prompt lets a thin dimension stop short
-SHEET_FACT_TARGET = 100
+DRAFT_FACT_LIMIT = 15
+SHEET_FACT_LIMIT = 100
 DRAFT_NAME = re.compile(r"D([1-7])\.md")
 FACT_HEADING = re.compile(r"(?P<id>(?:F|D[1-7])-\d+) \[(?P<tag>[^\]]+)\] \S")
 LABELLED_CHANGE = re.compile(rf"(?:{'|'.join(CHANGE_TYPES[:-1])}): \S")
@@ -108,13 +110,10 @@ def parse_facts(text: str) -> list[DraftFact]:
     ]
 
 
-def state_texts() -> tuple[str, str]:
-    """The current model and state table, as research reads them."""
-    folder = runs_folder().parent
-    return (
-        (folder / "current_model.md").read_text(encoding="utf-8"),
-        (folder / "state_table.md").read_text(encoding="utf-8"),
-    )
+def state_texts(date: str) -> tuple[str, str]:
+    """The model and state table as the week began, which is what research reads."""
+    model, table = starting_state(date)
+    return model.read_text(encoding="utf-8"), table.read_text(encoding="utf-8")
 
 
 def assigned_items(number: int, model: str, table: str) -> tuple[list[str], list[str]]:
@@ -209,7 +208,7 @@ def check_draft(path: Path, date: str) -> Report:
         f"{fact.id}: ids here start with D{number}-" for fact in facts if not fact.id.startswith(f"D{number}-")
     ]
     problems += result_problems(draft=text, expected=entries(date=date, title=DIMENSIONS[number - 1]))
-    model, table = state_texts()
+    model, table = state_texts(date)
     tested = {item for _, items in model_lines(text, tracked_items(model, table)) for item in items}
     claims, rows = assigned_items(number=number, model=model, table=table)
     if untested := [item for item in claims if item not in tested]:
@@ -218,6 +217,8 @@ def check_draft(path: Path, date: str) -> Report:
     # Most rows bear on several dimensions, so one draft may leave a row to another; check_all_drafts finds a real gap.
     if untested := [item for item in rows if item not in tested]:
         notes.append(f"no Model check line for these rows: {', '.join(untested)}")
+    if len(facts) > DRAFT_FACT_LIMIT:
+        problems.append(f"{len(facts)} facts, over the limit of {DRAFT_FACT_LIMIT}: drop the least consequential")
     if len(facts) < DRAFT_FACT_FLOOR:
         notes.append(f"{len(facts)} facts, under the floor of {DRAFT_FACT_FLOOR}: Research limits must say why")
     return Report(problems=problems, notes=notes)
@@ -230,13 +231,12 @@ def check_sheet(path: Path, date: str) -> Report:
     facts = parse_facts(text)
     problems += [f"{fact.id}: ids here start with F-" for fact in facts if not fact.id.startswith("F-")]
     try:
-        check_model_lines(sheet=text, items=tracked_items(*state_texts()))
+        check_model_lines(sheet=text, items=tracked_items(*state_texts(date)))
     except ValueError as error:
         problems.append(str(error))
-    notes = []
-    if len(facts) > SHEET_FACT_TARGET:
-        notes.append(f"{len(facts)} facts, over the target of {SHEET_FACT_TARGET}")
-    return Report(problems=problems, notes=notes)
+    if len(facts) > SHEET_FACT_LIMIT:
+        problems.append(f"{len(facts)} facts, over the limit of {SHEET_FACT_LIMIT}: cut the least consequential")
+    return Report(problems=problems, notes=[])
 
 
 def present_checklists(drafts: list[str]) -> list[str]:
@@ -254,7 +254,7 @@ def check_all_drafts(date: str) -> dict[str, Report]:
         else Report(problems=["the draft does not exist"], notes=[])
         for path in paths
     }
-    items = tracked_items(*state_texts())
+    items = tracked_items(*state_texts(date))
     present = [read_clean(path) for path in paths if path.is_file()]
     tested = {item for text in present for _, found in model_lines(text, items) for item in found}
     problems = []
@@ -264,6 +264,20 @@ def check_all_drafts(date: str) -> dict[str, Report]:
     if problems:
         reports["all drafts"] = Report(problems=problems, notes=[])
     return reports
+
+
+def progress(date: str) -> list[str]:
+    """One line for each dimension: how much its worker has written so far."""
+    lines = []
+    for number in range(1, len(DIMENSIONS) + 1):
+        path = drafts_folder(date) / f"D{number}.md"
+        text = read_clean(path) if path.is_file() else ""
+        facts = len(parse_facts(text))
+        results = len(RESULT.findall(part(text, "Checklist")))
+        checks = sum(line.startswith("- ") for line in part(text, "Model check").splitlines())
+        written = f"{facts} facts, {results} checklist results, {checks} model-check lines"
+        lines.append(f"D{number}: {written if facts or results or checks else 'not started'}")
+    return lines
 
 
 def check_files(date: str, paths: list[Path]) -> dict[str, Report]:

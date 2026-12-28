@@ -15,10 +15,11 @@ from typing import NamedTuple
 
 from weekly_ai_briefing.config import EVIDENCE_FOLDER
 from weekly_ai_briefing.generation.verified_facts import blocks, part
-from weekly_ai_briefing.history.evidence import STANCES, WEIGHTS, Entry, LeftOut
+from weekly_ai_briefing.history.evidence import STANCES, TEST_LEG, WEIGHTS, Entry, LeftOut
 
 NONE = "none"
 LEFT_OUT_SHARE = 3  # one fact in three of a sample was left out of the ledger
+KEY_SHARE = 2 / 3  # of the recorded facts, those that read a claim's test or weigh most, where mistakes cost most
 
 
 class Unit(NamedTuple):
@@ -46,7 +47,10 @@ def recorded_units(entries: list[Entry]) -> dict[Unit, list[Entry]]:
 
 
 def draw(name: str, entries: list[Entry], left_out: list[LeftOut], count: int) -> list[Unit]:
-    """The sample for a date such as 2026-12-26 or a claim such as M-08, in random order."""
+    """The sample for a date such as 2026-12-26 or a claim such as M-08, in random order.
+
+    Two thirds of the recorded places go to facts that read a test or have strong weight.
+    """
     recorded = recorded_units(entries)
     passed_over = {Unit(claim=left.claim, fact=f"{left.date}/{left.ref}") for left in left_out} - recorded.keys()
 
@@ -56,7 +60,13 @@ def draw(name: str, entries: list[Entry], left_out: list[LeftOut], count: int) -
     chooser = random.Random(name)
     left_pool, recorded_pool = wanted(passed_over), wanted(set(recorded))
     left = chooser.sample(left_pool, min(len(left_pool), count // LEFT_OUT_SHARE))
-    chosen = left + chooser.sample(recorded_pool, min(len(recorded_pool), count - len(left)))
+    key_pool = [
+        unit for unit in recorded_pool if any(e.leg == TEST_LEG or e.weight == "strong" for e in recorded[unit])
+    ]
+    other_pool = [unit for unit in recorded_pool if unit not in key_pool]
+    places = count - len(left)
+    keys = min(len(key_pool), max(int(places * KEY_SHARE), places - len(other_pool)))
+    chosen = left + chooser.sample(key_pool, keys) + chooser.sample(other_pool, min(len(other_pool), places - keys))
     chooser.shuffle(chosen)
     return chosen
 

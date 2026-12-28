@@ -1,3 +1,4 @@
+# cspell:ignore cagents  (a \u escape run into the word after it)
 from pathlib import Path
 
 import pytest
@@ -62,7 +63,25 @@ def test_a_draft_must_account_for_its_own_entries_only(listed: Path) -> None:
     assert d.check_draft(path=path, date=DATE).problems == [
         "Checklist has no result for: C-03",
         "Checklist results without the facts, latest item or attempts: C-02",
+        "Checklist results on a claim's test that say nothing changed without quoting the source: C-02",
     ]
+
+
+@pytest.mark.parametrize(
+    ("result", "unquoted"),
+    [
+        ("nothing new: the board of 12-20", True),
+        ("read: D1-02; bank B unchanged", True),
+        ('nothing new: the board still says "payments are not permitted"', False),
+        ("read: D1-02; bank B unchanged: \u201cagents may not sign in\u201d", False),
+        ("could not be opened: HTTP 403, nothing new in search", False),
+        ("read: D1-02", False),
+    ],
+)
+def test_an_unchanged_reading_of_a_test_must_quote_its_source(result: str, unquoted: bool) -> None:
+    expected = {"C-01": "Lab pages: cards.", "C-02": "M-01: the board"}
+    text = f"## Checklist\n\n- C-01: nothing new: 12-01\n- C-02: {result}\n"
+    assert bool(c.result_problems(draft=text, expected=expected)) == unquoted
 
 
 def test_an_entry_for_any_dimension_must_be_in_some_draft(listed: Path, seven_drafts) -> None:
