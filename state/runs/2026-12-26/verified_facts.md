@@ -1101,9 +1101,9 @@ Edition: 2026-12-26. Window: 2026-12-19 to 2026-12-25.
 
 ### F-74 [Human and Machine Agency] Local data-center pauses continue through Christmas week; no new local ballot result
 
-- Verdict: confirmed
-- Fact: Buffalo's Common Council approved a two-year ban within city limits on 2026-12-22, Henderson County, Kentucky gave final approval the same day to a pause of up to two years, and Noble County, Indiana adopted a one-year moratorium on 12-21. Ballotpedia's tally still stands at 53 of 56 decided 2026 local measures favoring limits.
-- Figures: Buffalo two years; Henderson County up to two years; Noble County one year; Ballotpedia 53 of 56 (95%).
+- Verdict: corrected
+- Fact: On 2026-12-22 Buffalo's Common Council approved a two-year halt on City approvals for data centers of 20 MW or more (no mayoral ratification documented, and the term runs from ratification), Henderson County, Kentucky gave final approval the same day to a pause of up to two years, and Noble County, Indiana adopted a one-year moratorium on 12-21. Ballotpedia's tally still stands at 53 of 56 decided 2026 local measures favoring limits.
+- Figures: Buffalo two years, 20 MW or more; Henderson County up to two years; Noble County one year; Ballotpedia 53 of 56 (95%).
 - Source text: (1) "Buffalo's Common Council voted December 22 to bar data centers for two years" (PermitQuant) (2) "The pause lasts for up to two years, or until the county adopts data center rules, whichever comes first." (Data Center News) (3) "In 2026, voters favored limits on data center development in 53 of 56 decided local ballot measures." (Ballotpedia)
 - Source: PermitQuant, "Buffalo approves 2-year data center ban as Kentucky county adopts its own", 2026-12-23, https://permitquant.com/news/buffalo-approves-2-year-data-center-ban-henderson-county-ky-pause; Data Center News, "Henderson County, Kentucky, Gives Final Approval...", https://datacenternewsusa.com/news/d26-henderson-county-kentucky-moratorium-second-reading; Indiana Record, Noble County Board of Commissioners, 2026-12-21, https://indianarecord.org/noblecounty/meetings/2026-12-21-noble-county-hits-pause-on-data-centers-for-a-year-and-signs-off-on-158k-in-coun-e72dc506-d7c6-4c49-9050-e9ea1eb69688; Ballotpedia, "Data center-related ballot measures, 2026", https://ballotpedia.org/Data_center-related_ballot_measures,_2026
 - Source type: secondhand
