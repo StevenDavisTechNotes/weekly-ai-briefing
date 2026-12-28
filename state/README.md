@@ -171,6 +171,7 @@ committed. A fact has one entry for each leg it is evidence on. The rules for ju
 - `event`: the underlying event, contract, dataset or decision. Reports of one event share a name and count once.
 - `text`: one sentence that makes sense years later without the fact. `source`: a URL, or the outlet's name.
 - `supersedes`, optional: the ids (`<claim>/<date>/<ref>/<leg>`) of entries this one shows to have been wrong.
+  A replacement for the same fact and leg names the old entry in the same file and gets the next id, `.../<leg>/2`.
 
 The commands, each with `--help`:
 

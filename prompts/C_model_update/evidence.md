@@ -39,7 +39,8 @@ An entry is one JSON object on one line of `state/evidence/<date>.jsonl`:
   years later. State what happened, not what it proves.
 - source: the URL, or the outlet's name when there is none.
 - supersedes: only when needed, a list of ids, `<claim>/<edition date>/<ref>/<leg>`, of earlier entries this one shows
-  to have been wrong, not merely out of date.
+  to have been wrong, not merely out of date. To replace a committed entry for the same fact and leg, add the new line
+  after it in the same file and name the old id here; the new entry's id ends in `/2`.
 
 A left-out fact is one line of `state/evidence/left_out/<date>.jsonl`: `{"claim": "M-06", "ref": "F-50", "reason": "..."}`.
 

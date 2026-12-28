@@ -19,7 +19,7 @@ import sqlite3
 import subprocess
 from collections import Counter
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from weekly_ai_briefing.config import EVIDENCE_FOLDER, HISTORY_DB, RUNS_FOLDER, STATE_FOLDER
@@ -58,10 +58,12 @@ class Entry:
     text: str
     source: str
     supersedes: tuple[str, ...] = ()
+    revision: int = 1  # 2 and up for a replacement of an entry with the same claim, date, fact and leg
 
     @property
     def id(self) -> str:
-        return f"{self.claim}/{self.date}/{self.ref}/{self.leg}"
+        base = f"{self.claim}/{self.date}/{self.ref}/{self.leg}"
+        return base if self.revision == 1 else f"{base}/{self.revision}"
 
     @property
     def seen(self) -> str:
@@ -116,6 +118,22 @@ def parse_line(date: str, line: str) -> Entry:
     return Entry(date=date, **{name: values[name] for name in REQUIRED}, supersedes=tuple(values.get("supersedes", ())))
 
 
+def number_revisions(entries: list[Entry]) -> list[Entry]:
+    """Gives an entry that supersedes an earlier one of its own claim, date, fact and leg the next id.
+
+    A repeat that does not name the entry before it keeps that entry's id, so that `check` reports it.
+    """
+    latest: dict[str, Entry] = {}
+    numbered = []
+    for entry in entries:
+        previous = latest.get(entry.id)
+        if previous is not None and previous.id in entry.supersedes:
+            entry = replace(entry, revision=previous.revision + 1)
+        latest[replace(entry, revision=1).id] = entry
+        numbered.append(entry)
+    return numbered
+
+
 def ledger_files(folder: Path) -> list[Path]:
     return sorted(folder.glob("????-??-??.jsonl"))
 
@@ -129,7 +147,7 @@ def read_ledger(folder: Path = EVIDENCE_FOLDER) -> list[Entry]:
                 entries.append(parse_line(date=path.stem, line=line))
             except ValueError as error:
                 raise ValueError(f"{path.name} line {number}: {error}") from error
-    return entries
+    return number_revisions(entries)
 
 
 def read_left_out(folder: Path = EVIDENCE_FOLDER) -> list[LeftOut]:

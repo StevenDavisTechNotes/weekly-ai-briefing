@@ -131,6 +131,27 @@ def test_repeated_entries_and_unknown_supersedes_are_problems() -> None:
     ]
 
 
+def test_an_entry_is_replaced_by_a_later_one_for_the_same_fact_and_leg(ledger: Path, tmp_path: Path) -> None:
+    first = "M-01/2026-12-26/E-01/banks"
+    write(
+        ledger,
+        entry("2026-12-26", "E-01", text="Wrong."),
+        replace(entry("2026-12-26", "E-01", text="Still wrong."), supersedes=(first,)),
+        replace(entry("2026-12-26", "E-01", text="Right."), supersedes=(f"{first}/2",)),
+    )
+    entries = e.read_ledger(ledger)
+    assert [found.id for found in entries] == [first, f"{first}/2", f"{first}/3"]
+    assert e.check(entries=entries, legs=LEGS, run_facts=[]) == []
+    index = e.open_index(db_path=tmp_path / "h.sqlite", folder=ledger, runs=tmp_path / "runs")
+    assert [(item.shown.text, item.reports) for item in e.items_of(index, "M-01")] == [("Right.", 1)]
+
+
+def test_a_repeat_that_replaces_nothing_is_still_a_duplicate(ledger: Path) -> None:
+    write(ledger, entry("2026-12-26", "E-01"), entry("2026-12-26", "E-01", text="Again."))
+    problems = e.check(entries=e.read_ledger(ledger), legs=LEGS, run_facts=[])
+    assert problems == ["M-01/2026-12-26/E-01/banks: recorded 2 times"]
+
+
 def test_a_malformed_line_is_named(ledger: Path) -> None:
     (ledger / "2026-12-26.jsonl").write_text('{"claim": "M-01"}\n', encoding="utf-8")
     with pytest.raises(ValueError, match="2026-12-26.jsonl line 1: missing: ref"):

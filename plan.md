@@ -293,12 +293,6 @@ This is not a clean model comparison: Christmas week was quiet, and the orchestr
   `check-draft` notes a sheet over the target.
 - Done when: the merged sheet is within the target and no dimension was padded to reach its floor.
 
-## Small gap in the ledger
-
-An entry can be superseded only by one with another id (claim, date, fact and leg), so a wrong entry cannot be replaced
-for the same week's fact. On 2026-12-28 the Buffalo entry (M-09, F-74) was edited in place instead. To fix: give a
-replacement entry its own id.
-
 ## Suggested order
 
 Suggestions 1 to 6 and 8 to 13 of `documents/debriefs/2026-12-26.md` were built on 2026-12-27 and have not yet been used
