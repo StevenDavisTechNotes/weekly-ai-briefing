@@ -57,11 +57,16 @@ dimension"). If a subagent cannot start subagents of its own, start the seven wo
 with the phase A prompt, the date and its dimension, and then start the lead with the prompt and the date; it finds the
 drafts in `state/runs/<date>/research_drafts/`. Name the seven workers `ResearchD1` to `ResearchD7`.
 
-A trial for the edition of 2027-01-02 only; in later editions, give no state pack. Before the workers start, run
-`uv run weekly-ai-briefing state-pack <date> 3` and `uv run weekly-ai-briefing state-pack <date> 5`, and tell only the
-workers of dimensions 3 and 5 to read their pack, `state/runs/<date>/research_drafts/state_D<n>.md`. Do the same in phase B: one `briefing-b-verifier` for each slice of about
-20 facts, with the slice and a number, and then the lead, `briefing-b-verification`. The lead, the second sources and
-the edition check below all use `briefing-b-verification`.
+A trial for the edition of 2027-01-09 only; in later editions, give no state pack. It repeats the 2027-01-02 trial,
+which gave packs to dimensions 3 and 5, on two other dimensions. Before the workers start, run
+`uv run weekly-ai-briefing state-pack <date> 2` and `uv run weekly-ai-briefing state-pack <date> 7`, and tell only the
+workers of dimensions 2 and 7 to read their pack, `state/runs/<date>/research_drafts/state_D<n>.md`. In your note to
+phase E, ask it to compare the workers of dimensions 2, 3, 5 and 7 between this run and 2027-01-02, with and without a
+pack: cost, largest context, facts read in full out of facts kept, and facts the coverage check added to the dimension.
+
+Do the same in phase B: one `briefing-b-verifier` for each slice of about 20 facts, with the slice and a number, and then
+the lead, `briefing-b-verification`. The lead, the second sources and the edition check below all use
+`briefing-b-verification`.
 
 Run phase C as three subagents, one after another, each with the date and its role: the recorder, the second reader and
 the update. The first two follow `prompts/C_model_update/evidence.md`, the last `prompts/C_model_update/prompt.md`.
