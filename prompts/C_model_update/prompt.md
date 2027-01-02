@@ -93,7 +93,10 @@ change log readable on its own, since the reader may read it afterwards.
 - Evidence standard. A fact may support one of the five signals, a claim revision, a new claim or a regime change only if
   it was read in full (its Read field begins "full document") or has an independent second source, one that did not
   take the figure from the first. The verdict lines in `verification.md` name the second sources found. List every
-  such fact in the change log's "Evidence standard" section. Do not choose a weaker fact to avoid a gap: list the fact as
+  such fact in the change log's "Evidence standard" section. For what a law, regulation, rule or filing says or
+  requires, "full document" means its own text: a summary, client alert, press release or news report of it does not
+  count however fully it was read, even from the body that issued it. Without the text, such a fact needs an independent
+  second source. Do not choose a weaker fact to avoid a gap: list the fact as
   "short", and the run will look for a second source before phase D. `state/runs/<date>/second_sources.md` may
   already hold results from before this phase, and the verdict lines and Read fields include them. The search is over
   only for a fact that has a line there: update its line from it, and where none was found, choose another fact for

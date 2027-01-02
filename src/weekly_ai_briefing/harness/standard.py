@@ -5,6 +5,9 @@ of its change log, as `- F-05: signal 1: full document`, `- F-94: signal 2: seco
 `- F-120: signal 3: short: <what is missing>`. A line that says "full document" is compared with the fact's Read field.
 A cited fact that a change does not rest on is listed as `- F-43: M-05 revision: context: <why>`.
 
+For what a law, rule or filing says, "full document" means its text: a summary of it read in full does not count. A fact
+whose heading names one and whose source type is not primary therefore needs a second source.
+
 Every fact cited for a revised or new claim under `## Model changes` needs a line, and no more than two claims may be
 revised in one edition unless a claim's own test was met.
 
@@ -26,6 +29,7 @@ STANDARD_LINE = re.compile(r"^- (F-\d+): ([^:\n]+): (full document|second source
 CHANGE_BULLET = re.compile(r"(?P<new>New claim )?(?P<claim>M-\d+) [^:\n]*: (?P<revised>revised\b(?P<met>, test met)?)?")
 CITED_FACT = re.compile(r"(?<![/\w])F-\d+")  # not another edition's, such as 2026-12-19/F-06
 REVISIONS_A_WEEK = 2
+LEGAL_TEXT = re.compile(r"\b(?:[Ll]aws?|[Bb]ills?|Acts?|[Ss]tatutes?|[Rr]egulations?|[Rr]ules?|[Ff]ilings?)\b")
 
 
 def change_problems(change_log: str, listed: set[str], carrying: set[str]) -> list[str]:
@@ -52,8 +56,11 @@ def change_problems(change_log: str, listed: set[str], carrying: set[str]) -> li
     return problems
 
 
-def standard_problems(change_log: str, reads: dict[str, str]) -> list[str]:
-    """What keeps the listed facts from meeting the standard; `reads` are the Read fields by fact id."""
+def standard_problems(change_log: str, reads: dict[str, str], retold: frozenset[str] = frozenset()) -> list[str]:
+    """What keeps the listed facts from meeting the standard.
+
+    `reads` are the Read fields by fact id; `retold` are facts about a law, rule or filing not sourced from its text.
+    """
     signals = SIGNAL.findall(part(change_log, "Five signals"))
     lines = STANDARD_LINE.findall(part(change_log, "Evidence standard"))
     problems = [] if len(signals) == SIGNALS else [f"{len(signals)} signals start with a fact id, not {SIGNALS}"]
@@ -73,6 +80,11 @@ def standard_problems(change_log: str, reads: dict[str, str]) -> list[str]:
             problems.append(f"{fact} ({use}): short{detail}")
         elif basis == "full document" and not reads[fact].startswith("full document"):
             problems.append(f"{fact} ({use}): its Read field says {reads[fact].partition(';')[0]!r}")
+        elif basis == "full document" and fact in retold:
+            problems.append(
+                f"{fact} ({use}): it is about a law, rule or filing and its source type is not primary: read the text, "
+                "give a second source or list it as short",
+            )
         elif basis == "second source" and "http" not in detail:
             problems.append(f"{fact} ({use}): the second source has no URL")
     return problems
@@ -84,6 +96,11 @@ def check_standard(date: str) -> list[str]:
     return standard_problems(
         change_log=read_clean(run / "change_log.md"),
         reads={fact.id: fact.field("Read") for fact in facts},
+        retold=frozenset(
+            fact.id
+            for fact in facts
+            if LEGAL_TEXT.search(fact.heading) and not fact.field("Source type").startswith("primary")
+        ),
     )
 
 

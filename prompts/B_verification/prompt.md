@@ -181,7 +181,10 @@ Leave out `## Fact corrections` or `## Section corrections` when there is nothin
 This part is for a session whose assignment gives it fact ids: after the lead has run, facts likely to matter that
 nobody has read in full (`uv run weekly-ai-briefing thin-reads <date>`), or after phase C, facts it relies on that are
 still short of its evidence standard. Do only this: for each, read the source in full or look for an independent second
-source, with at least three searches, and add one line to `state/runs/<date>/second_sources.md`, keeping earlier ones:
+source, with at least three searches, and add one line to `state/runs/<date>/second_sources.md`, keeping earlier ones.
+For what a law, regulation, rule or filing says, the source to read in full is its own text, not a summary or report of
+it; when you have read the text, also give `- Source:` with its URL added and `- Source type: primary` in the fact's
+block under `## Fact corrections`. The lines are:
 `- F-nn: full document, read <time>, supports the fact as written`, `- F-nn: second source: <outlet, date, URL>: what
 it states`, or `- F-nn: none found: <what you tried>`. If the source does not support the fact, say so.
 

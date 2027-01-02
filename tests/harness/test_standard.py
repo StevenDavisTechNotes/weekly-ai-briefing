@@ -38,6 +38,34 @@ def test_the_command_reads_the_runs_files(run, capsys: pytest.CaptureFixture[str
     assert "F-05 (signal 5): its Read field says 'excerpt only'" in capsys.readouterr().out
 
 
+@pytest.mark.parametrize(
+    ("label", "source_type", "fails"),
+    [
+        ("Ohio law makes data centers pay", "secondhand", True),
+        ("A wave of state rules", "wire or trade", True),
+        ("Ohio law makes data centers pay", "primary", False),
+        ("A firm reports an outage", "secondhand", False),
+    ],
+)
+def test_a_retelling_of_a_law_read_in_full_does_not_meet_the_standard(
+    run,
+    capsys: pytest.CaptureFixture[str],
+    label: str,
+    source_type: str,
+    fails: bool,
+) -> None:
+    facts = [fact(f"F-{n:02d}") for n in range(1, 5)]
+    facts.append(fact("F-05", Source_type=source_type).replace("Label of F-05", label))
+    (run / "verified_facts.md").write_text(draft(*facts), encoding="utf-8")
+    (run / "change_log.md").write_text(LOG + LINES, encoding="utf-8")
+    assert cli.main(["check-standard", DATE]) == int(fails)
+    assert ("source type is not primary" in capsys.readouterr().out) == fails
+
+    second = LINES.replace("signal 5: full document", "signal 5: second source: Reuters, https://example.org/b")
+    (run / "change_log.md").write_text(LOG + second, encoding="utf-8")
+    assert cli.main(["check-standard", DATE]) == 0
+
+
 def changes(*bullets: str) -> str:
     return "\n## Model changes\n\n" + "".join(f"- {bullet}\n" for bullet in bullets)
 
