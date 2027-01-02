@@ -1,6 +1,7 @@
 """The whole weekly release: check, voice, publish, push, wait for GitHub Pages, email, then audit the audio.
 
-Stops before anything is generated or pushed if the tests or the newest edition fail their checks.
+Stops before anything is generated or pushed if the tests or the newest edition fail their checks. The comparison with
+the verified facts is checked only for an edition that has an edition_check.md; one from `generate` has none.
 """
 
 import subprocess
@@ -12,7 +13,9 @@ from weekly_ai_briefing.audio.voicing import voice_latest
 from weekly_ai_briefing.config import MARKDOWN_FOLDER, REPO_ROOT
 from weekly_ai_briefing.edition.checks import check_path
 from weekly_ai_briefing.edition.files import edition_page_url, latest_briefing, page_stem
+from weekly_ai_briefing.generation.run_metrics import runs_folder
 from weekly_ai_briefing.generation.source_cache import prune_and_report
+from weekly_ai_briefing.harness.edition_review import check_review
 from weekly_ai_briefing.history.index import update_index
 from weekly_ai_briefing.publishing.blogger import convert_edition
 from weekly_ai_briefing.publishing.mail import send_latest_edition
@@ -42,12 +45,23 @@ def wait_for_page(url: str) -> None:
     )
 
 
+def check_against_record(edition_date: str) -> None:
+    """Raises RuntimeError if the edition's comparison with the verified facts has something open."""
+    if not (runs_folder() / edition_date / "edition_check.md").is_file():
+        print(f"No edition check for {edition_date}; skipping it.")
+        return
+    _, _, problems = check_review(edition_date)
+    if problems:
+        raise RuntimeError("The edition check failed: " + "; ".join(problems))
+
+
 def run_release() -> None:
     run("The test suite", "uv", "run", "pytest", "-q")
     briefing_path, edition_date = latest_briefing(MARKDOWN_FOLDER)
     problems, _ = check_path(briefing_path)
     if problems:
         raise RuntimeError("The edition rule check failed: " + "; ".join(problems))
+    check_against_record(edition_date)
 
     voice_latest(None, check=True)
     convert_edition(None)

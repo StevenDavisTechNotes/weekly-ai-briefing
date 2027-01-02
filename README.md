@@ -116,7 +116,10 @@ uv run --env-file .env weekly-ai-briefing release
 `--env-file .env` loads `GMAIL_APP_PASSWORD` for the email step; the code does not read `.env` itself, so without it
 `release` stops at the email.
 
-`release` runs the tests and the edition rule check, voices, publishes, pushes, then waits for the edition page to return HTTP 200 before sending the email (up to 10 minutes). It ends by transcribing the new audio to write `mispronunciations.md` beside the mp3 files (see `mispronunciations --help`). If that
+`release` runs the tests, the edition rule check and, for an edition that has an `edition_check.md`,
+`check-edition-review`, then voices, publishes, pushes, then waits for the edition page to return HTTP 200 before sending
+the email (up to 10 minutes). It ends by transcribing the new audio to write `mispronunciations.md` beside the mp3 files
+(see `mispronunciations --help`). If that
 times out, rerun `uv run --env-file .env weekly-ai-briefing email` once the page is live.
 `voice --section N` voices only some sections. `site --date YYYY-MM-DD` publishes an older edition;
 `site --no-upload` only rebuilds the pages.

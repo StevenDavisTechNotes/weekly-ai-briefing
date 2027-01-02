@@ -28,7 +28,7 @@ Pipeline entry points:
   list) and `claims [id or name]` (status of each claim, watching item and story across runs' change logs), and the
   evidence ledger's `dossier <claim>`, `search-facts "<FTS5 query>"`, `check-evidence`, `sample-evidence` and
   `compare-evidence` (used by phase C); `--help` lists each one's options.
-- `uv run weekly-ai-briefing release` — full publish flow, in order: pytest, edition rule check, voice generation
+- `uv run weekly-ai-briefing release` — full publish flow, in order: pytest, edition rule check, edition check (if the run has one), voice generation
   (mp3s), Blogger conversion, `site` (upload mp3s as release assets, rebuild pages),
   git add/commit/push, wait for GitHub Pages (up to 10 min), email, history index update for the new edition,
   `mispronunciations` audit of the new audio, source-cache prune. It commits and pushes.

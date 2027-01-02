@@ -72,16 +72,20 @@ def record_usage(
     date: str,
     phase: str,
     minutes: float,
+    omp_helpers: bool = False,
 ) -> None:
     """Adds one phase's minutes to the run's usage file, adding to any earlier figures.
 
     The phase's model is the one config.PHASE_MODELS assigns it, with its effort (such as claude-haiku-5-5:high).
+    With `omp_helpers`, for a phase run in the harness, the models of its config.OMP_HELPERS follow it.
     """
     usage = load_usage(date)
     entry = usage.setdefault(phase, {})
     entry["minutes"] = round(entry.get("minutes", 0) + minutes, 1)
     model, effort = PHASE_MODELS[phase]
-    helpers = [f"{m}:{e} {label}" for label, _, m, e in OMP_HELPERS if label.startswith(f"{phase} ")]
+    helpers = (
+        [f"{m}:{e} {label}" for label, _, m, e in OMP_HELPERS if label.startswith(f"{phase} ")] if omp_helpers else []
+    )
     entry["model"] = ", ".join([f"{model}:{effort}", *helpers])
     path = usage_path(date)
     path.parent.mkdir(parents=True, exist_ok=True)

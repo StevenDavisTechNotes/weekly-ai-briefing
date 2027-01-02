@@ -2,6 +2,7 @@ from pathlib import Path
 
 import pytest
 
+from weekly_ai_briefing import __main__ as cli
 from weekly_ai_briefing.config import PHASE_MODELS
 from weekly_ai_briefing.generation import run_metrics as r
 
@@ -70,6 +71,13 @@ def test_usage_records_the_phases_configured_model(run: Path):
     r.record_usage(DATE, "C", minutes=1)
     assert r.load_usage(DATE)["C"] == {"minutes": 1, "model": "claude-opus-5-6:high"}
     assert "| C | 1 | claude-opus-5-6:high |" in r.write_metrics(DATE).read_text(encoding="utf-8")
+
+
+def test_only_a_harness_run_records_the_helper_models(run: Path, capsys: pytest.CaptureFixture[str]):
+    r.record_usage(DATE, "B", minutes=1)
+    assert r.load_usage(DATE)["B"]["model"] == ":".join(PHASE_MODELS["B"])
+    assert cli.main(["metrics", DATE, "--phase", "B", "--minutes", "1"]) == 0
+    assert r.load_usage(DATE)["B"]["model"] == "claude-opus-5-6:high, claude-sonnet-5-6:high B verifiers"
 
 
 def test_history_has_a_line_per_run(run: Path):

@@ -203,7 +203,7 @@ secondhand.
 
 ## Running the phases in an agent harness
 
-- After each phase run `uv run weekly-ai-briefing metrics <date> --phase <letter> --minutes <m>`; it records the phase's model from `PHASE_MODELS` in `config.py`.
+- After each phase run `uv run weekly-ai-briefing metrics <date> --phase <letter> --minutes <m>`; it records the phase's model from `PHASE_MODELS` in `config.py`, and for phase B also the verifiers' from `OMP_HELPERS`.
 - Time a phase from its first subagent start to its output file being written; a restart after a rate limit or failure is not part of the phase time: subtract the wait.
 - Subagent outputs read through `agent://` may begin with a byte-order mark: strip it (open with encoding `utf-8-sig`) before matching lines that start with "- F-".
 - If a subagent fails with a rate-limit error (429), write to the same agent to restart it after the retry-after period rather than respawning, and say so in the run's notes.

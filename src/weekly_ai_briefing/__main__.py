@@ -119,7 +119,8 @@ def metrics(args: argparse.Namespace) -> None:
     if args.phase:
         if args.minutes is None:
             raise ValueError("--phase needs --minutes")
-        record_usage(args.date, args.phase, args.minutes)
+        # Only harness runs record usage through this command, and they use the helpers; `generate` does not.
+        record_usage(date=args.date, phase=args.phase, minutes=args.minutes, omp_helpers=True)
     print(f"wrote {write_metrics(args.date)}")
 
 
