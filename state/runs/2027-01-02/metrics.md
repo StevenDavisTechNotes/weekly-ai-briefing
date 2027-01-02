@@ -11,7 +11,8 @@ Edition: 2027-01-02.
 - Read: full document 56, passages only 38, excerpt only 1.
 - Sources over a tenth of the facts: arxiv.org 10.
 - Coverage check: found 13, added 12, unconfirmed 1.
-- Spoken words in the edition: 7,907.
+- Spoken words in the edition: 7,988.
+- Web searches: 283; anthropic 182, parallel 101; after a fallback 182; failed 0.
 
 | Phase | Minutes | Model |
 |---|---|---|

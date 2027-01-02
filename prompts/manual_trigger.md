@@ -16,6 +16,7 @@ If you are running in the omp harness, first run `uv run weekly-ai-briefing pref
 checks that omp will start each phase on the right model and effort, and takes under a minute. If it fails, run it once
 more. If it fails again, stop: do not start phase A, do not change any settings, and reply with the problems it printed.
 This is the one exception to the rule below against pausing. In any other harness, skip this step.
+A line starting "Warning:" is not a failure: carry on, and include it in the note you give phase E.
 
 ## Process
 

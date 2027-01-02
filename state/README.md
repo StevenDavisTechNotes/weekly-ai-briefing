@@ -22,7 +22,7 @@ it reads and writes. Git history of this folder is the history of the model.
 | `runs/<date>/change_log.md` | phase C | What changed in the model and table this week, and why |
 | `runs/<date>/debrief_and_suggestions.md` | phase E | How the run went, and suggestions for accuracy, insightfulness, readability, smoothness and efficiency |
 | `runs/<date>/current_model_before.md`, `runs/<date>/state_table_before.md` | phase C, on its first run | The model and table as they stood before this week's update; a rerun of phase C starts from them |
-| `runs/<date>/metrics.md`, `runs/<date>/phase_usage.json` | `weekly-ai-briefing metrics`, after each phase | Counts of facts, verdicts, change types, source types, read types, site concentration and coverage lines, and minutes and model ID with effort suffix per phase |
+| `runs/<date>/metrics.md`, `runs/<date>/phase_usage.json` | `weekly-ai-briefing metrics`, after each phase | Counts of facts, verdicts, change types, source types, read types, site concentration and coverage lines, web searches by answering provider (omp runs only), and minutes and model ID with effort suffix per phase |
 | `evidence/<date>.jsonl`, `evidence/legs.json` | phase C, recorder and update | The evidence ledger: what each edition's facts say for and against each claim; see "Evidence ledger" below |
 | `evidence/left_out/<date>.jsonl` | phase C, recorder and update | Facts that name a claim but are no evidence on it, each with the reason |
 | `evidence/second_readings/<date>.jsonl` | phase C, second reader | A second, blind judgment of a sample of the edition's facts; the files named by claim are samples of the backfill of 2026-12-26 |

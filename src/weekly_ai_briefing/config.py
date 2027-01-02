@@ -37,6 +37,8 @@ PHASE_MODELS: dict[str, tuple[str, Effort]] = {
 }
 TRIGGER_PROMPT = Path("prompts/manual_trigger.md")
 OMP_AGENT_FOLDER = Path(".omp/agents")
+OMP_SESSION_FOLDER = Path.home() / ".omp" / "agent" / "sessions"  # one folder per project
+OMP_SEARCH_PROVIDER = "parallel"  # what should answer a run's web searches; `preflight` warns if it does not
 OMP_AGENTS: dict[str, str] = {  # the agent that runs each phase in the omp harness
     "A": "briefing-a-research",
     "B": "briefing-b-verification",

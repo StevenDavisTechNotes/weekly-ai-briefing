@@ -39,8 +39,8 @@ Pipeline entry points:
   each importing only the ones listed before it: `pronunciation/` (`{Name|IPA}` markup, lexicon); `edition/` (file
   names, sections, bottom matter, rule checks); `audio/` (speech text, Kokoro, ffmpeg, Whisper, speech check,
   voicing, mispronunciation report); `rendering/` (markdown to HTML, Jinja2 `html_templates/`); `generation/` (the
-  phase driver `phases`, `preflight`, `run_metrics`, `source_cache`, `verified_facts`); `harness/` (mechanical steps for
-  runs in an agent harness: `fetching`, `drafts`, `merging`, `quotes`, `verdicts`, `standard`,
+  phase driver `phases`, `preflight`, `run_metrics`, `search_counts`, `source_cache`, `verified_facts`); `harness/`
+  (mechanical steps for runs in an agent harness: `fetching`, `drafts`, `merging`, `quotes`, `verdicts`, `standard`,
   `checklist`, `state_pack`, `edition_review`); `history/` (SQLite full-text `index` of the editions,
   `facts` of the runs, the `evidence` ledger, its `second_reading` and
   `trend` timelines; derived, rebuildable); `publishing/` (Pages `site`, GitHub `releases`, `blogger`, `mail`, the

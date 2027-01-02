@@ -3,6 +3,7 @@
 omp takes them from the agents in .omp/agents/, but the user's own omp settings can silently override those agents, and
 they are changed for other projects too. The check reads the repository's files and omp's effective settings, then
 starts every phase agent with a one-word task and reads from omp's session files which model and effort it really used.
+Last, it runs one web search and warns if the expected provider did not answer it.
 """
 
 import json
@@ -15,7 +16,14 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from weekly_ai_briefing.config import OMP_AGENT_FOLDER, OMP_AGENTS, OMP_HELPERS, PHASE_MODELS, TRIGGER_PROMPT
+from weekly_ai_briefing.config import (
+    OMP_AGENT_FOLDER,
+    OMP_AGENTS,
+    OMP_HELPERS,
+    OMP_SEARCH_PROVIDER,
+    PHASE_MODELS,
+    TRIGGER_PROMPT,
+)
 
 PROVIDER = "anthropic"
 OMP_TIMEOUT_SECONDS = 180
@@ -27,6 +35,9 @@ PROBE_PROMPT = (
     "'Configuration test, not a briefing run. Read no files, call no tools, write nothing. Reply with the word READY.' "
     "Wait for all of them, then report each result or its exact error."
 )
+SEARCH_PROBE_QUERY = "NIST post-quantum cryptography"
+ANSI_ESCAPE = re.compile(r"\x1b\[[0-9;]*m")
+SEARCH_ANSWERED_BY = re.compile(r"Provider:\s*(\S+)")
 # Settings that map an agent's name to another model; the value "off" switches the last two off.
 MODEL_SETTINGS = ("task.agentModelOverrides", "task.agentPrewalk", "task.agentPrewalkAuto")
 AGENT_FIELD = re.compile(r"^(name|model|thinking-level): (\S+)$", re.MULTILINE)
@@ -176,6 +187,25 @@ def run_problems(runs: Sequence[AgentRun]) -> list[str]:
             elif (run.model, run.effort) != expected:
                 problems.append(f"{agent} ran on {run.model} at {run.effort}; it should be {' at '.join(expected)}")
     return problems
+
+
+def search_warnings(run: Callable[[Sequence[str]], str] = run_omp) -> list[str]:
+    """Whether a web search is answered by the expected provider. A warning: the run can go on with a fallback.
+
+    One search catches a bad key or a limit already in force, not a limit the run's own searches reach later.
+    """
+    try:
+        output = run(["q", "--compact", "--limit", "1", SEARCH_PROBE_QUERY])
+    except RuntimeError as error:
+        return [f"the test web search failed: {error}"]
+    answered = SEARCH_ANSWERED_BY.search(ANSI_ESCAPE.sub("", output))
+    if answered and answered[1].lower() == OMP_SEARCH_PROVIDER:
+        return []
+    provider = answered[1] if answered else "an unknown provider"
+    return [
+        f"the test web search was answered by {provider}, not {OMP_SEARCH_PROVIDER}; check PARALLEL_API_KEY in .env"
+        " and the web role in ~/.omp/agent/config.yml",
+    ]
 
 
 def preflight() -> list[str]:

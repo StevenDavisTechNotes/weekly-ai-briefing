@@ -50,10 +50,14 @@ def generate(args: argparse.Namespace) -> None:
 
 def preflight(args: argparse.Namespace) -> int:
     from weekly_ai_briefing.generation.preflight import preflight as find_problems
+    from weekly_ai_briefing.generation.preflight import search_warnings
 
     problems = find_problems()
     for problem in problems:
         print(f"  - {problem}")
+    if not problems:
+        for warning in search_warnings():
+            print(f"Warning: {warning}")
     print(f"Preflight failed: {len(problems)} problem(s)." if problems else "Preflight passed.")
     return 1 if problems else 0
 

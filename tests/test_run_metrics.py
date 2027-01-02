@@ -5,6 +5,7 @@ import pytest
 from weekly_ai_briefing import __main__ as cli
 from weekly_ai_briefing.config import PHASE_MODELS
 from weekly_ai_briefing.generation import run_metrics as r
+from weekly_ai_briefing.generation import search_counts
 
 DATE = "2026-11-28"
 FACT_SHEET = """# Fact sheet
@@ -40,6 +41,7 @@ VERIFICATION = """# Verification
 def run(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setattr(r, "STATE_FOLDER", tmp_path / "state")
     monkeypatch.setattr(r, "MARKDOWN_FOLDER", tmp_path / "editions")
+    monkeypatch.setattr(search_counts, "OMP_SESSION_FOLDER", tmp_path / "sessions")
     folder = tmp_path / "state" / "runs" / DATE
     folder.mkdir(parents=True)
     (folder / "fact_sheet.md").write_text(FACT_SHEET, encoding="utf-8")

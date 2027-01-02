@@ -3,7 +3,7 @@
 Counts come from the run's own files: facts per dimension, change types, source types, read types, sites and the
 coverage check from the fact sheet; verdicts from the verification; spoken words from the edition. Minutes per phase
 come from state/runs/<date>/phase_usage.json, which the API script writes, or which `--phase` adds to by hand for a run
-in an agent harness.
+in an agent harness. For a run in omp, web searches are counted by provider from omp's session files.
 
 Run it as `uv run weekly-ai-briefing metrics`:
     metrics 2026-11-28                                                          # write metrics.md
@@ -20,6 +20,7 @@ from typing import Any, TypedDict
 
 from weekly_ai_briefing.config import MARKDOWN_FOLDER, OMP_HELPERS, PHASE_MODELS, STATE_FOLDER
 from weekly_ai_briefing.edition.checks import spoken_words
+from weekly_ai_briefing.generation.search_counts import search_counts, search_line
 
 DIMENSION_TAGS = (
     "AI Technology",
@@ -160,6 +161,7 @@ def metrics(date: str, corrected: bool = True) -> dict[str, Any]:
         "full_reads": sum(1 for value in reads if value.startswith("full")),
         "spoken_words": spoken_words(edition.read_text(encoding="utf-8")) if edition.is_file() else None,
         "usage": load_usage(date),
+        "searches": search_counts(date),
     }
 
 
@@ -200,6 +202,7 @@ def format_metrics(date: str, m: dict[str, Any]) -> str:
         f"- Spoken words in the edition: {m['spoken_words']:,}."
         if m["spoken_words"] is not None
         else "- Spoken words in the edition: not written yet.",
+        *([search_line(m["searches"])] if m["searches"] else []),
     ]
     if m["usage"]:
         lines += ["", "| Phase | Minutes | Model |", "|---|---|---|"]

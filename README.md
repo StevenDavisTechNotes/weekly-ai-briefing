@@ -27,7 +27,9 @@ machine also needs omp, an Anthropic login (`/login` in omp) and the settings be
   `task.capEffortAtParent: false`; otherwise a subagent could not think harder than the session that started it.
 - Run `uv run weekly-ai-briefing preflight` before a run; `prompts/manual_trigger.md` does so first. It fails when a
   user setting overrides or disables a phase agent, or when the files below disagree. Then it starts each agent with a
-  one-word task and checks the model and effort it used, which costs a few small requests.
+  one-word task and checks the model and effort it used, which costs a few small requests. Last, it runs one web search
+  and warns, without failing, if Parallel did not answer it. Set `PARALLEL_API_KEY` in `.env` to avoid the rate limit
+  of Parallel's keyless tier; `metrics.md` then shows which provider answered each of the run's searches.
 - Name the agent for every subagent. One started without a name runs on the `task` role's model, which cannot be right
   for every phase.
 - When a phase's model changes, change it in `prompts/manual_trigger.md`, `src/weekly_ai_briefing/config.py` and

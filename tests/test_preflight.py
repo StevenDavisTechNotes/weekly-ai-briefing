@@ -92,6 +92,27 @@ def test_session_file_gives_the_effort_sent_not_the_one_configured(tmp_path: Pat
     assert p.read_agent_run(session) == p.AgentRun("briefing-d-writing", "anthropic/claude-x", "low", None)
 
 
+@pytest.mark.parametrize(
+    ("output", "warned_of"),
+    [
+        ("\x1b[38;2;1;2;3mProvider:\x1b[39m Parallel  |", None),
+        ("Provider: Anthropic |", "Anthropic"),
+        ("no metadata", "unknown provider"),
+    ],
+)
+def test_a_search_answered_by_another_provider_is_warned_of(output: str, warned_of: str | None) -> None:
+    warnings = p.search_warnings(lambda arguments: output)
+    assert warnings == [] if warned_of is None else warned_of in warnings[0]
+
+
+def test_a_failed_search_is_a_warning_not_a_crash() -> None:
+    def fail(arguments: object) -> str:
+        raise RuntimeError("omp q failed: All web search providers failed")
+
+    (warning,) = p.search_warnings(fail)
+    assert "All web search providers failed" in warning
+
+
 def test_agents_are_not_started_when_a_setting_is_wrong(
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
