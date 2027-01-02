@@ -42,6 +42,14 @@ modelRoles:
   default: anthropic/claude-sonnet-5-6
   slow: anthropic/claude-opus-5-6
   tiny: anthropic/claude-haiku-5-5:auto
+  web: web/parallel # primary web_search provider
+retry:
+  fallbackChains:
+    # Tried in order when Parallel fails, e.g. with HTTP 429 on its keyless tier. This list replaces omp's built-in
+    # search fallbacks. It affects web_search only, not page fetches (`weekly-ai-briefing fetch` or reading a URL).
+    web:
+      - web/hosted # the active model's own web search; uses that provider's account
+      - web/duckduckgo # last resort
 defaultThinkingLevel: high
 task:
   # Optional: lets a session choose a model for each subagent. The phase agents do not need it.
