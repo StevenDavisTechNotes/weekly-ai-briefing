@@ -14,6 +14,8 @@ from weekly_ai_briefing.generation.verified_facts import VERDICT_LINE, field_spa
 HEADING = re.compile(r"^### (F-\d+) (?:\[([^\]]+)\] )?(.*)$", re.MULTILINE)
 VERDICT_NOTE = re.compile(r"^- (F-\d+): (.*)$", re.MULTILINE)
 CLAIM_ID = re.compile(r"\bM-\d+\b")
+# A quoted phrase, or a bare word with a mark inside it, such as post-quantum or GPT-5.6, which FTS5 reads as syntax.
+PHRASE_OR_MARKED_WORD = re.compile(r'"[^"]*"|[^\s"()*:,^+]*\w[^\w\s"()*:,^+]+\w[^\s"()*:,^+]*')
 URL = re.compile(r"https?://[^\s)>;,\]]+")
 
 SCHEMA = """
@@ -91,10 +93,18 @@ def refresh(connection: sqlite3.Connection, runs: Path) -> int:
     return len(facts)
 
 
+def quoted_words(query: str) -> str:
+    """The FTS5 query with each such word in quotation marks."""
+    return PHRASE_OR_MARKED_WORD.sub(
+        lambda match: match[0] if match[0].startswith('"') else f'"{match[0]}"',
+        query,
+    )
+
+
 def search(connection: sqlite3.Connection, query: str, outside: str | None = None, limit: int = 20) -> list[RunFact]:
     """Best match first. `outside` leaves out the facts that already name that claim or are in its ledger."""
     sql = "SELECT * FROM facts WHERE facts MATCH ?"
-    values: list[str | int] = [query]
+    values: list[str | int] = [quoted_words(query)]
     if outside:
         sql += (
             " AND (' ' || claims || ' ') NOT LIKE ? AND NOT EXISTS"

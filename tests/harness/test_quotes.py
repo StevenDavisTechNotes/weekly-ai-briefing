@@ -1,6 +1,6 @@
 import argparse
 
-# cspell:ignore cfar  (a \u escape run into the word after it)
+# cspell:ignore cfar cthe  (a \u or \x escape run into the word after it)
 from pathlib import Path
 
 import pytest
@@ -33,6 +33,56 @@ def one(**changes: str) -> DraftFact:
 )
 def test_layout_markup_and_omissions_do_not_hide_a_quotation(quote: str, source: str) -> None:
     assert q.compare(fact=one(Source_text=f'"{quote}"'), source=source).quotes == []
+
+
+SPLIT_SOURCE = (
+    "Prices fell by 10% on a risk-adjusted  AI is shaping markets\n1 January, as cedents sought more  basis this year."
+    " Commissions"
+)
+
+
+@pytest.mark.parametrize(
+    ("quote", "source"),
+    [
+        ("SB 444 allows AI tools", "[<u>SB 444</u>](https://x.org/a) allows AI tools"),
+        ("Prices fell by 10% on a risk-adjusted basis this year.", SPLIT_SOURCE),
+        ("upward revisions to the outlook", "upward revisions to\n\n2\n\n\x0cthe outlook"),
+    ],
+)
+def test_html_tags_columns_and_page_numbers_do_not_hide_a_quotation(quote: str, source: str) -> None:
+    assert q.compare(fact=one(Source_text=f'"{quote}"'), source=source).quotes == []
+
+
+def test_a_changed_figure_in_a_split_quotation_is_still_found() -> None:
+    quote = "Prices fell by 20% on a risk-adjusted basis this year."
+    assert q.compare(fact=one(Source_text=f'"{quote}"'), source=SPLIT_SOURCE).quotes == [quote]
+
+
+@pytest.mark.parametrize(
+    ("figures", "source"),
+    [
+        ("3.53; 3.56", "2026-12-24,3.53\n2026-12-30,3.56"),
+        ("439.0", "4,390"),
+    ],
+)
+def test_figures_are_read_from_csv_rows_and_in_another_unit(figures: str, source: str) -> None:
+    assert q.compare(fact=one(Figures=figures), source=source).figures == []
+
+
+def test_arithmetic_and_dates_without_a_year_are_not_stated_figures() -> None:
+    figures = "12-24 close 55.5; 144.70 / 83 - 1 = 74.3 percent"
+    assert q.stated_figures(one(Figures=figures)) == ["55.5"]
+
+
+def test_a_formula_arxiv_gives_twice_is_found(run: Path) -> None:
+    cache = Path("source_document_cache") / DATE
+    url = "https://arxiv.org/html/1"
+    (cache / "paper.md").write_text(f"URL: {url}\n\nonly 2.82.8 GPU-hours\n", encoding="utf-8")
+    text = draft(
+        fact("F-01", Figures="2.8", Source_text='"only 2.8 GPU-hours"', Source=f"arXiv, {url}", Read="paper.md"),
+    )
+    (run / "fact_sheet.md").write_text(text, encoding="utf-8")
+    assert q.check_quotes(DATE) == (1, [])
 
 
 def test_a_straight_quotation_may_hold_curly_marks_and_the_text_between_two_is_none() -> None:

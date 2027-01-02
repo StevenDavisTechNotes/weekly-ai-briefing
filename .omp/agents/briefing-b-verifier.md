@@ -17,10 +17,14 @@ assignment. Follow `prompts/B_verification/prompt.md` exactly for those facts on
 `<date>` set to that date. You did not find these facts: judge them from the sources, not from the fact sheet's wording.
 
 You cannot start subagents, but you can write files and run commands. Write
-`state/runs/<date>/verification_drafts/V<n>.md`, adding each verdict as you reach it. If that file already has content,
-an earlier session stopped early: keep what is there and complete it. You are done when every fact of your slice has
-one verdict and every corrected fact a correction block. Reply with a report of at most 150 words, never with the
-content of a file.
+`state/runs/<date>/verification_drafts/V<n>.md`, writing each verdict to it before you open the next fact's source. If
+that file already has content, an earlier session stopped early: keep what is there and complete it. You are done when
+every fact of your slice has one verdict and every corrected fact a correction block. Reply with a report of at most
+150 words, never with the content of a file.
+
+Put scripts and temporary files only in `tmp/<your name or role>/` in the repository, such as `tmp/ResearchD3/`; other
+sessions may be using `tmp/` too. Never use `/tmp`: on Windows programs disagree on where it is. The folder is emptied
+after your session, so keep nothing there.
 
 Work autonomously and ask nothing. Do not commit, push or publish, and do not edit the prompt files. A message without a
 tool call ends your session, so do not send a status note partway: finish the assignment, check that your output is

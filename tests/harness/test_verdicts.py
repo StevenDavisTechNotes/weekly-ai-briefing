@@ -74,6 +74,15 @@ def test_a_verdict_repeated_word_for_word_is_accepted() -> None:
     assert merged(FIRST, FIRST, SECOND).problems == []
 
 
+def test_progress_counts_what_is_on_file_without_merging(run: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    (run / "fact_sheet.md").write_text(SHEET, encoding="utf-8")
+    assert cli.main(["merge-verdicts", DATE, "--progress"]) == 0
+    assert capsys.readouterr().out.splitlines()[0] == "no verifier has written anything"
+    (run / "verification_drafts" / "V1.md").write_text(FIRST, encoding="utf-8")
+    assert v.progress(DATE) == ["V1: 2 verdicts, 1 correction blocks", "1 of 3 facts have no verdict yet"]
+    assert not (run / "verification.md").exists()
+
+
 def test_nothing_is_written_until_the_problems_are_fixed(run: Path, capsys: pytest.CaptureFixture[str]) -> None:
     (run / "fact_sheet.md").write_text(SHEET, encoding="utf-8")
     (run / "verification_drafts" / "V1.md").write_text(FIRST, encoding="utf-8")

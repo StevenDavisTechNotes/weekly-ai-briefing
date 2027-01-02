@@ -208,10 +208,25 @@ def test_facts_are_found_by_word_and_filtered_by_claim(ledger: Path, tmp_path: P
     (toll,) = f.search(index, "toll")
     assert toll.note == "corrected. Two robots, not three."
     assert f.search(index, "nothing") == []
+    assert f.search(index, "high-risk") == []
     assert f.search(index, "bank OR toll", outside="M-01") == []
     assert [found.id for found in f.search(index, "bank OR toll", outside="M-03")] == ["F-02"]
     with pytest.raises(ValueError, match="cannot search"):
         f.search(index, '"unclosed')
+
+
+@pytest.mark.parametrize(
+    ("query", "quoted"),
+    [
+        ("P-256", '"P-256"'),
+        ("post-quantum* AND NIST", '"post-quantum"* AND NIST'),
+        ("(fail-closed OR bank)", '("fail-closed" OR bank)'),
+        ('"post-quantum schedule"', '"post-quantum schedule"'),
+        ("label:toll", "label:toll"),
+    ],
+)
+def test_words_with_a_mark_inside_are_quoted(query: str, quoted: str) -> None:
+    assert f.quoted_words(query) == quoted
 
 
 def test_verified_facts_replace_the_sheet_when_a_run_has_them(tmp_path: Path) -> None:

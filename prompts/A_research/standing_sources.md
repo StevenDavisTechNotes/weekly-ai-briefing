@@ -36,6 +36,8 @@ dimension that opens it. Name the publisher and the page, and what to look for; 
 - Ballotpedia, state legislatures' trackers and Data Center Watch: local and state decisions on data centers and AI.
 - State attorneys general, the FTC and the courts: suits and rulings on harm by AI and agents.
 - NBER and university working papers, and the labs' own economic reports: work, skills and how people oversee agents.
+- Governors' offices, the National Governors Association and StateScoop: state emergency orders and executive orders on cyberattacks or AI.
+- AP, Reuters and CISA: national coverage of attacks on public services, such as unemployment systems, hospitals, schools, water and courts.
 
 ## Economic Structural Change
 

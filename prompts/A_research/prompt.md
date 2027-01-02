@@ -161,6 +161,9 @@ Likewise, do not call a refutation test "met" or "live" unless the fact meets th
 - Note when a source could not be read, when a claim rests on one source only, and when sources disagree.
 - Quote, do not paraphrase, in "Source text". If a figure or claim cannot be quoted from a document you read, say so
   in Read and mark the fact excerpt only.
+- In "Expected vs. happened" and "Consequence", every statement about what happened keeps the source's scope,
+  conditions and certainty. These lines may go beyond the source only in comparing it with the model and in saying what
+  follows for the reader. Before writing a consequence, check that nothing you read contradicts it.
 - "Full document" means you read the source from its first line to its last, and the cache file holds all of it.
   If you stopped early, read through search excerpts or a reader's summary, or saved only the passages you relied
   on, write "passages only" (you read the document but cached part) or "excerpt only" (you did not read the
@@ -169,7 +172,7 @@ Likewise, do not call a refutation test "met" or "live" unless the fact meets th
   saves the full text in `source_document_cache/<date>/` in the form described below and prints the file's name; then
   read that file, in ranges if it is long. If it reports an error, read the URL with your web tool instead and save the
   text by hand. For a Word or other document it cannot convert, download the file into that folder and use
-  `uv run markitdown <file>`. Keep any script you write in a separate folder.
+  `uv run markitdown <file>`. Keep scripts and other temporary files in `tmp/<your role>/`, never in `/tmp`.
 - For an arXiv paper, read the full text, not the abstract page: the HTML version at `arxiv.org/html/<id>` when
   it exists, otherwise the PDF. Mark the fact "excerpt only" if you could read only the abstract.
 - If you can write local files, keep a copy of every source a fact rests on, as you read it, in
@@ -211,7 +214,9 @@ Edition: YYYY-MM-DD. Window: YYYY-MM-DD to YYYY-MM-DD.
 
 ## Model check
 
-One line per claim and per row: the fact ids for and against, or "no material evidence".
+One line per claim and per row: the fact ids for and against, or "no material evidence". In a sheet merged from
+workers' drafts, each line keeps their readings as they are, each with its draft's name in front, such as `[D3]`.
+Phase B writes the final line from the verified facts.
 
 ## Linked chains
 
@@ -273,22 +278,26 @@ of the seven dimensions, all running at once, and you as the lead.
   updates it in each later step. The sheet is long: edit the part a step changes rather than rewriting the file, and
   read it in ranges.
   1. Merge: remove duplicate facts, keeping the one with the better source; renumber them F-01, F-02 and so on;
-     combine the model-check lines so that every claim, row and watching item has one line; combine the research
-     limits. Cut the facts to 90 or fewer in this step, leaving room for those added in steps 2 and 3: cut first the
-     level-only facts that read no test and are not the only evidence on a claim. Do no searching in this step. If the drafts are files and you can run commands, let the script do it:
+     put what the drafts said about each claim, row and watching item on one line, each reading with its draft's name
+     in front; combine the research limits. Cut the facts to 90 or fewer in this step, leaving room for those added in
+     steps 2 and 3: cut first the level-only facts that read no test and are not the only evidence on a claim. Do no
+     searching in this step. If the drafts are files and you can run commands, let the script do it:
      - Run `uv run weekly-ai-briefing merge-drafts <date> --index`, which lists every fact in one line. Read the full
        text only of facts that may report the same event.
      - Write `state/runs/<date>/research_drafts/duplicates.json`, one entry for each fact to leave out:
        `{"D3-04": "D7-02", "D5-09": null}` drops D3-04 in favor of D7-02 and drops D5-09 as noise or as cut.
      - Run `uv run weekly-ai-briefing merge-drafts <date>`. It writes the fact sheet, renumbered, with references
-       updated. It joins what the drafts said about each item on one Model check line, separated by "||": condense
-       each into a single reading. It names any item no draft tested: test it. Place what matters from
-       `research_drafts/unplaced_notes.md`, if it wrote one, in the Model check or Research limits.
+       updated. It joins what the drafts said about each item on one Model check line, separated by "||": leave these
+       readings as they are, since phase B writes the final ones. It names any item no draft tested: test it and write
+       its line with `[lead]` in front. Place what matters from `research_drafts/unplaced_notes.md`, if it wrote one,
+       in the Model check or Research limits.
   2. Coverage check: write the "Coverage check" section as described above, one line for every development in
-     the other models' briefings, searching for each one the merged facts do not cover.
+     the other models' briefings, searching for each one the merged facts do not cover. When you add a fact that bears
+     on an item, add `|| [lead] F-nn: <its reading>` to that item's line.
   3. Linked chains: group the merged facts by shared mechanism, actor or asset across dimensions, since no single
      worker can see them. Write a line for every group of three or more facts from at least two dimensions, and
-     search once for each chain's missing link; add a link you find as a fact.
+     search once for each chain's missing link; add a link you find as a fact. When you add a fact that bears on an
+     item, add `|| [lead] F-nn: <its reading>` to that item's line.
   4. Change types: run the change-type check on every merged fact, striking any label whose clause is missing or
      does not hold.
   5. If you can run commands, run `uv run weekly-ai-briefing check-draft <date> state/runs/<date>/fact_sheet.md` and

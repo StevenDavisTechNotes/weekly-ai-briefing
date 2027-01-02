@@ -1,10 +1,11 @@
-"""A smaller starting file for one research worker: its own claims, rows and background, and the rest in brief.
+"""A smaller starting file for one research worker, or for phase B, in place of the whole model.
 
-The model, state table and background together are too much to read for a worker that bears on a few claims. The pack
+The model, state table and background together are too much to read for a worker that bears on a few claims. Its pack
 keeps each assigned claim's test, the names of its legs, its latest week and the evidence against it, and leaves out the
-older evidence for it. The worker searches the full files for anything it needs by name.
+older evidence for it. Phase B checks facts rather than claims, so its pack has every claim's test, the watching items
+and the state table, and no evidence. Both search the full files for anything they need by name.
 
-Run it as `uv run weekly-ai-briefing state-pack <date> <1-7>`.
+Run it as `uv run weekly-ai-briefing state-pack <date> <1-7 or B>`.
 """
 
 import re
@@ -20,6 +21,7 @@ WEEK_DATE = re.compile(rf"{WEEK}(\d{{4}}-\d{{2}}-\d{{2}})")
 WHY = "- Why we believe it"
 LEG_INDENT = 2
 BRIEF_LINE = re.compile(r"^- (?:Claim|Would be wrong if): .*$", re.MULTILINE)
+VERIFICATION_LINE = re.compile(r"^- (?:Claim|Dimensions|Would be wrong if): .*$", re.MULTILINE)
 
 
 def brief_claim(body: str, latest: str) -> str:
@@ -42,6 +44,37 @@ def brief_claim(body: str, latest: str) -> str:
     return "\n".join(kept)
 
 
+def model_sections(model: str) -> list[str]:
+    """The model's parts after its claims, in full."""
+    return [
+        f"## {title}\n\n{text}"
+        for title in ("Proposed revisions", "Watching", "Test calendar")
+        if (text := part(model, title).strip())
+    ]
+
+
+def summary_rows(table: str) -> str:
+    rows = [line for line in table.partition("## Row definitions")[0].splitlines() if line.startswith("|")]
+    return "## State table\n\n" + "\n".join(rows)
+
+
+def verification_pack(model: str, table: str) -> str:
+    sections = [
+        "# State for verification\n\n"
+        "The evidence for the claims is left out. Search `state/current_model.md` and `state/background.md` with grep "
+        "for anything you need by name.",
+        "## Claims",
+        *(
+            f"### {heading}\n\n" + "\n".join(VERIFICATION_LINE.findall(body))
+            for heading, body in blocks(part(model, "Claims")).items()
+        ),
+        *model_sections(model),
+        summary_rows(table),
+        f"## Row definitions\n\n{part(table, 'Row definitions').strip()}",
+    ]
+    return "\n\n".join(sections) + "\n"
+
+
 def pack(number: int, model: str, table: str, background: str) -> str:
     claims, rows = assigned_items(number=number, model=model, table=table)
     latest = max(WEEK_DATE.findall(model), default="")
@@ -60,13 +93,10 @@ def pack(number: int, model: str, table: str, background: str) -> str:
             if heading not in own
         ),
     ]
-    for title in ("Proposed revisions", "Watching", "Test calendar"):
-        if text := part(model, title).strip():
-            sections.append(f"## {title}\n\n{text}")
-    summary = [line for line in table.partition("## Row definitions")[0].splitlines() if line.startswith("|")]
+    sections += model_sections(model)
     definitions = blocks(part(table, "Row definitions"))
     sections += [
-        "## State table\n\n" + "\n".join(summary),
+        summary_rows(table),
         *(f"### {row}\n\n{definitions[row].strip()}" for row in rows),
     ]
     stories = [
@@ -79,17 +109,22 @@ def pack(number: int, model: str, table: str, background: str) -> str:
     return "\n\n".join(sections) + "\n"
 
 
-def write_pack(date: str, number: int) -> tuple[Path, int]:
-    """Writes state_D<n>.md beside the drafts and returns its path and word count."""
+def write_pack(date: str, worker: str) -> tuple[Path, int]:
+    """Writes the pack of a research dimension, or of phase B, beside its drafts; returns its path and word count."""
     model, table = state_texts(date)
-    background = runs_folder().parent / "background.md"
-    text = pack(
-        number=number,
-        model=model,
-        table=table,
-        background=background.read_text(encoding="utf-8") if background.is_file() else "",
-    )
-    path = drafts_folder(date) / f"state_D{number}.md"
+    if worker == "B":
+        text = verification_pack(model=model, table=table)
+        path = runs_folder() / date / "verification_drafts" / "state.md"
+    else:
+        number = int(worker)
+        background = runs_folder().parent / "background.md"
+        text = pack(
+            number=number,
+            model=model,
+            table=table,
+            background=background.read_text(encoding="utf-8") if background.is_file() else "",
+        )
+        path = drafts_folder(date) / f"state_D{number}.md"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
     return path, len(text.split())

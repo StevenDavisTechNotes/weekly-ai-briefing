@@ -7,15 +7,17 @@ correction is already applied:
 - every fact gets a "- Verdict:" line after its heading; dropped facts are left out;
 - a fact's block in verification.md's `## Fact corrections` replaces the named fields of the fact, and a "Heading"
   field replaces the heading text after the fact id;
+- a `## Model check` part in verification.md replaces the sheet's, which holds the research drafts' unverified readings;
 - a block in `## Section corrections` names a lead-written part of the fact sheet (Model check, Linked chains,
   Coverage check, Research limits) and gives `- Find:` / `- Replace:` pairs, each find matching exactly once there.
 
 The Model check part must hold exactly one line for each claim, watching item and state-table row of the model the
-week's research tested (the `_before` copies when phase C has already run, else the current files).
+week's research tested (the `_before` copies when phase C has already run, else the current files), and none of the
+drafts' readings.
 
 Run it as `uv run weekly-ai-briefing verified <date>`. It stops with an error, and writes nothing, when a fact has no
 verdict, a corrected fact has no correction block (or any other fact has one), a correction does not apply cleanly, or
-the Model check lacks a line or has two for an item.
+the Model check lacks a line, has two for an item, or still holds the drafts' readings.
 """
 
 import re
@@ -28,6 +30,7 @@ VERDICT_LINE = re.compile(rf"^- (?P<id>F-\d+): (?P<verdict>{'|'.join(VERDICTS)})
 FACT_HEADING = re.compile(r"^### (?P<id>F-\d+) ", re.MULTILINE)
 FIELD_LINE = re.compile(r"^- (?P<name>[A-Za-z][A-Za-z .]*?):(?:[ \t]|$)", re.MULTILINE)
 SECTIONS = ("Model check", "Linked chains", "Coverage check", "Research limits")
+RAW_READING = re.compile(r"\[(?:D[1-7]|lead)\] ")  # whose reading, in a Model check line merged from the drafts
 
 
 def verified_path(date: str) -> Path:
@@ -96,6 +99,22 @@ def apply_section_corrections(sheet: str, verification: str) -> str:
     return sheet
 
 
+def apply_model_check(sheet: str, verification: str) -> str:
+    """The sheet with its Model check replaced by the verification's, when it has one."""
+    lines = part(verification, "Model check").strip()
+    if not lines:
+        return sheet
+    replaced, count = re.subn(
+        r"(^## Model check[ \t]*\n).*?(?=^## |\Z)",
+        lambda match: f"{match[1]}\n{lines}\n\n",
+        sheet,
+        flags=re.MULTILINE | re.DOTALL,
+    )
+    if not count:
+        raise ValueError("the fact sheet has no '## Model check' part to replace")
+    return replaced
+
+
 def tracked_items(model: str, table: str) -> list[str]:
     """The claim ids, watching-item ids and state-table row names the research has to test."""
     claims = re.findall(r"^### (M-\d+) ", model, re.MULTILINE)
@@ -160,9 +179,14 @@ def build(fact_sheet: str, verification: str, items: list[str] | None = None) ->
     unknown = sorted((set(verdicts) | set(corrections)) - seen)
     if unknown:
         raise ValueError(f"verification.md names facts the fact sheet lacks: {', '.join(unknown)}")
-    sheet = apply_section_corrections("".join(out), verification)
+    sheet = apply_section_corrections(apply_model_check("".join(out), verification), verification)
     if items is not None:
         check_model_lines(sheet, items)
+        if RAW_READING.search(part(sheet, "Model check")):
+            raise ValueError(
+                "the Model check still holds the research drafts' readings; write '## Model check' in "
+                "verification.md, one line per item",
+            )
     return sheet
 
 

@@ -14,6 +14,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]  # commands run from here, so th
 PROMPT_FOLDER = REPO_ROOT / "prompts"
 STATE_FOLDER = Path("state")  # the mutable briefing state: current model, state table, per-run files
 SOURCE_CACHE_FOLDER = Path("source_document_cache")  # copies of the sources phase A read, one folder per date
+SCRATCH_FOLDER = Path("tmp")  # agent sessions' scripts and temporary files, one folder per session; gitignored
 RUNS_FOLDER = STATE_FOLDER / "runs"  # one folder per edition date: fact sheet, verification, change log
 EVIDENCE_FOLDER = STATE_FOLDER / "evidence"  # the evidence ledger: what each edition's facts say about each claim
 HISTORY_DB = STATE_FOLDER / "history.sqlite"  # search index of the editions; derived, gitignored, rebuilt by `reindex`

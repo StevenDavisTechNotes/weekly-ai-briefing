@@ -15,13 +15,14 @@ it reads and writes. Git history of this folder is the history of the model.
 | `runs/<date>/research_drafts/state_D<n>.md` | `weekly-ai-briefing state-pack`, before phase A | One worker's smaller copy of the model, state table and background, when the run gives it one |
 | `runs/<date>/research_drafts/duplicates.json` | phase A's lead | The draft facts to leave out: each id with the id kept instead, or null for noise; `merge-drafts` reads it |
 | `runs/<date>/research_drafts/unplaced_notes.md` | `weekly-ai-briefing merge-drafts` | Model-check lines of the drafts that are about no single claim, row or watching item |
+| `runs/<date>/verification_drafts/state.md` | `weekly-ai-briefing state-pack <date> B`, before phase B | The claims, their tests, the watching items and the state table without the evidence, which phase B reads in place of the model |
 | `runs/<date>/verification_drafts/V<n>.md` | phase B, with parallel verifiers | Each verifier's verdicts, corrections and flags for its slice, before `merge-verdicts` joins them |
 | `runs/<date>/verification.md` | phase B | A verdict on every fact, from re-reading its source, a correction block for each corrected fact, and fixes to the fact sheet's lead-written sections |
 | `runs/<date>/verified_facts.md` | `weekly-ai-briefing verified`, after phase B | The fact sheet with each verdict added, dropped facts removed and every correction applied; phases C and D read it instead of the fact sheet, which is never edited after phase A |
 | `runs/<date>/second_sources.md` | phase B, after phase C, when needed | Second sources for facts phase C relies on that were not read in full |
 | `runs/<date>/change_log.md` | phase C | What changed in the model and table this week, and why |
 | `runs/<date>/debrief_and_suggestions.md` | phase E | How the run went, and suggestions for accuracy, insightfulness, readability, smoothness and efficiency |
-| `runs/<date>/current_model_before.md`, `runs/<date>/state_table_before.md` | phase C, on its first run | The model and table as they stood before this week's update; a rerun of phase C starts from them |
+| `runs/<date>/current_model_before.md`, `runs/<date>/state_table_before.md`, `runs/<date>/background_before.md` | `weekly-ai-briefing start-update`, on phase C's first run | The model, table and background as they stood before this week's update; a rerun of phase C starts from them |
 | `runs/<date>/metrics.md`, `runs/<date>/phase_usage.json` | `weekly-ai-briefing metrics`, after each phase | Counts of facts, verdicts, change types, source types, read types, site concentration and coverage lines, web searches by answering provider (omp runs only), and minutes and model ID with effort suffix per phase |
 | `evidence/<date>.jsonl`, `evidence/legs.json` | phase C, recorder and update | The evidence ledger: what each edition's facts say for and against each claim; see "Evidence ledger" below |
 | `evidence/left_out/<date>.jsonl` | phase C, recorder and update | Facts that name a claim but are no evidence on it, each with the reason |
@@ -79,6 +80,9 @@ As of: YYYY-MM-DD
 - Name. Retired YYYY-MM-DD. One sentence on why: refuted, absorbed into another claim, or churn that never
   changed how we reason.
 ```
+
+A fact id without a date, `F-12`, is a fact of the edition named in "As of"; an older one has its edition's date in
+front, `2026-12-19/F-12`. `start-update` adds the dates each week.
 
 The test calendar lists every dated claim test and every watching item with a dated promotion or drop rule,
 soonest first, with the due date taken from the item's own text. A claim or item with no date is not listed.
@@ -210,6 +214,6 @@ secondhand.
 - If a subagent fails with a rate-limit error (429), write to the same agent to restart it after the retry-after period rather than respawning, and say so in the run's notes.
 - Models by phase are set in `PHASE_MODELS` in `src/weekly_ai_briefing/config.py` (and the table in `prompts/manual_trigger.md`). Start each phase's subagents with that model and effort. In omp, use the agents in `.omp/agents/` (`briefing-a-research` and so on), which fix both; phase B's slice verifiers have their own, `briefing-b-verifier` on the model in `OMP_HELPERS`; `agent://<id>/model` accepts only agent kinds such as `task:high`, not a model ID. See "Running the phases in omp" in the root `README.md`. Haiku produced weaker phase C and D results in the 2026-12-05 run (see `state/runs/2026-12-05/phaseC_haiku` and `state/runs/2026-12-05/phaseD_run1_C_haiku_D_haiku`), and its small context left phase A's research incomplete in the 2026-12-26 run, so no phase uses it now.
 - Sessions hand each other files, not text. Judge a session by its output file, never by its reply or exit code: a session can stop early and still look finished. "Checking what a subagent did" in `prompts/manual_trigger.md` says what to run and when.
-- The mechanical steps are commands, each printing only counts and problems: `fetch` (save a source's full text), `check-draft` (gaps and format of the drafts or the fact sheet), `merge-drafts`, `check-quotes` (quotations and figures missing from the saved sources), `merge-verdicts`, `thin-reads` (facts likely to matter that nobody has read in full), `state-pack` (a smaller starting file for one research worker) and `check-draft --progress` (how much each worker has written). Do not write scripts for these in a run; if one falls short, say so in the run's report so that it can be fixed here.
+- The mechanical steps are commands, each printing only counts and problems: `fetch` (save a source's full text), `check-draft` (gaps and format of the drafts or the fact sheet), `merge-drafts`, `check-quotes` (quotations and figures missing from the saved sources), `merge-verdicts`, `thin-reads` (facts likely to matter that nobody has read in full), `state-pack` (a smaller starting file for one research worker, or for phase B) and `check-draft --progress` (how much each worker has written). Do not write scripts for these in a run; if one falls short, say so in the run's report so that it can be fixed here.
 - After phase A, run `uv run weekly-ai-briefing sources --check <date>`; it lists Read fields without a valid status, named cache files that are missing, and two cache files for one URL.
 - For phase B with parallel verifiers, give each a number and a slice of about 20 consecutive facts for verdicts only; the lead merges them with `merge-verdicts` and then runs the whole-sheet pass (see the prompt).

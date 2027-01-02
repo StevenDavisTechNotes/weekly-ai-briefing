@@ -13,8 +13,10 @@ Read first:
 - `state/runs/<date>/verification.md`, for its flags and whole-sheet notes
 - `state/pronouncers.md`, the pronouncer lexicon
 - `state/background.md`, the earlier stories the model rests on
-- From the previous edition, the latest file in `editions/markdown_format/` dated before `<date>`: only its
-  Orientation part and its closing metadata block. Do not read the rest of it or any older edition.
+- From the previous edition, only its Orientation part and its closing metadata block: run
+  `uv run weekly-ai-briefing previous-edition <date>`, which prints just those. Without commands, read only those two
+  parts of the latest file in `editions/markdown_format/` dated before `<date>`. Do not open the rest of it or any
+  older edition.
 
 Write: `editions/markdown_format/<date>-claude.md`.
 
@@ -74,6 +76,11 @@ at most one sentence of reminder. Do not reuse its headline, its signal framing 
 not a source: take no fact or figure from it, and do not let it change the model, the table or the ranking of the
 five signals.
 
+When the change log marks a signal "Late:", say so in one plain sentence where the story is told in full, and briefly
+in its Orientation bullet: when it began, and that earlier editions had not reported it. Do the same for any other
+finding whose fact says that it began before the window and that the background file does not hold. Do not present it
+as having started this week.
+
 ## Say what changed in the world
 
 From the Orientation to the last dimension, state what happened and what it changes for the reader. Do not mention the
@@ -81,6 +88,16 @@ briefing's own apparatus there: no claim names or ids, no "the model" in the sen
 tests, rows, regimes, lanes, watching list or ledger. Where the earlier view matters, say it as a view of the world:
 not "the model had banks shedding this risk" but "until now banks seemed able to pass this risk on". "Model" for an
 AI model is fine. These terms belong in Strategic Mental Model Shifts.
+
+## Follow a chain to a decision
+
+`verified_facts.md` lists, under Linked chains, facts from different dimensions that share a mechanism, actor or asset.
+Choose the one or two that matter most to the reader, and give each one paragraph that follows it link by link to a
+decision the firm faces, adding up what the separate sections say only in parts. Put it in the dimension part where the
+last link belongs, after that part's findings. Use only confirmed or corrected facts, with their footnotes, and keep
+the number limits. Say which link has not been shown, if the chain records one as missing or inferred. The conclusion
+is a reading, so word it as one, such as "taken together, these suggest". If no chain leads to a decision this week,
+write none.
 
 ## Core content and formatting rules
 
@@ -123,13 +140,16 @@ AI model is fine. These terms belong in Strategic Mental Model Shifts.
   - Skip names a listener already knows how to say, such as Nvidia, Microsoft or Anthropic. Use pronouncers only in
     running text and bullets, never in headings, tables, footnote definitions or the metadata block.
   - Use the lexicon. For a name listed in `state/pronouncers.md`, write exactly its IPA there; write new IPA only
-    for a name the lexicon does not list. Do not edit the lexicon: after the edition is saved, a script adds its
-    new names (`uv run weekly-ai-briefing lexicon <edition>`). Run that if you can run
-    local commands.
-- Findings: For each finding with changes, give a summary followed by a First-Derivative Forward Extrapolation
-  ("So-What?" analysis) as a separate paragraph, not a heading, that opens with a spoken cue such as
-  "Extrapolating forward," so listeners hear where the forecast begins. Say in plain words which earlier view
-  the finding supports or upsets, and whether it is a new trend, an acceleration, a deceleration or a reversal.
+    for a name the lexicon does not list. Do not edit the lexicon: after the edition is saved and checked, whoever
+    runs the phase adds its new names with a script.
+- Findings: For each finding with changes, give a summary, then a separate paragraph, not a heading, on what follows
+  from it (First-Derivative Forward Extrapolation, "So-What?"). Open that paragraph with a spoken cue, so that
+  listeners hear where the forecast begins, and vary the cue: "Looking ahead,", "If this holds,", "The next thing to
+  expect is", "For the firm, this means", "Extrapolating forward,". Use no cue more than twice in one `##` part. Leave
+  the paragraph out when it would only repeat the finding. End it with a consequence the reader can use: a decision, a
+  risk, a question to ask or a thing to watch. Do not give a verdict on an earlier view, such as "this reinforces" or
+  "this continues the existing picture". Mention an earlier view only when the finding changes it, and then say what to
+  think instead. Say so when a finding is a new trend, an acceleration, a deceleration or a reversal.
 
 ## Orientation: The Five Signals That Matter This Week
 

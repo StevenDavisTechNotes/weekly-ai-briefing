@@ -51,13 +51,22 @@ The ledger does not replace the evidence in `current_model.md` yet: keep writing
 ## Starting point
 
 This phase revises the model in place, so a second run must not apply this week's changes on top of the first.
-Before reading the model, look for `state/runs/<date>/current_model_before.md`,
+If you can run commands, run `uv run weekly-ai-briefing start-update <date>` before you read the model. It copies the
+three state files to `current_model_before.md`, `state_table_before.md` and `background_before.md` in
+`state/runs/<date>/`, unless the copies exist, and writes the state files anew from the copies with last week's evidence
+dated: `F-12` becomes `<last edition>/F-12`, and the bullets under "In the week to" join the earlier evidence. If it says
+that a file was already revised, this is a rerun: add `--force` to start over. Then revise the three files in place with
+your edit tool, a part at a time. Never write one from a script's or a shell command's output: a failed script leaves it
+empty. If a script must produce text for one, write it to `tmp/`, check it, and copy it over.
+
+If you cannot run commands: before reading the model, look for `state/runs/<date>/current_model_before.md`,
 `state/runs/<date>/state_table_before.md` and `state/runs/<date>/background_before.md`:
 
 - If they exist, this is a rerun. Read them in place of `state/current_model.md`, `state/state_table.md` and
   `state/background.md`, and ignore what those files now hold.
 - If they do not, this is the first run. If you can write files, first copy each of the three state files to
-  its `_before.md` name in `state/runs/<date>/`, unchanged, then revise from the copies.
+  its `_before.md` name in `state/runs/<date>/`, unchanged, then revise from the copies. Put last week's date in front
+  of its fact ids and move its evidence up, as described above.
 
 Either way, write the revised files to `state/current_model.md`, `state/state_table.md` and
 `state/background.md`.
@@ -145,7 +154,10 @@ change log readable on its own, since the reader may read it afterwards.
    facts or from sources you name; update a story's "Now" line when this week moved it; retire a story that
    ended or that no claim, row or watching item rests on any longer. Record each change in the change log.
 7. Rank this week's verified facts by surprise times consequence and pick the five that matter most for the
-   Orientation. Prefer facts that moved the model or the table.
+   Orientation. Prefer facts that moved the model or the table. For each of the five, check whether the development
+   began before the research window and no earlier edition had it: look in the model and the background, and run
+   `uv run weekly-ai-briefing search-facts "<words>"` in two or three wordings. If so, end its entry with "Late: began
+   YYYY-MM-DD, not reported before."
 
 ## Change log format
 
@@ -157,7 +169,7 @@ Edition: YYYY-MM-DD.
 ## Five signals
 
 1. F-xx, with one sentence on why it ranks here: what was expected, what happened, what it changes.
-(five entries, most significant first)
+(five entries, most significant first; an entry for late news ends "Late: began YYYY-MM-DD, not reported before.")
 
 ## Model changes
 

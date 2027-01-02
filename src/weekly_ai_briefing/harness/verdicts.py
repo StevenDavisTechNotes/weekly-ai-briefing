@@ -5,7 +5,8 @@ Each verifier writes state/runs/<date>/verification_drafts/V<n>.md with `## Verd
 correction to the fact sheet as a trial. The lead then does the whole-sheet pass in the merged file.
 
 Run it as `uv run weekly-ai-briefing merge-verdicts <date> [--force]`. It writes nothing when a fact has no verdict or
-two different ones, a corrected fact has no correction block, or a correction does not apply.
+two different ones, a corrected fact has no correction block, or a correction does not apply. With `--progress` it only
+says how much each verifier has written so far.
 """
 
 import re
@@ -35,10 +36,30 @@ class MergedVerdicts:
 
 def verdict_drafts(date: str) -> list[Path]:
     folder = runs_folder() / date / "verification_drafts"
-    numbered = {int(name[1]): path for path in folder.glob("V*.md") if (name := DRAFT_NAME.fullmatch(path.name))}
-    if not numbered:
+    drafts = numbered_drafts(folder)
+    if not drafts:
         raise FileNotFoundError(f"{folder} holds no verifier drafts named V1.md, V2.md and so on")
+    return drafts
+
+
+def numbered_drafts(folder: Path) -> list[Path]:
+    """The folder's V<n>.md files in number order."""
+    numbered = {int(name[1]): path for path in folder.glob("V*.md") if (name := DRAFT_NAME.fullmatch(path.name))}
     return [numbered[number] for number in sorted(numbered)]
+
+
+def progress(date: str) -> list[str]:
+    """What each verifier has written so far, and how many facts still have no verdict."""
+    facts = {fact.id for fact in parse_facts(read_clean(sheet_path(date)))}
+    lines: list[str] = []
+    judged: set[str] = set()
+    for draft in numbered_drafts(runs_folder() / date / "verification_drafts"):
+        verdicts, corrections, _, _ = collect({draft.name: read_clean(draft)})
+        judged |= verdicts.keys()
+        lines.append(f"{draft.stem}: {len(verdicts)} verdicts, {len(corrections)} correction blocks")
+    if not lines:
+        lines.append("no verifier has written anything")
+    return [*lines, f"{len(facts - judged)} of {len(facts)} facts have no verdict yet"]
 
 
 def collect(texts: dict[str, str]) -> tuple[dict[str, str], dict[str, str], list[str], list[str]]:

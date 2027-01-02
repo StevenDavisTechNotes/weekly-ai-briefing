@@ -225,6 +225,12 @@ editions/blogger_format/
 # Copies of the sources phase A read; kept briefly for verification, never committed
 source_document_cache/
 
+# Scratch files of agent sessions; emptied between sessions by clear-tmp
+/tmp/
+
+# Plan copies written by omp's plan mode
+.omp/plans/
+
 # Search index of the editions; derived from editions/markdown_format, rebuilt by `reindex`
 state/history.sqlite
 

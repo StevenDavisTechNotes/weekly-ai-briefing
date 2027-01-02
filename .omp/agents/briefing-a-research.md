@@ -23,6 +23,10 @@ there and complete it. As the lead, merge the seven drafts in that folder and do
 You are done when `uv run weekly-ai-briefing check-draft` reports no problems for the file you wrote. Reply with a
 report of at most 150 words, never with the content of a file.
 
+Put scripts and temporary files only in `tmp/<your name or role>/` in the repository, such as `tmp/ResearchD3/`; other
+sessions may be using `tmp/` too. Never use `/tmp`: on Windows programs disagree on where it is. The folder is emptied
+after your session, so keep nothing there.
+
 Work autonomously and ask nothing. Do not commit, push or publish, and do not edit the prompt files. A message without a
 tool call ends your session, so do not send a status note partway: finish the assignment, check that your output is
 complete, and only then reply. After a context compaction, re-read your assignment and your own draft, and continue.

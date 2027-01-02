@@ -200,6 +200,30 @@ def merge_drafts(args: argparse.Namespace) -> None:
         )
 
 
+def previous_edition(args: argparse.Namespace) -> None:
+    from weekly_ai_briefing.edition.previous import orientation_and_metadata
+    from weekly_ai_briefing.edition.previous import previous_edition as find_previous
+
+    path = find_previous(args.date)
+    if path is None:
+        print("No earlier edition.")
+        return
+    print(f"{path.as_posix()}: its Orientation part and metadata block only\n")
+    print(orientation_and_metadata(path.read_text(encoding="utf-8")))
+
+
+def clear_tmp(args: argparse.Namespace) -> None:
+    from weekly_ai_briefing.harness.scratch import clear_scratch
+
+    print(f"emptied tmp: {clear_scratch()} item(s)")
+
+
+def start_update(args: argparse.Namespace) -> None:
+    from weekly_ai_briefing.harness.update_start import start_update as start
+
+    print("\n".join(start(date=args.date, force=args.force)))
+
+
 def check_quotes(args: argparse.Namespace) -> None:
     from weekly_ai_briefing.harness.quotes import check_quotes as compare
 
@@ -217,8 +241,11 @@ def check_quotes(args: argparse.Namespace) -> None:
 
 
 def merge_verdicts(args: argparse.Namespace) -> int:
-    from weekly_ai_briefing.harness.verdicts import write_verification
+    from weekly_ai_briefing.harness.verdicts import progress, write_verification
 
+    if args.progress:
+        print("\n".join(progress(args.date)))
+        return 0
     path, merged = write_verification(date=args.date, force=args.force)
     if merged.problems:
         print(f"wrote nothing: {len(merged.problems)} problem(s)")
@@ -232,7 +259,7 @@ def merge_verdicts(args: argparse.Namespace) -> int:
 def state_pack(args: argparse.Namespace) -> None:
     from weekly_ai_briefing.harness.state_pack import write_pack
 
-    path, words = write_pack(date=args.date, number=args.dimension)
+    path, words = write_pack(date=args.date, worker=args.worker)
     print(f"wrote {path.as_posix()}: {words:,} words")
 
 
@@ -515,6 +542,7 @@ def build_parser() -> argparse.ArgumentParser:
     sub = command("merge-verdicts", merge_verdicts, "merge the verifiers' drafts into verification.md")
     sub.add_argument("date", type=iso_date, help="edition date, YYYY-MM-DD")
     sub.add_argument("--force", action="store_true", help="replace an existing verification.md")
+    sub.add_argument("--progress", action="store_true", help="only say how much each verifier has written so far")
 
     sub = command(
         "check-standard",
@@ -526,9 +554,18 @@ def build_parser() -> argparse.ArgumentParser:
     sub = command("thin-reads", thin_reads, "list the facts likely to matter that have not been read in full")
     sub.add_argument("date", type=iso_date, help="edition date, YYYY-MM-DD")
 
-    sub = command("state-pack", state_pack, "write one research worker's smaller copy of the model and state")
+    sub = command("state-pack", state_pack, "write a smaller copy of the model and state for research or phase B")
     sub.add_argument("date", type=iso_date, help="edition date, YYYY-MM-DD")
-    sub.add_argument("dimension", type=int, choices=range(1, 8), help="the worker's dimension, 1 to 7")
+    sub.add_argument("worker", choices=[*"1234567", "B"], help="a research dimension, 1 to 7, or B for phase B")
+
+    sub = command("start-update", start_update, "save the model and state table, then date last week's evidence")
+    sub.add_argument("date", type=iso_date, help="edition date, YYYY-MM-DD")
+    sub.add_argument("--force", action="store_true", help="start over from the copies, losing a revision")
+
+    sub = command("previous-edition", previous_edition, "print the part of the previous edition that phase D may read")
+    sub.add_argument("date", type=iso_date, help="edition date, YYYY-MM-DD")
+
+    command("clear-tmp", clear_tmp, "empty tmp/, the agent sessions' scratch folder")
 
     sub = command("checklist", checklist, "write the week's list of sources research must open")
     sub.add_argument("date", type=iso_date, help="edition date, YYYY-MM-DD")

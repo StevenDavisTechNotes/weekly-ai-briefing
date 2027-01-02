@@ -93,6 +93,23 @@ def test_every_fact_needs_a_verdict():
         v.build(SHEET, VERIFICATION.replace("- F-03: unconfirmed. Could not be read.\n", ""))
 
 
+DRAFT_READINGS = SHEET.replace("- M-01: old wording here.", "- M-01: [D1] M-01: old.")
+FACT_CORRECTIONS_ONLY = VERIFICATION.partition("## Section corrections")[0]
+
+
+def test_the_verifications_model_check_replaces_the_drafts_readings():
+    verification = FACT_CORRECTIONS_ONLY + "## Model check\n\n- M-01: for F-01.\n"
+    text = v.build(DRAFT_READINGS, verification, ["M-01"])
+    assert "## Model check\n\n- M-01: for F-01.\n\n## Coverage check\n\n- Item: found F-01." in text
+    assert "old." not in text
+
+
+def test_the_drafts_readings_may_not_reach_the_verified_facts():
+    with pytest.raises(ValueError, match="still holds"):
+        v.build(DRAFT_READINGS, FACT_CORRECTIONS_ONLY, ["M-01"])
+    assert "[D1]" in v.build(DRAFT_READINGS, FACT_CORRECTIONS_ONLY)
+
+
 MODEL_SHEET = """## Model check
 
 - M-01 First claim: no material evidence.

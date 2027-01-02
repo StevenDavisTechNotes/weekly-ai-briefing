@@ -22,7 +22,6 @@ from anthropic import Anthropic, APIConnectionError, APIStatusError
 from anthropic.types import Message, MessageParam, ThinkingConfigAdaptiveParam, ToolUnionParam
 
 from weekly_ai_briefing.config import (
-    BRIEFING_PATTERN,
     EDITIONS_FOLDER,
     MARKDOWN_FOLDER,
     MAX_CONTINUATIONS,
@@ -40,7 +39,8 @@ from weekly_ai_briefing.config import (
     Effort,
 )
 from weekly_ai_briefing.edition.bottom_matter import format_bottom_matter, split_bottom_matter
-from weekly_ai_briefing.edition.checks import DIMENSIONS, check_edition, parts
+from weekly_ai_briefing.edition.checks import DIMENSIONS, check_edition
+from weekly_ai_briefing.edition.previous import orientation_and_metadata, previous_edition
 from weekly_ai_briefing.generation.run_metrics import record_usage, sheet_counts, write_metrics
 from weekly_ai_briefing.generation.source_cache import save_fetch_results
 from weekly_ai_briefing.generation.verified_facts import write_verified
@@ -92,28 +92,6 @@ def model_update_baseline(date: str, path: Path) -> Path:
     return baseline if baseline.is_file() else path
 
 
-def previous_edition(date: str) -> Path | None:
-    """The latest edition in editions/markdown_format/ dated before `date`, if any."""
-    earlier = sorted(
-        path
-        for path in MARKDOWN_FOLDER.glob("*.md")
-        if (match := re.fullmatch(BRIEFING_PATTERN, path.name)) and match[1] < date
-    )
-    return earlier[-1] if earlier else None
-
-
-def orientation_and_metadata(markdown: str) -> str:
-    """An edition cut down to its Orientation part and its five-key metadata block."""
-    bottom_matter, body = split_bottom_matter(markdown)
-    orientation = next(
-        (f"## {title}\n{text.strip()}\n" for title, text in parts(body) if title.startswith("Orientation")),
-        "",
-    )
-    if bottom_matter is None:
-        return orientation
-    return f"{orientation}\n{format_bottom_matter(bottom_matter._replace(indicators=()))}"
-
-
 def previous_edition_excerpt(date: str) -> list[tuple[str, str]]:
     """Phase D reads only the previous edition's Orientation and metadata, so as not to repeat it."""
     path = previous_edition(date)
@@ -152,7 +130,13 @@ PHASES: dict[str, Phase] = {
     "B": Phase(
         name="verification",
         prompt=PROMPT_FOLDER / "B_verification" / "prompt.md",
-        inputs=lambda date: [SHARED_PROMPT, STATE_README, CURRENT_MODEL, run_folder(date) / "fact_sheet.md"],
+        inputs=lambda date: [
+            SHARED_PROMPT,
+            STATE_README,
+            CURRENT_MODEL,
+            STATE_TABLE,
+            run_folder(date) / "fact_sheet.md",
+        ],
         outputs=lambda date: [run_folder(date) / "verification.md"],  # then verified_facts.md, built by script
         tools=VERIFICATION_TOOLS,
     ),

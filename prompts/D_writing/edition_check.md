@@ -14,9 +14,13 @@ quotation, a comparison, an attribution or a cause, find the fact, claim or row 
   written for listening, so allow fair rounding that the wording signals ("about", "nearly"), but not a changed meaning;
 - a caveat that matters is gone: a forecast, estimate, company claim, single source, secondhand report or inference stated
   as fact;
-- the edition says more than the record: a cause, trend or certainty the facts do not carry, or an unconfirmed fact's figure;
+- the edition says more than the record: a cause, trend or certainty the facts do not carry, or an unconfirmed fact's
+  figure. A conclusion worded as a reading of a recorded chain is no difference when each link is in the record and a
+  missing link is named;
 - a law, rule, contract or policy is stated without a threshold, exception, scope or effective date that changes whom it
   binds, what it requires or when;
+- any other statement loses a condition that limits it: the sample, setting, period, product tier, region or "up to"
+  that the record gives, when a listener would otherwise take it more widely;
 - nothing in the record supports the statement;
 - the footnote's source is not the fact's source;
 - two parts of the edition contradict each other;

@@ -244,10 +244,18 @@ gets one or two sentences saying so, not a recap of its baseline.
   citing the same source again. Define every reference once, in the "Source Notes and Attribution" part, using the
   form `[^1]: [Anchor Text](URL)` or, when there is no URL, `[^1]: citation text`. For an arXiv paper, use the
   paper title and identifier as the definition text, with the arXiv link as the URL.
-- Findings: For each finding with changes, give a summary followed by a First-Derivative Forward Extrapolation
-  ("So-What?" analysis) as a separate paragraph, not a heading, that opens with a spoken cue such as
-  "Extrapolating forward," so listeners hear where the forecast begins. Say in plain words which earlier view the
-  finding supports or upsets, and whether it is a new trend, an acceleration, a deceleration or a reversal.
+- Findings: For each finding with changes, give a summary, then a separate paragraph, not a heading, on what follows
+  from it (First-Derivative Forward Extrapolation, "So-What?"). Open that paragraph with a spoken cue, so that
+  listeners hear where the forecast begins, and vary the cue: "Looking ahead,", "If this holds,", "The next thing to
+  expect is", "For the firm, this means", "Extrapolating forward,". Use no cue more than twice in one `##` part. Leave
+  the paragraph out when it would only repeat the finding. End it with a consequence the reader can use: a decision, a
+  risk, a question to ask or a thing to watch. Do not give a verdict on an earlier view, such as "this reinforces" or
+  "this continues the existing picture". Mention an earlier view only when the finding changes it, and then say what to
+  think instead. Say so when a finding is a new trend, an acceleration, a deceleration or a reversal.
+- Chains: once or twice in the briefing, follow facts from different dimensions that share a mechanism, actor or asset
+  link by link to a decision the firm faces. Say which link has not been shown, and word the conclusion as a reading.
+- Late news: when a development began before the window and your earlier editions did not report it, say so in one
+  sentence rather than present it as new this week.
 - Continuity: The reader listens over several hours, one part at a time. A brief reminder of a related story from
   an earlier part, or of the earlier view a finding bears on, helps them keep the thread; one or two
   sentences is enough. Do not otherwise repeat material from earlier parts.

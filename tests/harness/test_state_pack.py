@@ -35,6 +35,18 @@ MODEL = """## Claims
 """
 
 
+def test_the_verification_pack_has_the_tests_and_no_evidence(run: Path) -> None:
+    (run.parent.parent / "current_model.md").write_text(MODEL, encoding="utf-8")
+    table = "| Row | Direction |\n|---|---|\n| Memory prices | up |\n\n" + TABLE
+    (run.parent.parent / "state_table.md").write_text(table, encoding="utf-8")
+    assert cli.main(["state-pack", DATE, "B"]) == 0
+    text = (run / "verification_drafts" / "state.md").read_text(encoding="utf-8")
+    for kept in ("TEST ONE", "TEST TWO", "W-01 Something new", "| Memory prices | up |", "Why it is in the table"):
+        assert kept in text
+    for left in ("OLD evidence", "NEW week", "SECRET"):
+        assert left not in text
+
+
 def test_a_pack_keeps_the_tests_latest_week_and_counter_evidence(run: Path) -> None:
     (run.parent.parent / "current_model.md").write_text(MODEL, encoding="utf-8")
     table = "| Row | Direction |\n|---|---|\n| Memory prices | up |\n\n" + TABLE

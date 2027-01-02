@@ -27,7 +27,9 @@ Pipeline entry points:
   `reindex` (rebuild `state/history.sqlite` from every edition), `search "<FTS5 query>"` and `trend [row] [--watching]` (week-by-week state table rows and watching
   list) and `claims [id or name]` (status of each claim, watching item and story across runs' change logs), and the
   evidence ledger's `dossier <claim>`, `search-facts "<FTS5 query>"`, `check-evidence`, `sample-evidence` and
-  `compare-evidence` (used by phase C); `--help` lists each one's options.
+  `compare-evidence` (used by phase C), `start-update` (saves the state files and dates last week's evidence, used by
+  phase C), `previous-edition` (the part of the previous edition phase D may read) and `clear-tmp` (empties `tmp/`);
+  `--help` lists each one's options.
 - `uv run weekly-ai-briefing release` — full publish flow, in order: pytest, edition rule check, edition check (if the run has one), voice generation
   (mp3s), Blogger conversion, `site` (upload mp3s as release assets, rebuild pages),
   git add/commit/push, wait for GitHub Pages (up to 10 min), email, history index update for the new edition,
@@ -62,6 +64,8 @@ Pipeline entry points:
 
 - `.env` holds `ANTHROPIC_API_KEY` and `GMAIL_APP_PASSWORD`. Never print, commit or copy its contents. Tests must
   not call the network, the Claude API, or send mail.
+- Temporary files and scripts go in `tmp/` (gitignored, emptied by `clear-tmp`), never `/tmp`. Never write a file in
+  `state/` straight from a script's output: write to `tmp/`, check it, then copy it.
 - Edition dates are `YYYY-MM-DD` (publication date); filenames are `<date>-claude.md`; release tags are
   `ai-outlook-briefing-<date>`.
 - mp3 files are too large for git; they live in GitHub release assets. Don't commit them.

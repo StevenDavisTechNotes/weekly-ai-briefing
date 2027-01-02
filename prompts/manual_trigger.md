@@ -64,8 +64,9 @@ workers of dimensions 2 and 7 to read their pack, `state/runs/<date>/research_dr
 phase E, ask it to compare the workers of dimensions 2, 3, 5 and 7 between this run and 2027-01-02, with and without a
 pack: cost, largest context, facts read in full out of facts kept, and facts the coverage check added to the dimension.
 
-Do the same in phase B: one `briefing-b-verifier` for each slice of about 20 facts, with the slice and a number, and then
-the lead, `briefing-b-verification`. The lead, the second sources and the edition check below all use
+Before phase B, run `uv run weekly-ai-briefing state-pack <date> B`, which writes the state file its sessions read.
+In phase B, likewise start one `briefing-b-verifier` for each slice of about 20 facts, with the slice and a number, and
+then the lead, `briefing-b-verification`. The lead, the second sources and the edition check below all use
 `briefing-b-verification`.
 
 Run phase C as three subagents, one after another, each with the date and its role: the recorder, the second reader and
@@ -76,6 +77,8 @@ the update. The first two follow `prompts/C_model_update/evidence.md`, the last 
 Subagents hand each other files, and reply to you only with a short report. A subagent can stop early and still look
 finished, so judge its work by its output, never by its reply:
 
+- Subagents keep temporary files in `tmp/`. Run `uv run weekly-ai-briefing clear-tmp` before each subagent or parallel
+  group you start, but only when no other subagent is running: parallel ones share the folder.
 - About five minutes after starting the phase A workers, run `uv run weekly-ai-briefing check-draft <date>
   --progress`, and tell any worker with no facts to write down what it has before reading on. Do the same once more five
   minutes later.
@@ -85,6 +88,9 @@ finished, so judge its work by its output, never by its reply:
   missing. Notes need no action.
 - After the phase A lead finishes, run `uv run weekly-ai-briefing check-draft <date>
   state/runs/<date>/fact_sheet.md`, and handle problems the same way.
+- About five minutes after starting the verifiers, run `uv run weekly-ai-briefing merge-verdicts <date> --progress`,
+  and tell any verifier without a verdict on file to write down those it has reached before going on. Do the same once
+  more five minutes later.
 - After the verifiers finish, start the lead. `merge-verdicts`, which the lead runs, names any fact without a verdict.
 - After the phase B lead finishes, `uv run weekly-ai-briefing verified <date>` must run without an error.
 - Then run `uv run weekly-ai-briefing thin-reads <date>`. If it lists facts, give those ids to a phase B subagent with
@@ -111,7 +117,7 @@ an assignment: name the path. Open a passage only when a check names it.
 - Do not skip a phase or merge phases. Each phase must write its output file before the next begins.
 - Do not edit the prompt files. Write only the files named above, phase E's debrief, the drafts in
   `state/runs/<date>/research_drafts/` and `state/runs/<date>/verification_drafts/`, and the source copies in
-  `source_document_cache/<date>/`, which git ignores.
+  `source_document_cache/<date>/` and temporary files in `tmp/`, both of which git ignores.
 - Do not commit, push or publish. Only the markdown edition and the files under `state/` are produced.
 - The final edition must meet the length, structure, citation, number and metadata-block rules in
   `D_writing/prompt.md`. Before finishing, check the edition file against them: the seven dimensions and other

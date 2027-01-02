@@ -3,8 +3,9 @@
 The lead finds the duplicates, with `--index` listing every fact in one line, and writes them to
 research_drafts/duplicates.json as {"<draft id>": "<id kept instead>"}, or null for a fact dropped as noise. The merge
 then leaves those out, renumbers the rest, and updates every reference to a draft id. Each claim, row and watching item
-gets one Model check line joining what the drafts said, for the lead to condense; model-check lines about no single
-item go to research_drafts/unplaced_notes.md.
+gets one Model check line joining what the drafts said. The readings are for phase B, which writes the final lines from
+the verified facts, not for the lead to condense; model-check lines about no single item go to
+research_drafts/unplaced_notes.md.
 
 Run it as `uv run weekly-ai-briefing merge-drafts <date> [--index] [--force]`.
 """
