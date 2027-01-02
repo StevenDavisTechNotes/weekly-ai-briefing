@@ -146,8 +146,11 @@ Edition: 2027-01-02.
 - "The Ramp spending index showed lower spend": F-27
 - "On commerce, the fraud-screening firm Forter reports": F-28
 - "The figures come from one vendor's network": F-28
-- "The largest American banks, meanwhile, all bar customers": F-35
-- "Chase and Bank of America name AI agents": F-35
+- "The largest American banks, meanwhile, are closing": F-35
+- "Chase bars outside AI from using login credentials": F-35
+- "Bank of America's terms in force bar sharing": F-35
+- "an update that takes effect on January 25": F-35
+- "Citi and Wells Fargo do not say whether": F-35
 - "Extrapolating forward, an agent may technically work": F-35
 
 ### Physical AI & Industrial Automation
@@ -214,7 +217,7 @@ Edition: 2027-01-02.
 - "Weekly jobless claims stayed low, and announced job cuts": F-70
 - "Employers cited AI for about a fifth": F-70
 - "Extrapolating forward, this is the inflation kind of selloff": M-07, F-61, F-59, F-69
-- "Ohio's act does more than require generation": F-68
+- "Ohio's act does more than require offsetting power": F-68
 - "It puts transmission and infrastructure costs on data-center operators": F-68
 - "The act takes effect in April and was signed": F-68
 - "The Texas rule, adopted before the week": F-67
@@ -357,4 +360,16 @@ Edition: 2027-01-02.
 - Edition: "The tariff itself puts a 15 percent duty on refined copper from January 1, doubling a year later, and the White House justifies it partly by the AI infrastructure build-out[^113][^114]."
 - Record: F-63: the reason given by the White House is in its fact sheet of 2026-12-30 ("one of the most important commodities for the buildout of SI infrastructure and the electric power grid"). The cited proclamation does not mention it, and Al Jazeera links copper to AI data centers in its own words, not the White House's.
 - Fix: Keep the sentence and add a footnote to the White House fact sheet, https://www.whitehouse.gov/fact-sheets/2026/12/fact-sheet-president-donald-j-trump-addresses-national-security-risks-by-protecting-the-american-copper-refining-industry/.
+- Settled: fixed
+
+### 5 Orientation: The Five Signals That Matter This Week
+- Edition: "makes new data centers of 100 megawatts or more bring their own power generation and bear the grid costs of serving them"
+- Record: F-68: they supply or procure generation to offset their grid use, and the threshold is 500 MW on brownfield, mine or vacant sites. Found by the debrief, after the edition check.
+- Fix: State both the offset and the higher threshold, here and in the state table.
+- Settled: fixed
+
+### 6 Enterprise AI Adoption
+- Edition: "The largest American banks, meanwhile, all bar customers from handing login credentials to another party, as their terms read on January 2"
+- Record: Bank of America's agreement in force bars sharing credentials only for Zelle and small-business passwords; its ban covering AI agents takes effect on January 25. Found by the debrief, and the scope on reopening the saved agreement.
+- Fix: Say what each bank bars now and what starts on January 25.
 - Settled: fixed

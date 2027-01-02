@@ -15,6 +15,8 @@ quotation, a comparison, an attribution or a cause, find the fact, claim or row 
 - a caveat that matters is gone: a forecast, estimate, company claim, single source, secondhand report or inference stated
   as fact;
 - the edition says more than the record: a cause, trend or certainty the facts do not carry, or an unconfirmed fact's figure;
+- a law, rule, contract or policy is stated without a threshold, exception, scope or effective date that changes whom it
+  binds, what it requires or when;
 - nothing in the record supports the statement;
 - the footnote's source is not the fact's source;
 - two parts of the edition contradict each other;
@@ -47,7 +49,9 @@ for each statement you compared, also when it has no difference: its first five 
 edition, without footnote marks, enough to be unique in the part, then what it rests on (`F-nn`, `M-nn`, `W-nn`,
 `B-nn` or `row <name>`), or `none` with a difference below. Every sentence with a footnote needs a line. For each
 superlative ("first", "largest", "record") and each date of an event, open the saved source in
-`source_document_cache/<date>/` and compare with it, not only with the record.
+`source_document_cache/<date>/` and compare with it, not only with the record. Do the same for each statement of what a
+law, rule, contract or policy requires: check which of its parts the words come from, whom that part covers, its
+thresholds and exceptions, and when it takes effect. The record can be wrong too.
 
 Under Differences, copy the edition's words without shortening them. List only real differences: a wording you would
 merely have chosen otherwise is not one. Change nothing else, the edition included. Reply in at most 100 words: parts,

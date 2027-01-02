@@ -20,6 +20,7 @@ it reads and writes. Git history of this folder is the history of the model.
 | `runs/<date>/verified_facts.md` | `weekly-ai-briefing verified`, after phase B | The fact sheet with each verdict added, dropped facts removed and every correction applied; phases C and D read it instead of the fact sheet, which is never edited after phase A |
 | `runs/<date>/second_sources.md` | phase B, after phase C, when needed | Second sources for facts phase C relies on that were not read in full |
 | `runs/<date>/change_log.md` | phase C | What changed in the model and table this week, and why |
+| `runs/<date>/debrief_and_suggestions.md` | phase E | How the run went, and suggestions for accuracy, insightfulness, readability, smoothness and efficiency |
 | `runs/<date>/current_model_before.md`, `runs/<date>/state_table_before.md` | phase C, on its first run | The model and table as they stood before this week's update; a rerun of phase C starts from them |
 | `runs/<date>/metrics.md`, `runs/<date>/phase_usage.json` | `weekly-ai-briefing metrics`, after each phase | Counts of facts, verdicts, change types, source types, read types, site concentration and coverage lines, and minutes and model ID with effort suffix per phase |
 | `evidence/<date>.jsonl`, `evidence/legs.json` | phase C, recorder and update | The evidence ledger: what each edition's facts say for and against each claim; see "Evidence ledger" below |

@@ -28,6 +28,7 @@ reading every file it lists, with `<date>` set to the edition date.
 | B, verification | `prompts/B_verification/prompt.md` | `state/runs/<date>/verification.md`, then `uv run weekly-ai-briefing verified <date>` builds `state/runs/<date>/verified_facts.md`, which phases C and D read in place of the fact sheet |
 | C, model update | `prompts/C_model_update/prompt.md` | `state/runs/<date>/change_log.md`, revised `state/current_model.md`, `state/state_table.md` and `state/background.md`, and on its first run the `_before.md` copies of all three in `state/runs/<date>/`; and this edition's files in `state/evidence/` |
 | D, writing | `prompts/D_writing/prompt.md` | `editions/markdown_format/<date>-claude.md`; then `state/pronouncers.md` gains its new names by script |
+| E, debrief | `prompts/E_debrief/prompt.md` | `state/runs/<date>/debrief_and_suggestions.md` |
 
 Run each phase on the model and effort below; they are fixed, not yours to choose. Start every phase, and every
 subagent a phase starts (including phase A's workers and lead), as its own subagent or session on that model. In omp,
@@ -41,6 +42,7 @@ model and effort, and a subagent started without a name runs on another model.
 | B verifiers, one per slice | `claude-sonnet-5-6` | high | `briefing-b-verifier` |
 | C, model update | `claude-opus-5-6` | high | `briefing-c-model-update` |
 | D, writing | `claude-sonnet-5-6` | high | `briefing-d-writing` |
+| E, debrief | `claude-opus-5-6` | high | `briefing-e-debrief` |
 
 Every phase also reads `prompts/shared/reader_and_dimensions.md`. Each phase's prompt says
 "start a fresh conversation". If you can run each phase in its own subagent or fresh context, do so, passing it only
@@ -101,9 +103,9 @@ an assignment: name the path. Open a passage only when a check names it.
   be read, make the most reasonable choice, record it in the place the phase prompt provides (research limits,
   verification flags, the change log, or the Source Notes), and keep going.
 - Do not skip a phase or merge phases. Each phase must write its output file before the next begins.
-- Do not edit the prompt files. Write only the files named above, the drafts in `state/runs/<date>/research_drafts/`
-  and `state/runs/<date>/verification_drafts/`, and the source copies in `source_document_cache/<date>/`, which git
-  ignores.
+- Do not edit the prompt files. Write only the files named above, phase E's debrief, the drafts in
+  `state/runs/<date>/research_drafts/` and `state/runs/<date>/verification_drafts/`, and the source copies in
+  `source_document_cache/<date>/`, which git ignores.
 - Do not commit, push or publish. Only the markdown edition and the files under `state/` are produced.
 - The final edition must meet the length, structure, citation, number and metadata-block rules in
   `D_writing/prompt.md`. Before finishing, check the edition file against them: the seven dimensions and other
@@ -114,11 +116,19 @@ an assignment: name the path. Open a passage only when a check names it.
 After the edition check is settled, run `uv run weekly-ai-briefing lexicon
 editions/markdown_format/<date>-claude.md` to add the edition's new names to the pronouncer lexicon.
 Then record how long each phase took with
-`uv run weekly-ai-briefing metrics <date> --phase <letter> --minutes <m>` once per phase. It also records the
+`uv run weekly-ai-briefing metrics <date> --phase <letter> --minutes <m>` once for each of phases A to D. It also records the
 phase's model from the table above and writes `state/runs/<date>/metrics.md`.
+
+## Debrief and suggestions
+
+Then start phase E in a `briefing-e-debrief` subagent, with the date and a short note of anything unusual you saw that
+the transcripts and run files would not show, such as a manual workaround. Do not read its prompt yourself. It writes
+`state/runs/<date>/debrief_and_suggestions.md` and changes nothing else. If you cannot start subagents, follow
+`prompts/E_debrief/prompt.md` yourself.
 
 ## When finished
 
 Reply with a short report only: the path of the edition file, its approximate word count, the number of facts
-found and how many were confirmed, corrected, unconfirmed and dropped, and whether the mental model changed. Mention
-anything that could not be done.
+found and how many were confirmed, corrected, unconfirmed and dropped, whether the mental model changed, and the path
+of the debrief. List the errors in the edition that the debrief's first section reports, so that they can be fixed before
+release. Mention anything that could not be done.

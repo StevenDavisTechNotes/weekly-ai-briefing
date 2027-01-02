@@ -1,174 +1,191 @@
 # Debrief: 2027-01-02
 
-One run, end to end, unpublished at the time of writing. Written by the session that orchestrated it, so it is not neutral.
-Times and costs come from the run's session files; costs are omp's list-price figures. Clock times are local.
+Sources: the orchestrator's transcript for the run (turn 1), the 20 subagent transcripts, the run's files and the finished
+edition. Costs and context sizes are summed from omp's session files, at its list prices. I did not reopen the week's
+sources, except the saved copies on the Ohio law. Inferences are marked.
 
-## Phases
+**Fix before release:** the edition misstates Ohio's law in its third signal. See Accuracy, item 1.
 
-| Phase | Clock | Minutes | Subagent sessions | Cost (USD) |
-| --- | --- | --- | --- | --- |
-| A, research | 05:17 to 05:49 | 32 | 8: seven workers, lead | 41.33 |
-| B, verification | 05:49 to 06:06 | 17 | 6: five verifiers, lead | 20.98 |
-| C, model update | 06:06 to 06:28 | 22 | 3: recorder, second reader, update | 12.71 |
-| D, writing | 06:28 to 06:42 | 14 | 3: writer, edition checker, settler | 7.38 |
+*Added afterwards:* fixed, together with a second error this debrief did not find: Bank of America's ban on sharing
+credentials with AI agents was presented as in force, and starts on January 25.
 
-The orchestrating session cost 0.50 up to its final report, so the total is about 83. Preflight passed on the first try.
-Every subagent ran on its set model at high effort. No session stopped, was refused, compacted or was resumed.
+## Debrief
 
-Result: 95 facts, 32 confirmed, 63 corrected, none unconfirmed or dropped. The edition has about 7,900 spoken words. The
-model changed: M-03 and M-11 were revised, M-06 to M-10 strengthened, and four revisions proposed.
+### Phases
 
-## Against 2026-12-26 (the published second run)
+| Phase | Clock | Minutes | Sessions | Cost (USD) | Largest context |
+| --- | --- | --- | --- | --- | --- |
+| A, research | 05:16 to 05:49 | 32 | 8: seven workers, lead | 41.33 | 561K (D7) |
+| B, verification | 05:49 to 06:06 | 17 | 6: five verifiers, lead | 20.98 | 513K (Verify3) |
+| C, model update | 06:06 to 06:27 | 22 | 3: recorder, second reader, update | 12.71 | 572K (update) |
+| D, writing | 06:28 to 06:41 | 14 | 3: writer, edition check, settling | 7.38 | 375K (writer) |
 
-| Measure | 2026-12-26 | 2027-01-02 |
-| --- | --- | --- |
-| Cost (USD) | about 114 | about 83 |
-| Minutes, all phases | 92 | 85 |
-| Facts | 131 | 95 |
-| Read in full, after verification | 83 (63%) | 56 (59%) |
-| Corrected in a fact, figure, quotation or heading | 27 (21%) | 38 (40%) |
-| Claims revised | 5 | 2 |
-| Other briefing's developments found unaided | 4 of 20 lines | 13 of 26 lines |
-| Context compactions | 1 | 0 |
-| Orchestrator's largest context (tokens) | about 128,000 | about 73,000 |
+The orchestrator cost 0.50 and peaked at 74K. The total is about 83 dollars and 85 minutes, against about 114 dollars and
+92 minutes last week. Most of the saving is phase B, which fell from 41 to 21 dollars with Sonnet verifiers and five slices
+instead of seven.
 
-Different weeks, so none of these isolates a change. The correction rate nearly doubled. The cause is unknown: the
-verifiers moved from their earlier setup to Sonnet under an Opus lead, and the facts are new. `Expected vs. happened`
-changed in 33 of the 63 corrected facts, `Fact` in 27 and `Consequence` in 22.
+### Result
 
-## Last week's changes, as seen in this run
+- **Facts:** 95, of which 32 confirmed, 63 corrected, none unconfirmed or dropped. 56 were read in full after verification.
+- **Coverage check:** of 26 lines on the Gemini briefing, 13 were already found, 12 were added (11 facts) and 1 stayed
+  unconfirmed. Last week 4 were found and 15 added.
+- **Mental model:** changed. M-03 and M-11 were revised, M-06 to M-10 strengthened, and four revisions proposed. No regime
+  changed.
+- **Edition:** about 7,907 spoken words and 149 footnotes.
 
-- **Brake on revisions:** two claims revised, four listed as proposed.
-- **Cryptanalysis without attack papers:** no safety refusal, and the Quantum worker finished. The edition says the
-  papers were not read.
-- **Size of the fact sheet:** held under 100 (84 after the merge, 95 after the coverage check).
-- **Cheaper verifiers:** phase B cost 21 against 41. No slice was checked by both models, so quality is not compared.
-- **Thin reads and evidence standard:** `thin-reads` listed nothing and `check-standard` passed first time. No
-  second-source session was needed.
-- **Edition check:** it gave the fact ids behind each of 309 statements.
-- **Jargon:** no claim ids or "the model had" phrasing before the Strategic Mental Model Shifts section.
-- **Early draft check:** at five minutes every worker had facts, so none needed a message.
+### Sessions and commands
 
-## State-pack trial (dimensions 3 and 5)
+No session stopped, was refused, compacted or had to be resumed. Every draft passed `check-draft` when its worker finished.
 
-| Workers | Cost each (USD) | Minutes | Largest context (tokens) |
+- **Near loss in phase C.** The update session's script copied the model to `/tmp`, which did not resolve, and left
+  `state/current_model.md` with 0 lines. It restored the file from `current_model_before.md`. The recorder and the edition
+  checker also failed on `/tmp` paths, without damage.
+- **Web search was degraded.** 182 of 283 searches fell back to a synthesized answer from another model, because the search
+  provider was rate-limited (HTTP 429). That includes every search by the research lead and by phase B.
+- **`check-quotes` gave only false alarms,** by the workers' own accounts. It listed nothing in the slices of Verify1 and
+  Verify5, where reading then corrected 13 and 10 facts.
+- **`search-facts` failed on hyphens** in 5 of the update session's 32 queries (`P-256`, `post-quantum`, `fail-closed`,
+  `high-risk`, `quantum-resistant`), and 19 others matched nothing.
+- **`fetch` was refused** (403 or 404) by FTC, BLS, EIA, IMF, FERC, SEMI, S&P, Axios and others. The web tool read some.
+- **`check-draft`** caught two checklist results that claimed no change without a quotation. **`check-edition-review`**
+  caught two slips made while settling. `thin-reads` listed nothing, and `check-standard` passed the first time.
+
+### What verification caught
+
+- **Reversed or wrong:** F-88 said no AI role was reported where the source calls one likely. F-35 had two banks barring
+  shared credentials; all four do. F-37 did not show that SpaceX itself shut off access. F-52's consequence was contradicted by
+  the two states' disclosure exemptions.
+- **Too strong:** F-05 called claimed proofs unchecked when outside machine checks had passed. F-62 said the chip law closes
+  Chinese demand; it covers the top tier only. F-57 put a quarter of capacity behind local pauses, which counts any pause in
+  the county.
+- **By kind:** 31 of the 63 corrections touch a fact, figure or quotation. 30 touch only the heading, "Expected vs.
+  happened", "Consequence" or "Inference", and 2 only the Read field.
+- **By origin:** 6 of the 11 facts the research lead added were corrected. So were all four sections it wrote, with 26
+  replacements in the Model check alone.
+
+### What the edition check caught
+
+It compared 309 statements, opened saved sources, and found 4 differences: one plan stated as settled and three footnotes
+that did not carry their sentence. All were fixed in one minute. It missed the Ohio wording.
+
+### Departures, and what could not be read
+
+- All five verifiers wrote their verdicts at the end, not as they reached them. Verify3 did not run `check-quotes`.
+- At ten minutes, five of seven workers had no checklist result on file, though the prompt says to open the checklist first
+  and record as they go.
+- D1, D2, D4 and D7 read last week's drafts, which their file list does not include.
+- The recorder searched the source cache, outside its permitted files. The writer read past the previous edition's
+  Orientation. Both reported it.
+- The orchestrator passed one verifier's finding (F-05) to the phase B lead in its assignment.
+- **Not read:** cryptanalysis papers, by rule; the enacted Ohio bill; the IMF paper beyond its abstract; the Financial
+  Times; posts on X; Arena's agent leaderboard; Korea's humanoid guide itself; the researchers' declarations.
+- **Shallow:** Enterprise (11 of 15) and Physical AI (10 of 12) facts were mostly read in passages. Last week Physical AI
+  had 11 of 15 in full.
+
+### Last week's suggestions
+
+| # | Suggestion | In effect | What this run shows |
 | --- | --- | --- | --- |
-| With pack: D3, D5 | 4.62, 4.20 | 13.6, 11.8 | 441,000, 476,000 |
-| Without: D1, D2, D4, D6, D7 | 5.15 to 6.23 | 14.1 to 21.9 | 484,000 to 561,000 |
+| 1 | Brake on revisions | Yes | Two revised and four proposed, against five revised last week. |
+| 2 | No model jargon | Yes | No claim names before the closing part, but "supports the view that" has replaced them. |
+| 3 | Record every named source | Yes | All four bank agreements were opened and quoted; two were still misread, and phase B corrected them. |
+| 4 | No attack papers | Yes | No refusal, and the edition says so. |
+| 5 | Full reads before phase C | Yes | `thin-reads` listed nothing, so the step cost nothing. |
+| 6 | At most 100 facts | Yes | 95. |
+| 7 | Cheaper verifiers | Adopted | Half the cost, and serious errors caught. The planned side-by-side with Opus was not run, so misses are unknown. |
+| 8 | Close holes in the standard | Yes | No extra session was needed. One hole remains (Accuracy, item 1). |
+| 9 | Edition check shows its work | Yes | Every statement has its fact ids. |
+| 10 | Fix the tools | Partly | Id ranges, the cache folder and draft checks work; `check-quotes` still misfires. |
+| 11 | Early draft checks | Yes | All seven had facts at five minutes; nobody needed a message. |
+| 12 | Smaller state packs | Trial, D3 and D5 | 4.62 and 4.20 dollars, against 5.15 to 6.23 for the others. The dimensions differ, so this is a hint. |
+| 13 | Aim the second reader | Yes | 30 facts, one difference, 0.52 dollars. |
 
-Both pack workers were the cheapest research workers and the fastest. Dimensions differ in how much there is to read,
-and this is one week, so it suggests a saving without establishing one. Effect on quality was not measured.
-
-## What the commands caught or got wrong
-
-- `check-draft` passed all seven drafts and the fact sheet. Its notes on D3, D5 and D6 listed rows outside those
-  dimensions as having no Model check line.
-- `check-quotes` raised false alarms. Causes named: Markdown link markup, two-column PDFs, doubled numerals in arXiv
-  HTML, page numbers, unit conversions and spelled-out numbers.
-- `fetch` failed often with 403 and 404 (S&P, Moody's, BLS, Mastercard, FTC and others). In one verifier it ended in an
-  `InvalidURL` traceback instead of its usual message; the URL had been cut from a cache file by shell, probably with a
-  carriage return.
-- `check-evidence` and `check-standard` passed after phase C.
-- `compare-evidence` still listed M-11/F-14 after the update, only because its leg had been reworded.
-- `check-edition-review` would not accept a fix that only added a footnote: the settler changed "oil" to "higher oil
-  prices" so that the old wording was gone.
-- `check` passed the edition.
-
-## What verification caught
-
-- F-88 said no AI role was reported in the NetScaler campaign; the source calls AI agent use likely.
-- F-05's three headline results have Lean proofs, two already machine-checked by an outside mathematician; lead-written
-  sections called them unchecked.
-- F-35: all four banks bar sharing credentials, not two.
-- F-37: SpaceX shut off Anthropic's access, not the other way round.
-- F-32: the figures 52 and 11 count incidents, not guardrails.
-- F-57: the zoning government's own moratoria cover 12 percent of capacity not yet built; 23 percent counts any local one.
-- F-62: the chip law closes only the top tier.
-- F-52: New York and Illinois exempt incident reports from public disclosure.
-
-## Second reader and evidence ledger
-
-- **Second reader:** 30 facts in under two minutes, one difference (M-02/F-33, weight lowered to weak).
-- **Ledger:** 137 entries and 31 facts left out with a reason. The update added 16 entries, 11 on earlier editions' facts.
-- **Earlier evidence brought back:** dossiers restored items for M-03's new leg, including OpenAI's failed kill switch
-  and the flaw in AWS's Loom.
-
-## Edition check
-
-Five minutes, 309 statements, 4 differences, all fixed in one minute: a NIST plan stated as settled, a sentence whose
-footnotes did not cover its first half, and two causes (the Iran report behind the yield jump, the White House's reason
-for the copper tariff) resting on pages not cited. None changed a headline figure.
-
-## Departures and improvised scripts
-
-- Verifiers did not add verdicts one at a time as the prompt asks; each wrote its verdicts at or near the end.
-- D6 and D7 wrote their drafts with inline Python, D2 queried arXiv by script, and the settler renumbered footnotes with
-  Perl.
-- The update session rewrote `current_model.md` with a Perl script, then restored it from the `_before` copy and ran a
-  corrected one.
-- D3, D5 and D6 searched last week's run files or edition, which the phase A prompt does not list.
-- The recorder searched the source cache, outside its permitted files; it reported that no entry rests on it.
-- The writer read the first 50 lines of last week's edition, past the Orientation.
-- The writer ran `lexicon` before the edition check; a later run added no names.
-- The second reader's calls show no evidence file other than `legs.json` opened and no "Why we believe it" text printed.
-  I did not check the other sessions' independence this thoroughly.
-
-## What could not be read
-
-Cryptanalysis papers (by rule); the Financial Times; Arena's agent leaderboard; ABB, Rockwell and SEMI press pages; the
-BLS release calendar; EIA Today in Energy; IMF news and the working paper's PDF; S&P's and Moody's sites; the FTC's
-press-release pages; posts on X. 38 facts were read in passages and one in excerpt. One development in the Gemini
-briefing (on the sale of data-center sites) stayed unconfirmed.
-
-## Suggestions for next week
-
-Suggestions for making the weekly run smoother, faster and more accurate. None has been implemented.
-
-### What the run showed
-
-- 95 facts: 56 read in full. Verification confirmed 32 and corrected 63; none was unconfirmed or dropped.
-- Fields changed across the 63 corrected facts (one fact can change several): Expected vs. happened 33, Fact 27,
-  Consequence 22, Heading 16, Read 15, Source 12, Figures 12, Source text 12, Source type 2, Change type 1, Inference 1.
-- 31 of the 63 changed `Fact` or `Figures`.
-- The edition check compared 309 statements and found 4 differences.
-- Phase times in minutes: A 32, B 17, C 22, D 14.
+## Suggestions
 
 ### Accuracy
 
-1. **Cut research's interpretive lines.** `Expected vs. happened`, `Consequence` and the headings are often corrected:
-   workers overstate when they interpret. Either drop `Consequence` from phase A and let phase C write it, or require it
-   to claim no more than the quoted `Source text`. This changes the fact sheet format, so check what the later phases and
-   the scripts read first.
-2. **Have workers check `Fact` against their quotes before finishing.** Real errors reached verification, such as
-   incidents counted as guardrails (F-32), two banks where four applied (F-35) and a chip market described as wholly
-   closed by law (F-62). Add one check to `prompts/A_research/prompt.md`: every number, actor and quantifier in `Fact`
-   must appear in a quote.
-3. **Keep the edition check.** It caught a plan stated as settled and claims resting on sources that were not cited.
+1. **A full read of a summary is not a full read of the law.** Signal 3 passed the evidence standard as "full document", but
+   the document was a law firm's alert. The governor's page in the cache links to the bill, and no session tried it. The edition says
+   new data centers of 100 megawatts or more must "bring their own power generation". The alert says they must supply or
+   procure power to offset their use, and that the threshold is 500 megawatts on brownfield, former mine or vacant sites. F-68 and
+   M-09 have both points.
+   - Now: correct the Orientation, the economic section and the power row of the state table.
+   - Next: for a law, rule or filing, require the text itself or a second source.
+     Change `prompts/C_model_update/prompt.md` (Evidence standard) and `src/weekly_ai_briefing/harness/standard.py`.
+2. **Have the edition check look for lost conditions.** Its list covers figures, caveats and causes, but not a dropped
+   threshold, exception or scope. Evidence: the Ohio sentence is listed as compared with F-68 and passed.
+   Change `prompts/D_writing/edition_check.md`.
+3. **Hold "Expected vs. happened" and "Consequence" to the source.** They were replaced in 33 and 22 facts, and 30
+   corrections touched no fact, figure or quotation. Ask workers to write them no wider than the quoted text, and to reread
+   them against it before finishing. Change `prompts/A_research/prompt.md`.
+4. **Test the cheaper verifiers once.** Give one slice to both Sonnet and Opus. Nothing now shows what Sonnet misses.
+   Change `prompts/manual_trigger.md`.
 
-### Efficiency
+### Insightfulness
 
-1. **Reduce `check-quotes` false positives** (`harness/quotes`). This run's came from Markdown link markup inside
-   sentences, two-column PDFs, doubled numerals in arXiv HTML and page numbers. Each one costs an agent a manual check,
-   and teaches it to dismiss flags.
-2. **Leave more room in the lead's merge.** The lead cut to 84 facts, then added 11 from the Gemini coverage check,
-   ending at 95 against a target of 75 to 90. Cutting to about 78 in step 1 would fit, and means fewer facts to verify.
-3. **Limit what agents load.** Several research workers and the model update passed 500K tokens of context. State packs
-   may help: the two workers that had them were the cheapest and fastest of the seven. Dimensions differ and this is one
-   week, so it does not establish a saving (figures in `state/runs/2027-01-02/debrief_and_suggestions.md`).
+1. **Say when a signal is late news, and close the gap that made it late.** Signal 2 is the fifth state emergency in
+   December. AP reported attacks on 17 states' unemployment systems on December 10, and no earlier edition or fact sheet
+   mentions them. The edition presents a new trend without saying that it is catching up.
+   Add state emergency orders and national coverage of attacks on public services to
+   `prompts/A_research/standing_sources.md`, and a one-sentence "we had not reported this" rule to
+   `prompts/D_writing/prompt.md`.
+2. **Choose, rather than include everything.** 94 of the 95 facts are used before the closing part. The one left out, F-60,
+   matters to a reader who finances data centers: Fed minutes say financing costs and investor scrutiny have led firms to
+   reconsider some marginal AI projects. It appears only in the state table, which is not voiced. Have the change log mark
+   each fact as lead, support or omit, and have the writer follow it.
+   Change `prompts/C_model_update/prompt.md` and `prompts/D_writing/prompt.md`.
+3. **Use the linked chains.** Research recorded nine and the edition uses them unevenly. Ohio's power duty, the Texas minimum
+   bill, the copper tariff and the yield jump all raise the cost of a new campus, but the edition never adds them up for an
+   investor (my reading). Ask for one or two paragraphs that each follow a chain to a decision.
+   Change `prompts/D_writing/prompt.md`.
+4. **Tell the reader what is coming.** The change log lists the dated events of the next four weeks. The edition omits
+   December inflation data (January 13), the end of China's rare-earth pause (January 10), Coinbase's migration (January 19)
+   and the Amazon v. Perplexity hearing (January 22). Add a short "Next four weeks" list to the closing part.
+   Change `prompts/D_writing/prompt.md`.
 
-### Smoothness
+### Readability
 
-1. **Fix the run prompt.**
-   - "Do the same in phase B" follows the state-pack trial paragraph, so it can read as "make state packs for phase B".
-     Move it next to the worker-splitting paragraph.
-   - The state-pack trial was for 2027-01-02 only. Remove it, or adopt it after comparing results.
-2. **Run the lexicon step in one place.** The phase D prompt and the run prompt both ask for it. The writer ran it before
-   the edition check was settled, so the lexicon could keep a name that settlement later removed. Keep the run prompt's
-   step, which comes after settlement.
-3. **Add a command that prints only last week's Orientation and metadata.** The writer read past them this time.
-4. **Record fallback sources in the checklist** for what could not be opened: S&P and Moody's, the BLS calendar, EIA,
-    ABB and Rockwell press pages, Mastercard and posts on X.
+1. **Vary the forecast cue.** "Extrapolating forward" opens 30 paragraphs, six of them in AI Technology. Allow several cues,
+   and drop the paragraph where it only repeats the finding. Change `prompts/D_writing/prompt.md`.
+2. **Ask for the consequence, not the verdict on an old view.** "That reinforces two earlier views" and "This continues the
+   existing picture rather than changing it" give a listener nothing to act on. The prompt requires such a line for every finding;
+   require it only when a view changes. Change `prompts/D_writing/prompt.md`.
+3. **Cover fewer items, more fully.** The seven dimensions give about 68 words to each fact (6,420 words, 94 facts).
+   Enterprise cites 29 sources in 1,070 words. Insightfulness, item 2 would fix most of this.
+4. **Flag long sentences.** Thirty run past 35 words. The one on the SpaceX and Anthropic dispute has 58 and four linked
+   claims, which is hard to follow by ear. Report them in `src/weekly_ai_briefing/edition/checks.py`.
 
-### Suggested order
+### Operational smoothness
 
-Start with 4 and 2, which are small and contained, then 7 and 8. Do 1 next, since it changes the fact sheet format.
+1. **Protect the model file.** Give scripts one scratch folder that works on Windows, name it in the prompts, and forbid
+   writing a state file straight from a script's output. Evidence: the emptied `current_model.md`, and `/tmp` failures in
+   three sessions. Change `prompts/C_model_update/prompt.md` and `CLAUDE.md`.
+2. **Restore real search results.** Configure the search provider's key, and have `preflight` run one search and warn when it
+   falls back. Evidence: 182 of 283 searches. Change the omp configuration and
+   `src/weekly_ai_briefing/generation/preflight.py`.
+3. **Make verifiers save as they go.** Run a progress check in phase B as in phase A. Verify3 had spent 4.68 dollars with
+   nothing on file. Change `prompts/manual_trigger.md`, and add the check to `src/weekly_ai_briefing/harness/verdicts.py`.
+4. **Fix `check-quotes`, or stop asking for it.** It reads the day in "12-24" as a figure, and fails on two-column PDFs, link
+   markup and derived values. Change `src/weekly_ai_briefing/harness/quotes.py`.
+5. **Quote hyphenated words in `search-facts`.** This failed last week too.
+   Change `src/weekly_ai_briefing/history/facts.py`.
+6. **Remove two unclear instructions.** The phase D prompt and the trigger both assign the lexicon step, and both ran it. In
+   the trigger, "Do the same in phase B" now follows the state-pack trial, so it seems to refer to that. Change
+   `prompts/manual_trigger.md`.
+7. **Print the allowed part of the previous edition.** A command that shows only its Orientation and metadata would stop the
+   writer from reading on. Change `src/weekly_ai_briefing/__main__.py` and `prompts/D_writing/prompt.md`.
+
+### Operational efficiency
+
+1. **Stop every session from reading the whole model.** `current_model.md` grew from 122 to 171 to 207 kilobytes in two
+   editions, and most research and verification sessions load it. Give verifiers only the claims, tests and table rows.
+   Change `prompts/B_verification/prompt.md` and `src/weekly_ai_briefing/harness/state_pack.py`.
+2. **Repeat the state-pack trial with the dimensions swapped.** Use D2 and D7, among the costliest this week, and compare cost,
+   full reads and coverage misses. The trigger now ends the trial after one confounded week.
+   Change `prompts/manual_trigger.md`.
+3. **Write the Model check after the verdicts.** The research lead writes it from unverified facts, and the phase B lead then
+   replaced 26 passages. Let phase B write it once, and keep only readings and gaps in phase A.
+   Change `prompts/A_research/prompt.md` and `prompts/B_verification/prompt.md`.
+4. **Make the weekly re-dating of evidence a command.** The update session, the run's costliest at 8.41 dollars, wrote its
+   own script to give last week's fact ids their date. That script emptied the model file.
+   Change `src/weekly_ai_briefing/harness/` and `prompts/C_model_update/prompt.md`.

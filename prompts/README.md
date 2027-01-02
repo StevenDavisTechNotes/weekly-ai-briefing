@@ -12,6 +12,9 @@ to the next; the mutable state lives in `state/` at the repository root (see `st
 
 Every phase also reads `shared/reader_and_dimensions.md`. `<date>` is the edition's publication date.
 
+A run from `manual_trigger.md` ends with phase E (`E_debrief/prompt.md`): a fresh subagent writes how the run went, and
+how to improve it, to `state/runs/<date>/debrief_and_suggestions.md`.
+
 ## Weekly run
 
 Run the phases in order, each in a new conversation, so that verification in particular is independent of the

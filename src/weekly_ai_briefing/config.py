@@ -33,6 +33,7 @@ PHASE_MODELS: dict[str, tuple[str, Effort]] = {
     "B": ("claude-opus-5-6", "high"),
     "C": ("claude-opus-5-6", "high"),
     "D": ("claude-sonnet-5-6", "high"),
+    "E": ("claude-opus-5-6", "high"),  # the debrief, only in the harness; `generate` stops after D
 }
 TRIGGER_PROMPT = Path("prompts/manual_trigger.md")
 OMP_AGENT_FOLDER = Path(".omp/agents")
@@ -41,6 +42,7 @@ OMP_AGENTS: dict[str, str] = {  # the agent that runs each phase in the omp harn
     "B": "briefing-b-verification",
     "C": "briefing-c-model-update",
     "D": "briefing-d-writing",
+    "E": "briefing-e-debrief",
 }
 # Helpers on their own model in omp, apart from the phase's own agent: label, agent, model, effort. Phase B's slice
 # verifiers check facts; its agent in OMP_AGENTS is the lead, and also does second sources and the edition check.
