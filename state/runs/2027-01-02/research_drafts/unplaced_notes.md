@@ -1,0 +1,1 @@
+- [D6] B-01, B-02: F-62, F-66 (the remote-access rule is due 60 days after enactment). B-06: F-64, a dropped draft fact. B-07: F-67, F-68.

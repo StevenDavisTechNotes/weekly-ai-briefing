@@ -59,7 +59,7 @@ Built, but their effect is not yet shown:
 ## Suggested order
 
 1. Run the 2027-01-02 edition, and compare its cost, full reads and revisions with the table in
-   `documents/debriefs/2026-12-26.md`.
+   `state/runs/2026-12-26/debrief_and_suggestions.md`.
 2. Judge the trial of smaller state packs (item 5) from omp's session files and the two drafts: cost, largest context
    and full reads of `ResearchD3` and `ResearchD5` against 2026-12-26 (D3 about $4.95 and 523,000 tokens; D5 about $6.69
    and 561,000 tokens), and against that week's change in the other five workers.

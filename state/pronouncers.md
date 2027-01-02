@@ -22,8 +22,10 @@ entry, edit its IPA here; later editions follow it.
 | BaFin | bˈɑːfɪn | 2026-12-12 |
 | Banque de France | bˈɑːŋk də fɹˈɑːns | 2026-11-21 |
 | Bessent | bˈɛsənt | 2026-11-21 |
+| Birch and Swinnerton-Dyer | bˈɜːtʃ ænd swˈɪnɚtən dˈaɪɚ | 2027-01-02 |
 | BlueQubit | blˈuːkjuːbɪt | 2026-12-19 |
 | Bonta | bˈɑːntə | 2026-11-21 |
+| Botetourt | bˈɑːɾətɑːt | 2027-01-02 |
 | Camacho Peláez | kɑːmˈɑːtʃoʊ pɛlˈɑːɛs | 2026-12-26 |
 | Cases-Thomas | kˈɑːz tˈɑːməs | 2026-12-26 |
 | Cenotian | sɛnˈoʊʃən | 2026-12-05 |
@@ -32,6 +34,7 @@ entry, edit its IPA here; later editions follow it.
 | citing | sˈaɪtɪŋ | 2026-12-06 |
 | Corvex | kˈɔːɹvɛks | 2026-12-19 |
 | Coweta | koʊˈiːtə | 2026-11-28 |
+| Dario Amodei | dˈɑːɹioʊ ˌɑːmoʊdˈeɪ | 2027-01-02 |
 | Doosan | dˈuːsɑːn | 2026-12-19 |
 | Dragos | dɹˈɑːɡoʊs | 2026-11-21 |
 | Endava | ɛndˈɑːvə | 2026-12-26 |
@@ -45,6 +48,7 @@ entry, edit its IPA here; later editions follow it.
 | Gopikrishnan | ɡˌoʊpɪkɹˈɪʃnən | 2026-12-26 |
 | Hechinger | hˈɛkɪŋɚ | 2026-12-19 |
 | Huang | hwˈɑːŋ | 2026-12-05 |
+| IOSCO | aɪˈɑːskoʊ | 2027-01-02 |
 | Ipsos | ˈɪpsoʊs | 2026-12-12 |
 | Jakub Pachocki | jˈɑːkʊb pɑːhˈɔtski | 2026-11-28 |
 | John Moolenaar | dʒˈɑːn mˈuːlənɑːɹ | 2026-11-28 |
@@ -56,7 +60,9 @@ entry, edit its IPA here; later editions follow it.
 | Kimi | kˈiːmi | 2026-11-28 |
 | Kshetrimayum | kʃˌeɪtɹɪmˈaɪʊm | 2026-12-26 |
 | Kukmin | kˈʊkmɪn | 2026-12-26 |
+| Langlands | lˈæŋləndz | 2027-01-02 |
 | Levent Alpöge | lˈɛvɛnt ɑːlpˈɜːɡeɪ | 2026-11-28 |
+| LiteLLM | lˈaɪt ˈɛl ˈɛl ˈɛm | 2027-01-02 |
 | Loudoun | lˈaʊdən | 2026-11-21 |
 | Luke Sernau | lˈuːk sˈɜːnaʊ | 2026-11-28 |
 | Lutnick | lˈʌtnɪk | 2026-11-21 |
@@ -68,6 +74,7 @@ entry, edit its IPA here; later editions follow it.
 | Mellum | mˈɛləm | 2026-11-28 |
 | METR | mˈiːɾɚ | 2026-12-06 |
 | Mistral | mɪstɹˈɑːl | 2026-12-19 |
+| Mooth | mˈuːθ | 2027-01-02 |
 | Mujin | mˈuːdʒɪn | 2026-12-26 |
 | Mythos | mˈɪθoʊs | 2026-12-05 |
 | Navier-Stokes | nævjˈeɪ stˈoʊks | 2026-11-28 |
@@ -78,6 +85,7 @@ entry, edit its IPA here; later editions follow it.
 | Orlen | ˈɔːɹlɛn | 2026-12-19 |
 | Ornn | ˈɔːɹn | 2026-12-05 |
 | Osaki | oʊsˈɑːki | 2026-12-19 |
+| Otten | ˈɑːtən | 2027-01-02 |
 | Pachocki | pɑːhˈɔtski | 2026-11-28 |
 | Plandek | plˈændɛk | 2026-12-19 |
 | Plock | pwˈɔtsk | 2026-12-19 |
@@ -96,6 +104,8 @@ entry, edit its IPA here; later editions follow it.
 | Schnabel | ʃnˈɑːbəl | 2026-12-26 |
 | Shirudo | ʃɪɹˈuːdoʊ | 2026-11-28 |
 | Skild | skˈɪld | 2026-12-12 |
+| SOCRadar | sˈɑːk ɹˈeɪdɑːɹ | 2027-01-02 |
+| SpaceXSI | spˈeɪs ˈɛks ˈɛs ˈaɪ | 2027-01-02 |
 | Strada | stɹˈɑːdə | 2026-12-19 |
 | Symbotic | sɪmbˈɑːtɪk | 2026-11-28 |
 | TeraWulf | tˈɛɹəwʌlf | 2026-12-05 |

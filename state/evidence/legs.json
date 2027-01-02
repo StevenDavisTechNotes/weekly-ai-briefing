@@ -22,7 +22,8 @@
     "contracts-policies": "Contracts and policies fail where the agent or the data sits outside them.",
     "physical-systems": "In physical systems, a model's refusal does not carry over to actuation.",
     "out-of-reach-controls": "Deterministic controls outside the agent's reach work.",
-    "liability": "The law moves liability for agent harm onto developers by suit and onto customers by contract."
+    "untested-controls": "Out-of-reach controls stop nothing when they do not run or when a user can switch them off.",
+    "liability": "The law moves liability for agent harm onto developers by suit, onto customers by contract, and onto the firms that deploy agents by statute and regulators' guidance."
   },
   "M-04": {
     "discovery-triage": "Finding flaws or results outruns triage and fixing.",
@@ -85,7 +86,7 @@
   "M-11": {
     "hardware-claims": "Quantum hardware claims need agreed definitions and public verification.",
     "algorithms-ai": "Algorithmic cost estimates keep falling, and AI produces cryptanalysis in public.",
-    "standard-setters": "NIST, the NSA and the NCSC still hold at 2030 and 2035.",
+    "standard-setters": "Standard-setters and signals agencies move their own cut-offs forward because of AI-found results.",
     "supervisors": "Supervisors add interim dates and urge acceleration.",
     "operator-dates": "Operators, banks, exchanges and blockchains set 2027 dates in response to AI-found results.",
     "vendor-cutoffs": "Vendor-enforced cut-offs arrive before regulatory dates.",
